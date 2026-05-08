@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FeatherMeals - Backcountry Culinary</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        .gear-section {
+            padding: 4rem 0;
+        }
+        
+        .section-title {
+            text-align: center;
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            color: var(--text-dark);
+            margin-bottom: 3rem;
+        }
+        
+        .category-section {
+            margin-bottom: 4rem;
+        }
+        
+        .category-section h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            color: var(--text-dark);
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+        
+        .gear-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+        
+        .gear-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .gear-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+        }
+        
+        .gear-image {
+            height: 200px;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+        }
+        
+        .gear-content {
+            padding: 1.5rem;
+        }
+        
+        .gear-content h4 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.3rem;
+            color: var(--text-dark);
+            margin-bottom: 0.5rem;
+        }
+        
+        .gear-content p {
+            color: var(--text-muted);
+            line-height: 1.6;
+            margin-bottom: 1rem;
+        }
+        
+        .gear-price {
+            font-weight: 600;
+            color: var(--primary);
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .disclaimer-section {
+            padding: 4rem 0;
+            background: #f8f9fa;
+        }
+        
+        .disclaimer-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .disclaimer-card h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            color: var(--text-dark);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .disclaimer-card p {
+            color: var(--text-muted);
+            line-height: 1.6;
+            margin-bottom: 1rem;
+        }
+        
+        @media (max-width: 768px) {
+            .gear-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .section-title {
+                font-size: 2rem;
+            }
+        }
+        
+        /* Footer */
+        footer {
+            background: #2c3e50;
+            color: white;
+            padding: 3rem 0;
+            margin-top: 4rem;
+        }
+        
+        .footer-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            text-align: center;
+        }
+        
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .footer-section h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            color: #3182ce;
+        }
+        
+        .footer-section p, .footer-section ul {
+            color: #cbd5e0;
+            line-height: 1.6;
+        }
+        
+        .footer-section ul {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .footer-section ul li {
+            margin-bottom: 0.5rem;
+        }
+        
+        .footer-section a {
+            color: white;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+        
+        .footer-section a:hover {
+            color: var(--primary);
+        }
+        
+        .footer-bottom {
+            text-align: center;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            margin-top: 2rem;
+        }
+        
+        @media (max-width: 768px) {
+            .footer-content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .footer-section a:hover {
+            color: var(--primary);
+        }
+        
+        .footer-bottom {
+            text-align: center;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            margin-top: 2rem;
+        }
+        
+        @media (max-width: 768px) {
+            .footer-content {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <nav class="navbar">
+            <div class="nav-container">
+                <div class="nav-logo">
+                    <i class="fas fa-feather-alt"></i>
+                    <span>FeatherMeals</span>
+                </div>
+                <ul class="nav-menu">
+                    <li><a href="index.html" class="nav-link">Home</a></li>
+                    <li><a href="recipes.html" class="nav-link">Recipes</a></li>
+                    <li><a href="articles.html" class="nav-link">Articles</a></li>
+                    <li><a href="meal-planning.html" class="nav-link">Meal Planning</a></li>
+                    <li><a href="gear.html" class="nav-link active">Gear</a></li>
+                    <li><a href="about.html" class="nav-link">About</a></li>
+                </ul>
+                <div class="nav-toggle">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+        <!-- Hero Section -->
+        <section class="hero">
+            <div class="container">
+                <div class="hero-content">
+                    <div class="hero-logo">
+                        <i class="fas fa-feather-alt"></i>
+                        <span>FeatherMeals: Backcountry Culinary</span>
+                    </div>
+                    <h1 class="hero-title">What We Use</h1>
+                    <p class="hero-subtitle">Discover our favorite equipment and supplies for your outdoor culinary adventures</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Gear Categories -->
+        <section class="gear-section">
+            <div class="container">
+                <h2 class="section-title">Shop by Category</h2>
+                
+                <!-- Backcountry Kitchen -->
+                <div class="category-section">
+                    <h3>Backcountry Kitchen</h3>
+                    <div class="gear-grid">
+                        <article class="gear-card">
+                            <div class="gear-image" style="background-image: url('https://images.unsplash.com/photo-1556905055-8f358a7a605e?w=400&h=300&fit=crop'); background-size: cover; background-position: center;">
+                            </div>
+                            <div class="gear-content">
+                                <h4>Ultralight Stoves</h4>
+                                <p>Compact backpacking stoves for efficient trail cooking</p>
+                                <a href="#" class="btn btn-outline">View Details</a>
+                            </div>
+                        </article>
+                        
+                        <article class="gear-card">
+                            <div class="gear-image" style="background-image: url('https://images.unsplash.com/photo-1571019613454-61cb752d5d1b?w=400&h=300&fit=crop'); background-size: cover; background-position: center;">
+                            </div>
+                            <div class="gear-content">
+                                <h4>Titanium Cookware</h4>
+                                <p>Durable, lightweight pots and pans for backcountry meals</p>
+                                <a href="#" class="btn btn-outline">View Details</a>
+                            </div>
+                        </article>
+                        
+                        <article class="gear-card">
+                            <div class="gear-image" style="background-image: url('https://images.unsplash.com/photo-1513475382595-d32f598793ee?w=400&h=300&fit=crop'); background-size: cover; background-position: center;">
+                            </div>
+                            <div class="gear-content">
+                                <h4>Fuel Canisters</h4>
+                                <p>Reliable fuel sources for extended backpacking trips</p>
+                                <a href="#" class="btn btn-outline">View Details</a>
+                            </div>
+                        </article>
+                    </div>
+                </div>
+
+                <!-- Home Kitchen -->
+                <div class="category-section">
+                    <h3>Home Kitchen</h3>
+                    <div class="gear-grid">
+                        <article class="gear-card">
+                            <div class="gear-image" style="background-image: url('https://images.unsplash.com/photo-1556909338-7e0c8897a3f8?w=400&h=300&fit=crop'); background-size: cover; background-position: center;">
+                            </div>
+                            <div class="gear-content">
+                                <h4>Food Dehydrator</h4>
+                                <p>Create custom trail meals with professional dehydrating equipment</p>
+                                <a href="#" class="btn btn-outline">View Details</a>
+                            </div>
+                        </article>
+                        
+                        <article class="gear-card">
+                            <div class="gear-image" style="background-image: url('https://images.unsplash.com/photo-1587049351653-37b815e22a55?w=400&h=300&fit=crop'); background-size: cover; background-position: center;">
+                            </div>
+                            <div class="gear-content">
+                                <h4>Vacuum Sealer</h4>
+                                <p>Preserve dehydrated meals for long-term storage</p>
+                                <a href="#" class="btn btn-outline">View Details</a>
+                            </div>
+                        </article>
+                        
+                        <article class="gear-card">
+                            <div class="gear-image" style="background-image: url('https://images.unsplash.com/photo-1552822837-603f24d4b5c3?w=400&h=300&fit=crop'); background-size: cover; background-position: center;">
+                            </div>
+                            <div class="gear-content">
+                                <h4>Food Scale</h4>
+                                <p>Precision measurements for perfect meal portions</p>
+                                <a href="#" class="btn btn-outline">View Details</a>
+                            </div>
+                        </article>
+                    </div>
+                </div>
+
+                <!-- Ingredients and Supplies -->
+                <div class="category-section">
+                    <h3>Ingredients and Supplies</h3>
+                    <div class="gear-grid">
+                        <article class="gear-card">
+                            <div class="gear-image" style="background-image: url('https://images.unsplash.com/photo-1542838132-9c65293f349b?w=400&h=300&fit=crop'); background-size: cover; background-position: center;">
+                            </div>
+                            <div class="gear-content">
+                                <h4>Dehydrated Ingredients</h4>
+                                <p>High-quality bulk ingredients for custom meal creation</p>
+                                <a href="#" class="btn btn-outline">View Details</a>
+                            </div>
+                        </article>
+                        
+                        <article class="gear-card">
+                            <div class="gear-image" style="background-image: url('https://images.unsplash.com/photo-1584452395693-1d4fb3286c7a?w=400&h=300&fit=crop'); background-size: cover; background-position: center;">
+                            </div>
+                            <div class="gear-content">
+                                <h4>Spice Kits</h4>
+                                <p>Pre-measured seasonings for enhanced trail flavors</p>
+                                <a href="#" class="btn btn-outline">View Details</a>
+                            </div>
+                        </article>
+                        
+                        <article class="gear-card">
+                            <div class="gear-image" style="background-image: url('https://images.unsplash.com/photo-1578662996442-1fbb6d0d2d6f?w=400&h=300&fit=crop'); background-size: cover; background-position: center;">
+                            </div>
+                            <div class="gear-content">
+                                <h4>Storage Containers</h4>
+                                <p>Durable, lightweight containers for meal organization</p>
+                                <a href="#" class="btn btn-outline">View Details</a>
+                            </div>
+                        </article>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Financial Disclaimer -->
+        <section class="disclaimer-section">
+            <div class="container">
+                <div class="disclaimer-card">
+                    <h3><i class="fas fa-info-circle"></i> Important Notice</h3>
+                    <p>FeatherMeals may receive a small amount of financial compensation at no additional cost to you when you purchase products through our recommended links. This helps support our mission to provide quality backcountry cooking resources and meal planning tools.</p>
+                    <p>We only recommend gear and supplies we trust and believe will enhance your outdoor cooking experience. Your support allows us to continue developing free resources for the hiking and backpacking community.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>FeatherMeals</h3>
+                    <p>Backcountry Culinary - Where trail cooking meets real food comfort.</p>
+                </div>
+                <div class="footer-section">
+                    <h3>Quick Links</h3>
+                    <ul>
+                        <li><a href="index.html">Home</a></li>
+                        <li><a href="recipes.html">Recipes</a></li>
+                        <li><a href="meal-planning.html">Meal Planning</a></li>
+                        <li><a href="gear.html">Gear</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 FeatherMeals. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
