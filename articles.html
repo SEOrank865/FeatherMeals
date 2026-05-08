@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Articles - FeatherMeals: Backcountry Culinary</title>
+    <meta name="description" content="Expert tips, guides, and stories about backpacking meal planning, outdoor cooking, and lightweight nutrition for your adventures.">
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .hero {
+            background: linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)), url('images/alina-fedorchenko-8YbwaNCRexI-unsplash.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: white;
+            text-align: left;
+            padding: 8rem 0;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            z-index: 1;
+        }
+        
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            text-align: left;
+        }
+        
+        .hero-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: white;
+        }
+        
+        .hero-logo i {
+            font-size: 2rem;
+            color: white;
+        }
+        
+        .hero-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 4rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            line-height: 1.2;
+            animation: fadeInUp 1s ease;
+            color: white;
+        }
+        
+        .hero-subtitle {
+            font-family: 'Inter', sans-serif;
+            font-size: 1.3rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+            animation: fadeInUp 1s ease 0.2s;
+            animation-fill-mode: both;
+            color: white;
+        }
+        
+        .hero-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-start;
+            flex-wrap: wrap;
+            animation: fadeInUp 1s ease-out 0.4s backwards;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .hero {
+                padding: 6rem 0;
+            }
+            
+            .hero-title {
+                font-size: 2.5rem;
+            }
+            
+            .hero-subtitle {
+                font-size: 1.1rem;
+            }
+            
+            .hero-buttons {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+        
+        .articles-section {
+            padding: 4rem 0;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            margin: 2rem auto;
+            max-width: 1200px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1), 0 0 0 1px rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .articles-header {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding: 0 2rem;
+        }
+        
+        .articles-header h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 1rem;
+        }
+        
+        .articles-header p {
+            font-family: 'Inter', sans-serif;
+            font-size: 1.1rem;
+            color: #4a5568;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .article-categories {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 3rem;
+            flex-wrap: wrap;
+            padding: 0 2rem;
+        }
+        
+        .category-btn {
+            padding: 0.5rem 1.5rem;
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 25px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 500;
+            color: #4a5568;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .category-btn:hover,
+        .category-btn.active {
+            background: #3182ce;
+            color: white;
+            border-color: #3182ce;
+        }
+        
+        .articles-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            padding: 0 2rem 2rem;
+        }
+        
+        .article-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .article-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+        
+        .article-image {
+            height: 200px;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+        }
+        
+        .article-category {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            background: rgba(49, 130, 206, 0.9);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .article-content {
+            padding: 1.5rem;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .article-title {
+            font-family: var(--font-heading);
+            font-size: 1.3rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-dark);
+        }
+        
+        .article-excerpt {
+            color: var(--text-light);
+            margin-bottom: 1rem;
+            line-height: 1.5;
+        }
+        
+        .article-meta {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+            color: var(--text-light);
+            margin-top: auto;
+        }
+        
+        .article-meta span {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+        
+        .article-meta i {
+            color: var(--primary-color);
+        }
+        
+        .read-more {
+            color: #3182ce;
+            font-weight: 600;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+        
+        .read-more:hover {
+            color: #2c5282;
+        }
+        
+            </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-feather-alt"></i>
+                <span>FeatherMeals</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="recipes.html">Recipes</a></li>
+                <li><a href="articles.html" class="active">Articles</a></li>
+                <li><a href="meal-planning.html">Meal Planning</a></li>
+                <li><a href="gear.html">Gear</a></li>
+                <li><a href="index.html#about">About</a></li>
+            </ul>
+            <div class="nav-toggle">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <div class="hero-logo">
+                    <i class="fas fa-feather-alt"></i>
+                    <span>FeatherMeals: Backcountry Culinary</span>
+                </div>
+                <h1 class="hero-title">Wandering Wisdom</h1>
+                <p class="hero-subtitle">Expert tips, guides, and stories to elevate your outdoor cooking and meal planning adventures.</p>
+                <div class="hero-buttons">
+                    <a href="#articles" class="btn btn-primary">Explore Articles</a>
+                    <a href="gear.html" class="btn btn-secondary">Browse Gear</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Articles Section -->
+    <section id="articles" class="articles-section">
+        <div class="articles-header">
+            <h2>Latest Articles</h2>
+            <p>Discover expert insights, practical tips, and inspiring stories from the backcountry kitchen.</p>
+        </div>
+        
+        <div class="article-categories">
+            <button class="category-btn active" data-category="all">All Articles</button>
+            <button class="category-btn" data-category="meal-planning">Meal Planning</button>
+            <button class="category-btn" data-category="cooking-tips">Cooking Tips</button>
+            <button class="category-btn" data-category="gear">Gear Reviews</button>
+            <button class="category-btn" data-category="nutrition">Nutrition</button>
+        </div>
+        
+        <div class="articles-grid">
+            <!-- Article 1 -->
+            <article class="recipe-card" data-category="meal-planning">
+                <div class="recipe-image" style="background-image: url('images/alina-fedorchenko-8YbwaNCRexI-unsplash.jpg'); background-size: cover; background-position: center;">
+                    <div class="recipe-badge">Meal Planning</div>
+                </div>
+                <div class="recipe-content">
+                    <h3>Is FeatherMeals Worth It?</h3>
+                    <p class="recipe-description">Backpacking is expensive and has financial barriers to entry. From backpack to tent, from sleeping system to layers, every piece is essential...</p>
+                    <div class="recipe-meta">
+                        <span><i class="fas fa-user"></i> FeatherMeals Team</span>
+                        <span><i class="fas fa-calendar"></i> April 15, 2026</span>
+                    </div>
+                    <a href="article-is-feathermeals-worth-it.html" class="btn btn-outline">Read Article</a>
+                </div>
+            </article>
+            
+            <!-- Article 2 -->
+            <article class="recipe-card" data-category="cooking-tips">
+                <div class="recipe-image" style="background-image: url('images/marissa-grootes-ck0i9Dnjtj0-unsplash.jpg'); background-size: cover; background-position: center;">
+                    <div class="recipe-badge">Cooking Tips</div>
+                </div>
+                <div class="recipe-content">
+                    <h3>One-Pot Wonders: Mastering Backcountry Cooking</h3>
+                    <p class="recipe-description">Discover techniques for creating delicious, efficient meals using minimal cookware while maximizing flavor and nutrition.</p>
+                    <div class="recipe-meta">
+                        <span><i class="fas fa-user"></i> Alex Rivera</span>
+                        <span><i class="fas fa-calendar"></i> March 28, 2026</span>
+                    </div>
+                    <a href="#" class="btn btn-outline">Read Article</a>
+                </div>
+            </article>
+            
+            <!-- Article 3 -->
+            <article class="recipe-card" data-category="gear">
+                <div class="recipe-image" style="background-image: url('images/m-b-Tr-faG4v38w-unsplash.jpg'); background-size: cover; background-position: center;">
+                    <div class="recipe-badge">Gear Reviews</div>
+                </div>
+                <div class="recipe-content">
+                    <h3>Ultralight Stoves: 2024 Comprehensive Review</h3>
+                    <p class="recipe-description">We test and compare the latest ultralight backpacking stoves from top brands, evaluating performance, weight, fuel efficiency, and value for money.</p>
+                    <div class="recipe-meta">
+                        <span><i class="fas fa-user"></i> Jamie Chen</span>
+                        <span><i class="fas fa-calendar"></i> March 20, 2026</span>
+                    </div>
+                    <a href="#" class="btn btn-outline">Read Article</a>
+                </div>
+            </article>
+            
+            <!-- Article 4 -->
+            <article class="recipe-card" data-category="nutrition">
+                <div class="recipe-image" style="background-image: url('images/alina-fedorchenko-8YbwaNCRexI-unsplash.jpg'); background-size: cover; background-position: center;">
+                    <div class="recipe-badge">Nutrition</div>
+                </div>
+                <div class="recipe-content">
+                    <h3>Fueling Your Adventure: The Athlete's Guide to Trail Nutrition</h3>
+                    <p class="recipe-description">Optimize your performance on the trail with science-backed nutrition strategies. Learn about calorie needs, macronutrient balance, and timing for endurance activities.</p>
+                    <div class="recipe-meta">
+                        <span><i class="fas fa-user"></i> Dr. Sarah Martinez</span>
+                        <span><i class="fas fa-calendar"></i> March 12, 2026</span>
+                    </div>
+                    <a href="#" class="btn btn-outline">Read Article</a>
+                </div>
+            </article>
+            
+            <!-- Article 5 -->
+            <article class="recipe-card" data-category="meal-planning">
+                <div class="recipe-image" style="background-image: url('images/dan-edwards-KwnMOxpHLE4-unsplash.jpg'); background-size: cover; background-position: center;">
+                    <div class="recipe-badge">Meal Planning</div>
+                </div>
+                <div class="recipe-content">
+                    <h3>Food Resupply Strategies for Long-Distance Hikes</h3>
+                    <p class="recipe-description">Master the art of planning resupply points and logistics for extended trips. Learn about mail drops, town stops, and on-trail food management strategies.</p>
+                    <div class="recipe-meta">
+                        <span><i class="fas fa-user"></i> Mike Thompson</span>
+                        <span><i class="fas fa-calendar"></i> March 5, 2026</span>
+                    </div>
+                    <a href="#" class="btn btn-outline">Read Article</a>
+                </div>
+            </article>
+            
+            <!-- Article 6 -->
+            <article class="recipe-card" data-category="cooking-tips">
+                <div class="recipe-image" style="background-image: url('images/marissa-grootes-ck0i9Dnjtj0-unsplash.jpg'); background-size: cover; background-position: center;">
+                    <div class="recipe-badge">Cooking Tips</div>
+                </div>
+                <div class="recipe-content">
+                    <h3>Dehydration 101: Preserving Meals for the Trail</h3>
+                    <p class="recipe-description">Learn the fundamentals of food dehydration, from equipment selection to storage techniques for creating lightweight trail meals.</p>
+                    <div class="recipe-meta">
+                        <span><i class="fas fa-user"></i> Alex Rivera</span>
+                        <span><i class="fas fa-calendar"></i> March 1, 2026</span>
+                    </div>
+                    <a href="#" class="btn btn-outline">Read Article</a>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>FeatherMeals</h3>
+                    <p>Lightweight nutrition for your outdoor adventures.</p>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-facebook"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-youtube"></i></a>
+                    </div>
+                </div>
+                <div class="footer-section">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="index.html">Home</a></li>
+                        <li><a href="recipes.html">Recipes</a></li>
+                        <li><a href="articles.html">Articles</a></li>
+                        <li><a href="meal-planning.html">Meal Planning</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Resources</h4>
+                    <ul>
+                        <li><a href="#">Cooking Guide</a></li>
+                        <li><a href="#">Nutrition Tips</a></li>
+                        <li><a href="#">Gear Reviews</a></li>
+                        <li><a href="#">Trail Recipes</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Contact</h4>
+                    <ul>
+                        <li><i class="fas fa-envelope"></i> info@feathermeals.com</li>
+                        <li><i class="fas fa-phone"></i> (555) 123-4567</li>
+                        <li><i class="fas fa-map-marker-alt"></i> Boulder, CO</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 FeatherMeals. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Category filtering
+        document.querySelectorAll('.category-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                // Remove active class from all buttons
+                document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('active'));
+                // Add active class to clicked button
+                this.classList.add('active');
+                
+                const category = this.dataset.category;
+                const articles = document.querySelectorAll('.article-card');
+                
+                articles.forEach(article => {
+                    if (category === 'all' || article.dataset.category === category) {
+                        article.style.display = 'block';
+                    } else {
+                        article.style.display = 'none';
+                    }
+                });
+            });
+        });
+
+        
+        // Mobile menu toggle
+        document.querySelector('.nav-toggle').addEventListener('click', function() {
+            document.querySelector('.nav-menu').classList.toggle('active');
+        });
+    </script>
+</body>
+</html>

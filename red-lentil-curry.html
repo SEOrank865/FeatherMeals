@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Red Lentil Curry - FeatherMeals: Backcountry Culinary</title>
+    <meta name="description" content="A lightweight, protein-rich vegetarian backpacking meal inspired by Himalayan dal with red lentils, coconut milk powder, and warming spices.">
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .recipe-scaler {
+            display: flex;
+            gap: 0.25rem;
+            margin-top: 0.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .scale-btn {
+            background: #3182ce;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 0.25rem 0.5rem;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 2rem;
+        }
+        
+        .scale-btn:hover {
+            background: #2c5282;
+            transform: translateY(-1px);
+        }
+        
+        .scale-btn.active {
+            background: #2c5282;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        
+        #custom-scale {
+            width: 3rem;
+            padding: 0.25rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            text-align: center;
+        }
+        
+        .ingredient-amount {
+            color: #3182ce;
+            font-weight: 600;
+        }
+        
+        .scaled-ingredient {
+            transition: all 0.3s ease;
+        }
+        
+        .scaled-ingredient.updated {
+            background: #ebf8ff;
+            padding: 0.25rem;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-feather-alt"></i>
+                <span>FeatherMeals</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="recipes.html">Recipes</a></li>
+                <li><a href="meal-planning.html">Meal Planning</a></li>
+                <li><a href="gear.html">Gear</a></li>
+                <li><a href="articles.html">Articles</a></li>
+                <li><a href="index.html#about">About</a></li>
+            </ul>
+            <div class="nav-toggle">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Recipe Hero -->
+    <header class="recipe-hero">
+        <div class="recipe-hero-image" style="background-image: url('images/dan-edwards-KwnMOxpHLE4-unsplash.jpg'); background-size: cover; background-position: center;">
+            <div class="recipe-hero-overlay">
+                <div class="container">
+                    <div class="recipe-hero-content">
+                        <div class="recipe-badges">
+                            <span class="recipe-badge">Vegetarian</span>
+                            <span class="recipe-badge">High Protein</span>
+                            <span class="recipe-badge">Quick</span>
+                        </div>
+                        <h1 class="recipe-title">Red Lentil Curry</h1>
+                        <p class="recipe-subtitle">A lightweight, protein-rich vegetarian backpacking meal inspired by Himalayan dal. This curry combines red lentils, coconut milk powder, warming spices, and vegetables for a comforting trail dinner that's creamy, calorie-dense, and easy to rehydrate.</p>
+                        <div class="recipe-stats">
+                            <span><i class="fas fa-clock"></i> 10 min</span>
+                            <span><i class="fas fa-weight"></i> 162g</span>
+                            <span><i class="fas fa-fire"></i> 700 cal</span>
+                            <span><i class="fas fa-signal"></i> Easy</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Recipe Content -->
+    <main class="recipe-main">
+        <div class="container">
+            <div class="recipe-layout">
+                <!-- Recipe Info -->
+                <aside class="recipe-sidebar">
+                    <div class="recipe-info-card">
+                        <h3>Recipe Details</h3>
+                        <div class="info-item">
+                            <i class="fas fa-utensils"></i>
+                            <div>
+                                <strong>Servings</strong>
+                                <p id="serving-display">1 person</p>
+                                <div class="recipe-scaler">
+                                    <button class="scale-btn" onclick="scaleRecipe(0.5)">½x</button>
+                                    <button class="scale-btn" onclick="scaleRecipe(1)">1x</button>
+                                    <button class="scale-btn" onclick="scaleRecipe(2)">2x</button>
+                                    <button class="scale-btn" onclick="scaleRecipe(3)">3x</button>
+                                    <button class="scale-btn" onclick="scaleRecipe(4)">4x</button>
+                                    <input type="number" id="custom-scale" min="0.5" max="10" step="0.5" placeholder="Custom" onchange="scaleRecipe(this.value)">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-clock"></i>
+                            <div>
+                                <strong>Prep Time</strong>
+                                <p>15 minutes (home)</p>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-hourglass-half"></i>
+                            <div>
+                                <strong>Dehydration Time</strong>
+                                <p>6-8 hours</p>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-fire"></i>
+                            <div>
+                                <strong>Cook Time</strong>
+                                <p>10 minutes (trail)</p>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-weight"></i>
+                            <div>
+                                <strong>Trail Weight</strong>
+                                <p>5.7 oz (162g)</p>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-fire-alt"></i>
+                            <div>
+                                <strong>Calories</strong>
+                                <p>~700 kcal</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="recipe-info-card">
+                        <h3>Nutrition</h3>
+                        <div class="nutrition-grid">
+                            <div class="nutrition-item">
+                                <strong>Protein</strong>
+                                <p>~27g</p>
+                            </div>
+                            <div class="nutrition-item">
+                                <strong>Carbs</strong>
+                                <p>~92g</p>
+                            </div>
+                            <div class="nutrition-item">
+                                <strong>Fat</strong>
+                                <p>~22g</p>
+                            </div>
+                            <div class="nutrition-item">
+                                <strong>Calorie Density</strong>
+                                <p>123 kcal/oz</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="recipe-info-card">
+                        <h3>Equipment Needed</h3>
+                        <ul class="equipment-list">
+                            <li><i class="fas fa-check"></i> Backpacking stove</li>
+                            <li><i class="fas fa-check"></i> Pot</li>
+                            <li><i class="fas fa-check"></i> Spoon</li>
+                        </ul>
+                    </div>
+                </aside>
+
+                <!-- Recipe Content -->
+                <div class="recipe-content">
+                    <section class="recipe-section">
+                        <h2>About This Recipe</h2>
+                        <p>A lightweight, protein-rich vegetarian backpacking meal inspired by Himalayan dal. This curry combines red lentils, coconut milk powder, warming spices, and vegetables for a comforting trail dinner that's creamy, calorie-dense, and easy to rehydrate. This meal works especially well on cold nights because the fat from coconut milk powder adds warmth and satiety.</p>
+                        
+                        <div class="recipe-highlights">
+                            <div class="highlight-item">
+                                <i class="fas fa-dumbbell"></i>
+                                <div>
+                                    <strong>High Protein Vegetarian</strong>
+                                    <p>~27g protein per serving</p>
+                                </div>
+                            </div>
+                            <div class="highlight-item">
+                                <i class="fas fa-weight"></i>
+                                <div>
+                                    <strong>Excellent Calorie-to-Weight Ratio</strong>
+                                    <p>123 kcal/oz</p>
+                                </div>
+                            </div>
+                            <div class="highlight-item">
+                                <i class="fas fa-list-ol"></i>
+                                <div>
+                                    <strong>Only 9 Ingredients</strong>
+                                    <p>Simple preparation</p>
+                                </div>
+                            </div>
+                            <div class="highlight-item">
+                                <i class="fas fa-fire"></i>
+                                <div>
+                                    <strong>One-Pot Trail Cooking</strong>
+                                    <p>Minimal cleanup required</p>
+                                </div>
+                            </div>
+                            <div class="highlight-item">
+                                <i class="fas fa-clock"></i>
+                                <div>
+                                    <strong>Quick Rehydration</strong>
+                                    <p>Lentils soften easily in 10 minutes</p>
+                                </div>
+                            </div>
+                            <div class="highlight-item">
+                                <i class="fas fa-bread-slice"></i>
+                                <div>
+                                    <strong>Naturally Gluten-Free</strong>
+                                    <p>Safe for gluten-sensitive hikers</p>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="recipe-section">
+                        <h2>Ingredients</h2>
+                        <div class="ingredients-grid">
+                            <div class="ingredient-category">
+                                <h3>Main Ingredients</h3>
+                                <ul class="ingredients-list">
+                                    <li><strong>½ cup</strong> Red lentils</li>
+                                    <li><strong>¼ cup</strong> Instant rice or dehydrated rice</li>
+                                    <li><strong>2 tbsp</strong> Coconut milk powder</li>
+                                    <li><strong>2 tbsp</strong> Dehydrated vegetables (carrots, peas, or bell pepper)</li>
+                                    <li><strong>1 tbsp</strong> Olive oil powder (optional but recommended)</li>
+                                    <li><strong>1 tsp</strong> Curry powder</li>
+                                    <li><strong>½ tsp</strong> Garlic powder</li>
+                                    <li><strong>¼ tsp</strong> Ground ginger</li>
+                                    <li><strong>¼ tsp</strong> Salt</li>
+                                </ul>
+                            </div>
+                            <div class="ingredient-category">
+                                <h3>Optional Garnish</h3>
+                                <ul class="ingredients-list">
+                                    <li><strong>Pinch</strong> Chili flakes</li>
+                                    <li><strong>1 packet</strong> Lime squeeze</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="recipe-section">
+                        <h2>Home Prep Instructions</h2>
+                        <div class="instructions">
+                            <div class="instruction-step">
+                                <div class="step-number">1</div>
+                                <div class="step-content">
+                                    <h3>Cook the Lentils</h3>
+                                    <p>Rinse the lentils thoroughly and cook them in water for about 8-10 minutes until tender.</p>
+                                </div>
+                            </div>
+                            <div class="instruction-step">
+                                <div class="step-number">2</div>
+                                <div class="step-content">
+                                    <h3>Drain Well</h3>
+                                    <p>Drain the cooked lentils thoroughly to remove excess moisture.</p>
+                                </div>
+                            </div>
+                            <div class="instruction-step">
+                                <div class="step-number">3</div>
+                                <div class="step-content">
+                                    <h3>Dehydrate</h3>
+                                    <p>Spread the cooked lentils thinly on dehydrator trays. Dehydrate at 135°F (57°C) for 6-8 hours until fully dry and brittle.</p>
+                                </div>
+                            </div>
+                            <div class="instruction-step">
+                                <div class="step-number">4</div>
+                                <div class="step-content">
+                                    <h3>Combine Ingredients</h3>
+                                    <p>Combine all dry ingredients in a bowl and mix thoroughly.</p>
+                                </div>
+                            </div>
+                            <div class="instruction-step">
+                                <div class="step-number">5</div>
+                                <div class="step-content">
+                                    <h3>Package</h3>
+                                    <p>Portion into a single meal bag (quart-size mylar bag recommended).</p>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="recipe-section">
+                        <h2>Trail Cooking Instructions</h2>
+                        <p>Add directly to your cook pot or freezer bag.</p>
+                        <div class="instructions">
+                            <div class="instruction-step">
+                                <div class="step-number">1</div>
+                                <div class="step-content">
+                                    <h3>Add Water</h3>
+                                    <p>Add 1½ cups (350 ml) boiling water to the meal.</p>
+                                </div>
+                            </div>
+                            <div class="instruction-step">
+                                <div class="step-number">2</div>
+                                <div class="step-content">
+                                    <h3>Stir Thoroughly</h3>
+                                    <p>Stir thoroughly to ensure all ingredients are hydrated.</p>
+                                </div>
+                            </div>
+                            <div class="instruction-step">
+                                <div class="step-number">3</div>
+                                <div class="step-content">
+                                    <h3>Wait</h3>
+                                    <p>Cover and let sit for 8-10 minutes.</p>
+                                </div>
+                            </div>
+                            <div class="instruction-step">
+                                <div class="step-number">4</div>
+                                <div class="step-content">
+                                    <h3>Final Stir</h3>
+                                    <p>Stir again before eating. If cooking in a pot, simmer gently for 2-3 minutes for a thicker curry.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="recipe-section">
+                        <h2>Tips & Variations</h2>
+                        <div class="tips-grid">
+                            <div class="tip-card">
+                                <i class="fas fa-seedling"></i>
+                                <h3>Use Red Lentils Specifically</h3>
+                                <p>They rehydrate much faster than green or brown lentils.</p>
+                            </div>
+                            <div class="tip-card">
+                                <i class="fas fa-mortar-pestle"></i>
+                                <h3>Powder Improves Texture</h3>
+                                <p>If you grind a small portion of the lentils into powder, the curry thickens nicely.</p>
+                            </div>
+                            <div class="tip-card">
+                                <i class="fas fa-fire-alt"></i>
+                                <h3>Boost Calories Easily</h3>
+                                <p>Try adding 1 tbsp of butter powder, ghee powder, or extra olive oil powder to add about 120 calories.</p>
+                            </div>
+                            <div class="tip-card">
+                                <i class="fas fa-cube"></i>
+                                <h3>Salt Matters</h3>
+                                <p>Dehydrated meals often need more salt than home cooking. Give it a test run before adding additional salt.</p>
+                            </div>
+                            <div class="tip-card">
+                                <i class="fas fa-pepper-hot"></i>
+                                <h3>Spice Adjustment</h3>
+                                <p>Add garam masala or chili flakes if you like stronger flavor.</p>
+                            </div>
+                            <div class="tip-card">
+                                <i class="fas fa-box"></i>
+                                <h3>Mylar Bags</h3>
+                                <p>You could use quart freezer bags to package the meal if you prefer. I like mylar bags because I can dump boiling water directly into the bag AND eat right out of the bag. Mylar bags can be reused too!</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="recipe-section">
+                        <h2>Storage & Shelf Life</h2>
+                        <div class="storage-info">
+                            <div class="storage-item">
+                                <i class="fas fa-box"></i>
+                                <div>
+                                    <strong>Best Packaging</strong>
+                                    <p>Mylar bags with oxygen absorbers for backpacking</p>
+                                </div>
+                            </div>
+                            <div class="storage-item">
+                                <i class="fas fa-clock"></i>
+                                <div>
+                                    <strong>Shelf Life Options</strong>
+                                    <p>Pantry (sealed bag): 2-3 weeks<br>
+                                    Vacuum sealed: 2-3 months<br>
+                                    Mylar + oxygen absorber: 6+ months</p>
+                                </div>
+                            </div>
+                            <div class="storage-item">
+                                <i class="fas fa-tag"></i>
+                                <div>
+                                    <strong>Trail Cooking Labels</strong>
+                                    <p>Package meal in quart-size mylar bags and label with:<br>
+                                    Red Lentil Curry<br>
+                                    Add 1.5 cups boiling water<br>
+                                    Wait 10 minutes</p>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="recipe-section">
+                        <h2>Final Trail Summary</h2>
+                        <div class="recipe-highlights">
+                            <div class="highlight-item">
+                                <i class="fas fa-utensils"></i>
+                                <div>
+                                    <strong>Meal</strong>
+                                    <p>Alpine Red Lentil Coconut Curry</p>
+                                </div>
+                            </div>
+                            <div class="highlight-item">
+                                <i class="fas fa-fire"></i>
+                                <div>
+                                    <strong>Calories</strong>
+                                    <p>~700 kcal</p>
+                                </div>
+                            </div>
+                            <div class="highlight-item">
+                                <i class="fas fa-weight"></i>
+                                <div>
+                                    <strong>Weight</strong>
+                                    <p>~5.7 oz</p>
+                                </div>
+                            </div>
+                            <div class="highlight-item">
+                                <i class="fas fa-list-ol"></i>
+                                <div>
+                                    <strong>Ingredients</strong>
+                                    <p>9</p>
+                                </div>
+                            </div>
+                            <div class="highlight-item">
+                                <i class="fas fa-fire-alt"></i>
+                                <div>
+                                    <strong>Cooking</strong>
+                                    <p>Add 1½ cups boiling water, wait 10 minutes</p>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Related Recipes -->
+    <section class="related-recipes">
+        <div class="container">
+            <h2>You Might Also Like</h2>
+            <div class="related-grid">
+                <article class="related-card">
+                    <div class="related-image" style="background-image: url('../images/marissa-grootes-ck0i9Dnjtj0-unsplash.jpg'); background-size: cover; background-position: center;">
+                    </div>
+                    <h3>Power Oatmeal</h3>
+                    <p>High-energy breakfast option</p>
+                    <a href="power-oatmeal.html" class="btn btn-outline">View Recipe</a>
+                </article>
+                <article class="related-card">
+                    <div class="related-image" style="background-image: url('../images/alina-fedorchenko-8YbwaNCRexI-unsplash.jpg'); background-size: cover; background-position: center;">
+                    </div>
+                    <h3>Backcountry Wraps</h3>
+                    <p>Easy lunch solution</p>
+                    <a href="recipe-backcountry-wraps.html" class="btn btn-outline">View Recipe</a>
+                </article>
+                <article class="related-card">
+                    <div class="related-image" style="background-image: url('../images/dan-edwards-KwnMOxpHLE4-unsplash.jpg'); background-size: cover; background-position: center;">
+                    </div>
+                    <h3>Trail Mac & Cheese</h3>
+                    <p>Comfort food option</p>
+                    <a href="recipe-trail-mac-cheese.html" class="btn btn-outline">View Recipe</a>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <div class="footer-logo">
+                        <i class="fas fa-feather-alt"></i>
+                        <span>FeatherMeals</span>
+                    </div>
+                    <p>Lightweight culinary adventures for the modern explorer</p>
+                </div>
+                
+                <div class="footer-section">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="recipes.html">All Recipes</a></li>
+                        <li><a href="meal-planning.html">Meal Planning</a></li>
+                        <li><a href="gear.html">Gear Guide</a></li>
+                        <li><a href="index.html#about">About Us</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h4>Newsletter</h4>
+                    <p>Stay in the loop!</p>
+                    <form class="newsletter-form">
+                        <input type="email" placeholder="Your email">
+                        <button type="submit" class="btn btn-primary">Subscribe</button>
+                    </form>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>&copy; 2026 FeatherMeals: Backcountry Culinary. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Base recipe data for scaling
+        const baseRecipe = {
+            servings: 1,
+            weight: 198, // grams
+            calories: 700,
+            prepTime: "15 minutes (home)",
+            cookTime: "10 minutes (trail)",
+            dehydrationTime: "6-8 hours",
+            trailWeight: "7.0 oz (198g)",
+            nutrition: {
+                protein: 35,
+                carbs: 95,
+                fat: 18,
+                calorieDensity: 111
+            },
+            ingredients: [
+                { amount: 0.5, unit: "cup", name: "Red lentils" },
+                { amount: 2, unit: "tbsp", name: "Coconut milk powder" },
+                { amount: 1, unit: "tbsp", name: "Tomato powder" },
+                { amount: 1, unit: "tsp", name: "Curry powder" },
+                { amount: 0.5, unit: "tsp", name: "Turmeric" },
+                { amount: 0.5, unit: "tsp", name: "Cumin" },
+                { amount: 0.25, unit: "tsp", name: "Ginger powder" },
+                { amount: 0.25, unit: "tsp", name: "Cayenne pepper" },
+                { amount: 0.5, unit: "tsp", name: "Salt" },
+                { amount: 1.25, unit: "cup", name: "Water (for cooking)" }
+            ],
+            instructions: [
+                "At home: Combine all dry ingredients (except lentils) in a ziplock bag.",
+                "Pack lentils separately.",
+                "On trail: Add 1.25 cups water to pot and bring to boil.",
+                "Add lentils and cook for 8-10 minutes until tender.",
+                "Add spice mixture and stir well.",
+                "Simmer for 2-3 minutes until thickened.",
+                "Enjoy hot with flatbread or rice."
+            ]
+        };
+
+        let currentScale = 1;
+
+        function scaleRecipe(scale) {
+            currentScale = parseFloat(scale);
+            
+            // Update active button
+            document.querySelectorAll('.scale-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.textContent === scale + 'x') {
+                    btn.classList.add('active');
+                }
+            });
+            
+            // Update serving display
+            const servings = Math.round(currentScale);
+            document.getElementById('serving-display').textContent = 
+                servings === 1 ? '1 person' : `${servings} people`;
+            
+            // Update recipe info
+            updateRecipeInfo();
+            
+            // Update ingredients
+            updateIngredients();
+            
+            // Update instructions
+            updateInstructions();
+        }
+
+        function updateRecipeInfo() {
+            // Update weight
+            const scaledWeight = Math.round(baseRecipe.weight * currentScale);
+            const weightOz = (scaledWeight / 28.35).toFixed(1);
+            document.querySelector('.recipe-stats span:nth-child(2)').innerHTML = 
+                `<i class="fas fa-weight"></i> ${scaledWeight}g`;
+            
+            // Update calories
+            const scaledCalories = Math.round(baseRecipe.calories * currentScale);
+            document.querySelector('.recipe-stats span:nth-child(3)').innerHTML = 
+                `<i class="fas fa-fire"></i> ${scaledCalories} cal`;
+            
+            // Update trail weight
+            const trailWeightElement = document.querySelector('.info-item:nth-child(5) p');
+            trailWeightElement.textContent = `${weightOz} oz (${scaledWeight}g)`;
+            
+            // Update nutrition values
+            document.querySelector('.nutrition-item:nth-child(1) p').textContent = `~${Math.round(baseRecipe.nutrition.protein * currentScale)}g`;
+            document.querySelector('.nutrition-item:nth-child(2) p').textContent = `~${Math.round(baseRecipe.nutrition.carbs * currentScale)}g`;
+            document.querySelector('.nutrition-item:nth-child(3) p').textContent = `~${Math.round(baseRecipe.nutrition.fat * currentScale)}g`;
+        }
+
+        function updateIngredients() {
+            const ingredientList = document.querySelector('.ingredients-list');
+            const ingredients = ingredientList.querySelectorAll('li');
+            
+            baseRecipe.ingredients.forEach((ingredient, index) => {
+                if (ingredients[index]) {
+                    const scaledAmount = ingredient.amount * currentScale;
+                    const formattedAmount = formatAmount(scaledAmount);
+                    
+                    ingredients[index].innerHTML = 
+                        `<strong>${formattedAmount}</strong> ${ingredient.unit} ${ingredient.name}`;
+                    
+                    // Add visual feedback
+                    ingredients[index].classList.add('scaled-ingredient', 'updated');
+                    setTimeout(() => {
+                        ingredients[index].classList.remove('updated');
+                    }, 500);
+                }
+            });
+        }
+
+        function updateInstructions() {
+            // Update water amount in instructions
+            const instructions = document.querySelectorAll('.recipe-section p');
+            instructions.forEach(instruction => {
+                if (instruction.textContent.includes('1.25 cups water')) {
+                    const scaledWater = (1.25 * currentScale).toFixed(2);
+                    instruction.textContent = instruction.textContent.replace('1.25 cups water', `${scaledWater} cups water`);
+                }
+            });
+        }
+
+        function formatAmount(amount) {
+            // Format amounts to be user-friendly
+            if (amount < 1) {
+                // Convert to fractions for common measurements
+                if (amount === 0.25) return '¼';
+                if (amount === 0.33) return '1/3';
+                if (amount === 0.5) return '½';
+                if (amount === 0.66) return '2/3';
+                if (amount === 0.75) return '¾';
+                return amount.toFixed(2);
+            }
+            
+            // For whole numbers, show as integer
+            if (Number.isInteger(amount)) {
+                return amount.toString();
+            }
+            
+            // For other decimals, show with reasonable precision
+            return amount.toFixed(1).replace(/\.0$/, '');
+        }
+
+        // Initialize with 1x scale
+        document.addEventListener('DOMContentLoaded', function() {
+            scaleRecipe(1);
+        });
+    </script>
+    <script src="script.js"></script>
+</body>
+</html>
+

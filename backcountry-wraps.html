@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Backcountry Wraps - FeatherMeals: Backcountry Culinary</title>
+    <meta name="description" content="Backcountry Wraps are a no-cook, high-protein backpacking meal designed for quick lunches or easy dinners on the trail. Built around jerky, aged hard cheese, tortillas, and rehydrated vegetables, these wraps provide excellent calories per ounce, minimal prep time, and strong savory flavor.">
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .recipe-scaler {
+            display: flex;
+            gap: 0.25rem;
+            margin-top: 0.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .scale-btn {
+            background: #3182ce;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 0.25rem 0.5rem;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 2rem;
+        }
+        
+        .scale-btn:hover {
+            background: #2c5282;
+            transform: translateY(-1px);
+        }
+        
+        .scale-btn.active {
+            background: #2c5282;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        
+        #custom-scale {
+            width: 3rem;
+            padding: 0.25rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            text-align: center;
+        }
+        
+        .ingredient-amount {
+            color: #3182ce;
+            font-weight: 600;
+        }
+        
+        .scaled-ingredient {
+            transition: all 0.3s ease;
+        }
+        
+        .scaled-ingredient.updated {
+            background: #ebf8ff;
+            padding: 0.25rem;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-feather-alt"></i>
+                <span>FeatherMeals</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="recipes.html">Recipes</a></li>
+                <li><a href="articles.html">Articles</a></li>
+                <li><a href="meal-planning.html">Meal Planning</a></li>
+                <li><a href="gear.html">Gear</a></li>
+                <li><a href="index.html#about">About</a></li>
+            </ul>
+            <div class="nav-toggle">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Recipe Hero -->
+    <header class="recipe-hero">
+        <div class="recipe-hero-image" style="background-image: url('images/alina-fedorchenko-8YbwaNCRexI-unsplash.jpg'); background-size: cover; background-position: center;">
+            <div class="recipe-hero-overlay">
+                <div class="container">
+                    <div class="recipe-hero-content">
+                        <div class="recipe-badges">
+                            <span class="recipe-badge">No Cook</span>
+                            <span class="recipe-badge">High Protein</span>
+                            <span class="recipe-badge">Quick</span>
+                        </div>
+                        <h1 class="recipe-title">Backcountry Wraps</h1>
+                        <p class="recipe-subtitle">Backcountry Wraps are a no-cook, high-protein backpacking meal designed for quick lunches or easy dinners on the trail. Built around jerky, aged hard cheese, tortillas, and rehydrated vegetables, these wraps provide excellent calories per ounce, minimal prep time, and strong savory flavor.</p>
+                        <div class="recipe-stats">
+                            <span><i class="fas fa-clock"></i> 5 min</span>
+                            <span><i class="fas fa-weight"></i> 170g</span>
+                            <span><i class="fas fa-fire"></i> 710 cal</span>
+                            <span><i class="fas fa-signal"></i> Easy</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Recipe Content -->
+    <main class="recipe-main">
+        <div class="container">
+            <div class="recipe-layout">
+                <!-- Recipe Info -->
+                <aside class="recipe-sidebar">
+                    <div class="recipe-info-card">
+                        <h3>Recipe Details</h3>
+                        <div class="info-item">
+                            <i class="fas fa-utensils"></i>
+                            <div>
+                                <strong>Servings</strong>
+                                <p id="serving-display">1 person</p>
+                                <div class="recipe-scaler">
+                                    <button class="scale-btn" onclick="scaleRecipe(0.5)">½x</button>
+                                    <button class="scale-btn" onclick="scaleRecipe(1)">1x</button>
+                                    <button class="scale-btn" onclick="scaleRecipe(2)">2x</button>
+                                    <button class="scale-btn" onclick="scaleRecipe(3)">3x</button>
+                                    <button class="scale-btn" onclick="scaleRecipe(4)">4x</button>
+                                    <input type="number" id="custom-scale" min="0.5" max="10" step="0.5" placeholder="Custom" onchange="scaleRecipe(this.value)">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-clock"></i>
+                            <div>
+                                <strong>Prep Time</strong>
+                                <p>10 minutes (home)</p>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-fire"></i>
+                            <div>
+                                <strong>Cook Time</strong>
+                                <p>5 minutes (trail)</p>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-weight"></i>
+                            <div>
+                                <strong>Weight per Serving</strong>
+                                <p>6.0 oz (170g)</p>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-fire-alt"></i>
+                            <div>
+                                <strong>Calories</strong>
+                                <p>~710 kcal</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="recipe-info-card">
+                        <h3>Weight Breakdown</h3>
+                        <div class="nutrition-grid">
+                            <div class="nutrition-item">
+                                <strong>Tortillas</strong>
+                                <p>~2.0 oz</p>
+                            </div>
+                            <div class="nutrition-item">
+                                <strong>Jerky</strong>
+                                <p>~1.5 oz</p>
+                            </div>
+                            <div class="nutrition-item">
+                                <strong>Aged Cheese</strong>
+                                <p>~1.25 oz</p>
+                            </div>
+                            <div class="nutrition-item">
+                                <strong>Dehydrated Vegetables</strong>
+                                <p>~0.75 oz</p>
+                            </div>
+                            <div class="nutrition-item">
+                                <strong>Sauce Mix/Spices</strong>
+                                <p>~0.5 oz</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="recipe-info-card">
+                        <h3>Nutrition</h3>
+                        <div class="nutrition-grid">
+                            <div class="nutrition-item">
+                                <strong>Protein</strong>
+                                <p>~40 g</p>
+                            </div>
+                            <div class="nutrition-item">
+                                <strong>Carbohydrates</strong>
+                                <p>~52 g</p>
+                            </div>
+                            <div class="nutrition-item">
+                                <strong>Fat</strong>
+                                <p>~37 g</p>
+                            </div>
+                            <div class="nutrition-item">
+                                <strong>Calorie Density</strong>
+                                <p>~118 kcal/oz</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="recipe-info-card">
+                        <h3>Equipment Needed</h3>
+                        <ul class="equipment-list">
+                            <li><i class="fas fa-check"></i> Knife</li>
+                            <li><i class="fas fa-check"></i> Cutting board</li>
+                            <li><i class="fas fa-check"></i> Food storage bags</li>
+                            <li><i class="fas fa-check"></i> Spoon</li>
+                            <li><i class="fas fa-check"></i> Small bowl or bag for rehydrating vegetables</li>
+                            <li><i class="fas fa-check"></i> Stove or pot for warming wraps</li>
+                        </ul>
+                    </div>
+                </aside>
+
+                <!-- Recipe Content -->
+                <div class="recipe-content">
+                    <section class="recipe-section">
+                        <h2>About This Recipe</h2>
+                        <p>Backcountry Wraps are a no-cook, high-protein backpacking meal designed for quick lunches or easy dinners on the trail. Built around jerky, aged hard cheese, tortillas, and rehydrated vegetables, these wraps provide excellent calories per ounce, minimal prep time, and strong savory flavor. The jerky softens slightly when combined with rehydrated vegetables, while the aged cheese adds rich fat and flavor for sustained energy.</p>
+                        
+                        <div class="recipe-highlights">
+                            <div class="highlight-item">
+                                <i class="fas fa-fire"></i>
+                                <div>
+                                    <strong>No Stove Required</strong>
+                                    <p>Perfect for quick meals</p>
+                                </div>
+                            </div>
+                            <div class="highlight-item">
+                                <i class="fas fa-dumbbell"></i>
+                                <div>
+                                    <strong>High Protein Recovery</strong>
+                                    <p>Excellent for post-hike recovery</p>
+                                </div>
+                            </div>
+                            <div class="highlight-item">
+                                <i class="fas fa-box"></i>
+                                <div>
+                                    <strong>Shelf-Stable Ingredients</strong>
+                                    <p>Suitable for multi-day trips</p>
+                                </div>
+                            </div>
+                            <div class="highlight-item">
+                                <i class="fas fa-clock"></i>
+                                <div>
+                                    <strong>Ready in 5 Minutes</strong>
+                                    <p>Minimal prep time required</p>
+                                </div>
+                            </div>
+                            <div class="highlight-item">
+                                <i class="fas fa-weight"></i>
+                                <div>
+                                    <strong>Excellent Calorie Density</strong>
+                                    <p>~118 kcal/oz</p>
+                                </div>
+                            </div>
+                            <div class="highlight-item">
+                                <i class="fas fa-home"></i>
+                                <div>
+                                    <strong>Compact & Durable</strong>
+                                    <p>Trail-friendly ingredients</p>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="recipe-section">
+                        <h2>Ingredients</h2>
+                        <div class="ingredients-grid">
+                            <div class="ingredient-category">
+                                <h3>Main Ingredients (8 total)</h3>
+                                <ul class="ingredients-list">
+                                    <li><strong>2</strong> Small flour tortillas</li>
+                                    <li><strong>1.5 oz</strong> Beef jerky, chopped</li>
+                                    <li><strong>1.25 oz</strong> Aged hard cheese, cubed</li>
+                                    <li><strong>¼ cup</strong> Dehydrated mixed vegetables (bell peppers, onions, corn, peas)</li>
+                                    <li><strong>1 tbsp</strong> Mayonnaise powder</li>
+                                    <li><strong>½ tsp</strong> Garlic powder</li>
+                                    <li><strong>½ tsp</strong> Smoked paprika</li>
+                                    <li><strong>pinch</strong> Salt</li>
+                                </ul>
+                            </div>
+                            <div class="ingredient-category">
+                                <h3>Jerky & Cheese Notes</h3>
+                                <ul class="ingredients-list">
+                                    <li><strong>Suitable jerky examples:</strong> Jack Link's or Krave</li>
+                                    <li><strong>Best cheeses for backpacking:</strong> Low-moisture aged cheeses such as Parmesan cheese, aged cheddar, or gouda</li>
+                                    <li><strong>Storage tip:</strong> These cheeses travel well for several days without refrigeration</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="recipe-section">
+                        <h2>Prep Instructions (at home)</h2>
+                        <div class="instructions">
+                            <div class="instruction-step">
+                                <div class="step-number">1</div>
+                                <div class="step-content">
+                                    <h3>Chop Jerky</h3>
+                                    <p>Chop jerky into small pieces to improve texture and rehydration.</p>
+                                </div>
+                            </div>
+                            <div class="instruction-step">
+                                <div class="step-number">2</div>
+                                <div class="step-content">
+                                    <h3>Cube or Shred Cheese</h3>
+                                    <p>Cube or shred the aged cheese.</p>
+                                </div>
+                            </div>
+                            <div class="instruction-step">
+                                <div class="step-number">3</div>
+                                <div class="step-content">
+                                    <h3>Combine Vegetables</h3>
+                                    <p>Combine dehydrated vegetables, mayo powder, and spices into a small bag.</p>
+                                </div>
+                            </div>
+                            <div class="instruction-step">
+                                <div class="step-number">4</div>
+                                <div class="step-content">
+                                    <h3>Store Tortillas Separately</h3>
+                                    <p>Store tortillas separately to prevent crushing.</p>
+                                </div>
+                            </div>
+                            <div class="instruction-step">
+                                <div class="step-number">5</div>
+                                <div class="step-content">
+                                    <h3>Optional Improvement</h3>
+                                    <p>Vacuum seal jerky and cheese together to extend freshness.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="recipe-section">
+                        <h2>Cooking Instructions (on trail)</h2>
+                        <div class="instructions">
+                            <div class="instruction-step">
+                                <div class="step-number">1</div>
+                                <div class="step-content">
+                                    <h3>Rehydrate Vegetables</h3>
+                                    <p>Add 3–4 tablespoons water to the vegetable mixture. Allow to sit 5–8 minutes until vegetables soften.</p>
+                                </div>
+                            </div>
+                            <div class="instruction-step">
+                                <div class="step-number">2</div>
+                                <div class="step-content">
+                                    <h3>Build Wraps</h3>
+                                    <p>Spread vegetable mixture onto tortillas.</p>
+                                </div>
+                            </div>
+                            <div class="instruction-step">
+                                <div class="step-number">3</div>
+                                <div class="step-content">
+                                    <h3>Add Jerky and Cheese</h3>
+                                    <p>Add jerky and cheese.</p>
+                                </div>
+                            </div>
+                            <div class="instruction-step">
+                                <div class="step-number">4</div>
+                                <div class="step-content">
+                                    <h3>Roll Tightly</h3>
+                                    <p>Roll tightly into wraps.</p>
+                                </div>
+                            </div>
+                            <div class="instruction-step">
+                                <div class="step-number">5</div>
+                                <div class="step-content">
+                                    <h3>Optional Warming Method</h3>
+                                    <p>Place assembled wraps in a warm pot or pan for 1–2 minutes to soften tortillas and slightly melt the cheese.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="recipe-note">
+                            <p><strong>This meal requires no stove.</strong></p>
+                        </div>
+                    </section>
+
+                    <section class="recipe-section">
+                        <h2>Tips & Variations</h2>
+                        <div class="tips-grid">
+                            <div class="tip-card">
+                                <i class="fas fa-cut"></i>
+                                <h3>Chop Jerky Finely</h3>
+                                <p>Smaller pieces soften faster and improve wrap texture.</p>
+                            </div>
+                            <div class="tip-card">
+                                <i class="fas fa-cheese"></i>
+                                <h3>Use Aged Cheeses</h3>
+                                <p>Hard cheeses contain less moisture and last longer on the trail.</p>
+                            </div>
+                            <div class="tip-card">
+                                <i class="fas fa-fire-alt"></i>
+                                <h3>Calorie Boost</h3>
+                                <p>Add 1 tablespoon olive oil to the wrap before rolling. This adds ~120 calories and improves moisture as well as flavor.</p>
+                            </div>
+                            <div class="tip-card">
+                                <i class="fas fa-pepper-hot"></i>
+                                <h3>Spice Variations</h3>
+                                <p>Try adding: chili flakes, taco seasoning, or chipotle powder.</p>
+                            </div>
+                            <div class="tip-card">
+                                <i class="fas fa-shield-alt"></i>
+                                <h3>Protect Tortillas</h3>
+                                <p>Store tortillas inside your cook pot or against your bear canister to prevent crushing.</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="recipe-section">
+                        <h2>Storage & Shelf Life</h2>
+                        <div class="storage-info">
+                            <div class="storage-item">
+                                <i class="fas fa-box"></i>
+                                <div>
+                                    <strong>Recommended Packaging</strong>
+                                    <p>Mylar bags with oxygen absorbers for long-term storage of dry components.</p>
+                                </div>
+                            </div>
+                            <div class="storage-item">
+                                <i class="fas fa-clock"></i>
+                                <div>
+                                    <strong>Shelf Life by Ingredient</strong>
+                                    <p>Jerky: 6–12 months<br>
+                                    Dehydrated vegetables: 1–2 years<br>
+                                    Powdered sauces: ~1 year<br>
+                                    Aged hard cheese: 5–7 days</p>
+                                </div>
+                            </div>
+                            <div class="storage-item">
+                                <i class="fas fa-home"></i>
+                                <div>
+                                    <strong>Store In</strong>
+                                    <p>Cool, dry conditions and avoid prolonged exposure to heat.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="recipe-section">
+                        <h2>Final Trail Summary</h2>
+                        <div class="recipe-highlights">
+                            <div class="highlight-item">
+                                <i class="fas fa-utensils"></i>
+                                <div>
+                                    <strong>Meal</strong>
+                                    <p>Backcountry Wraps</p>
+                                </div>
+                            </div>
+                            <div class="highlight-item">
+                                <i class="fas fa-fire"></i>
+                                <div>
+                                    <strong>Calories</strong>
+                                    <p>~710 kcal</p>
+                                </div>
+                            </div>
+                            <div class="highlight-item">
+                                <i class="fas fa-weight"></i>
+                                <div>
+                                    <strong>Weight</strong>
+                                    <p>~6 oz</p>
+                                </div>
+                            </div>
+                            <div class="highlight-item">
+                                <i class="fas fa-list-ol"></i>
+                                <div>
+                                    <strong>Water Needed</strong>
+                                    <p>3–4 tbsp</p>
+                                </div>
+                            </div>
+                            <div class="highlight-item">
+                                <i class="fas fa-clock"></i>
+                                <div>
+                                    <strong>Prep Time</strong>
+                                    <p>~5 minutes</p>
+                                </div>
+                            </div>
+                            <div class="highlight-item">
+                                <i class="fas fa-fire"></i>
+                                <div>
+                                    <strong>Cooking</strong>
+                                    <p>Optional</p>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Related Recipes -->
+    <section class="related-recipes">
+        <div class="container">
+            <h2>You Might Also Like</h2>
+            <div class="related-grid">
+                <article class="related-card">
+                    <div class="related-image" style="background-image: url('images/dan-edwards-KwnMOxpHLE4-unsplash.jpg'); background-size: cover; background-position: center;">
+                    </div>
+                    <h3>Red Lentil Curry</h3>
+                    <p>Protein-packed vegetarian dinner</p>
+                    <a href="red-lentil-curry.html" class="btn btn-outline">View Recipe</a>
+                </article>
+                <article class="related-card">
+                    <div class="related-image" style="background-image: url('images/marissa-grootes-ck0i9Dnjtj0-unsplash.jpg'); background-size: cover; background-position: center;">
+                    </div>
+                    <h3>Power Oatmeal</h3>
+                    <p>High-energy breakfast option</p>
+                    <a href="power-oatmeal.html" class="btn btn-outline">View Recipe</a>
+                </article>
+                <article class="related-card">
+                    <div class="related-image" style="background-image: url('images/alina-fedorchenko-8YbwaNCRexI-unsplash.jpg'); background-size: cover; background-position: center;">
+                    </div>
+                    <h3>Trail Coffee Cake</h3>
+                    <p>Fresh-baked dessert for morning coffee</p>
+                    <a href="coffee-cake.html" class="btn btn-outline">View Recipe</a>
+                </article>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <div class="footer-logo">
+                        <i class="fas fa-feather-alt"></i>
+                        <span>FeatherMeals</span>
+                    </div>
+                    <p>Lightweight culinary adventures for modern explorer</p>
+                </div>
+                
+                <div class="footer-section">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="recipes.html">All Recipes</a></li>
+                        <li><a href="meal-planning.html">Meal Planning</a></li>
+                        <li><a href="gear.html">Gear Guide</a></li>
+                        <li><a href="index.html#about">About Us</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h4>Newsletter</h4>
+                    <p>Stay in the loop!</p>
+                    <form class="newsletter-form">
+                        <input type="email" placeholder="Your email">
+                        <button type="submit" class="btn btn-primary">Subscribe</button>
+                    </form>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>&copy; 2024 FeatherMeals. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Base recipe data for scaling
+        const baseRecipe = {
+            servings: 1,
+            weight: 170, // grams
+            calories: 710,
+            prepTime: "10 minutes (home)",
+            cookTime: "5 minutes (trail)",
+            trailWeight: "6.0 oz (170g)",
+            nutrition: {
+                protein: 42,
+                carbs: 65,
+                fat: 35,
+                calorieDensity: 118
+            },
+            ingredients: [
+                { amount: 2, unit: "large", name: "Flour tortillas" },
+                { amount: 2, unit: "oz", name: "Beef jerky" },
+                { amount: 2, unit: "oz", name: "Aged hard cheese" },
+                { amount: 2, unit: "tbsp", name: "Dehydrated bell peppers" },
+                { amount: 1, unit: "tbsp", name: "Dehydrated onions" },
+                { amount: 1, unit: "tsp", name: "Mayo powder" },
+                { amount: 1, unit: "tsp", name: "Mustard powder" },
+                { amount: 0.5, unit: "cup", name: "Water (for rehydration)" }
+            ],
+            instructions: [
+                "At home: Pack all ingredients separately.",
+                "On trail: Add 0.5 cup water to dried vegetables and let rehydrate for 10 minutes.",
+                "Drain excess water from vegetables.",
+                "Spread mayo and mustard powder on tortillas.",
+                "Add jerky, cheese, and rehydrated vegetables.",
+                "Roll up wraps and enjoy!"
+            ]
+        };
+
+        let currentScale = 1;
+
+        function scaleRecipe(scale) {
+            currentScale = parseFloat(scale);
+            
+            // Update active button
+            document.querySelectorAll('.scale-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.textContent === scale + 'x') {
+                    btn.classList.add('active');
+                }
+            });
+            
+            // Update serving display
+            const servings = Math.round(currentScale);
+            document.getElementById('serving-display').textContent = 
+                servings === 1 ? '1 person' : `${servings} people`;
+            
+            // Update recipe info
+            updateRecipeInfo();
+            
+            // Update ingredients
+            updateIngredients();
+            
+            // Update instructions
+            updateInstructions();
+        }
+
+        function updateRecipeInfo() {
+            // Update weight
+            const scaledWeight = Math.round(baseRecipe.weight * currentScale);
+            const weightOz = (scaledWeight / 28.35).toFixed(1);
+            document.querySelector('.recipe-stats span:nth-child(2)').innerHTML = 
+                `<i class="fas fa-weight"></i> ${scaledWeight}g`;
+            
+            // Update calories
+            const scaledCalories = Math.round(baseRecipe.calories * currentScale);
+            document.querySelector('.recipe-stats span:nth-child(3)').innerHTML = 
+                `<i class="fas fa-fire"></i> ${scaledCalories} cal`;
+            
+            // Update trail weight
+            const trailWeightElement = document.querySelector('.info-item:nth-child(4) p');
+            trailWeightElement.textContent = `${weightOz} oz (${scaledWeight}g)`;
+            
+            // Update nutrition values
+            document.querySelector('.nutrition-item:nth-child(1) p').textContent = `~${Math.round(baseRecipe.nutrition.protein * currentScale)}g`;
+            document.querySelector('.nutrition-item:nth-child(2) p').textContent = `~${Math.round(baseRecipe.nutrition.carbs * currentScale)}g`;
+            document.querySelector('.nutrition-item:nth-child(3) p').textContent = `~${Math.round(baseRecipe.nutrition.fat * currentScale)}g`;
+        }
+
+        function updateIngredients() {
+            const ingredientList = document.querySelector('.ingredients-list');
+            const ingredients = ingredientList.querySelectorAll('li');
+            
+            baseRecipe.ingredients.forEach((ingredient, index) => {
+                if (ingredients[index]) {
+                    const scaledAmount = ingredient.amount * currentScale;
+                    const formattedAmount = formatAmount(scaledAmount);
+                    
+                    ingredients[index].innerHTML = 
+                        `<strong>${formattedAmount}</strong> ${ingredient.unit} ${ingredient.name}`;
+                    
+                    // Add visual feedback
+                    ingredients[index].classList.add('scaled-ingredient', 'updated');
+                    setTimeout(() => {
+                        ingredients[index].classList.remove('updated');
+                    }, 500);
+                }
+            });
+        }
+
+        function updateInstructions() {
+            // Update water amount in instructions
+            const instructions = document.querySelectorAll('.recipe-section p');
+            instructions.forEach(instruction => {
+                if (instruction.textContent.includes('0.5 cup water')) {
+                    const scaledWater = (0.5 * currentScale).toFixed(1);
+                    instruction.textContent = instruction.textContent.replace('0.5 cup water', `${scaledWater} cup water`);
+                }
+            });
+        }
+
+        function formatAmount(amount) {
+            // Format amounts to be user-friendly
+            if (amount < 1) {
+                // Convert to fractions for common measurements
+                if (amount === 0.25) return '¼';
+                if (amount === 0.33) return '1/3';
+                if (amount === 0.5) return '½';
+                if (amount === 0.66) return '2/3';
+                if (amount === 0.75) return '¾';
+                return amount.toFixed(2);
+            }
+            
+            // For whole numbers, show as integer
+            if (Number.isInteger(amount)) {
+                return amount.toString();
+            }
+            
+            // For other decimals, show with reasonable precision
+            return amount.toFixed(1).replace(/\.0$/, '');
+        }
+
+        // Initialize with 1x scale
+        document.addEventListener('DOMContentLoaded', function() {
+            scaleRecipe(1);
+        });
+    </script>
+</body>
+</html>

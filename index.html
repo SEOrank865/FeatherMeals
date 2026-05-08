@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FeatherMeals: Backcountry Culinary - Lightweight Recipes for Outdoor Adventures</title>
+    <meta name="description" content="Discover lightweight, nutritious recipes and meal planning tips for your backcountry adventures. From trail-tested meals to culinary outdoor experiences.">
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-feather-alt"></i>
+                <span>FeatherMeals</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="index.html" class="active">Home</a></li>
+                <li><a href="recipes.html">Recipes</a></li>
+                <li><a href="articles.html">Articles</a></li>
+                <li><a href="meal-planning.html">Meal Planning</a></li>
+                <li><a href="gear.html">Gear</a></li>
+                <li><a href="about.html">About</a></li>
+            </ul>
+            <div class="nav-toggle">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="hero">
+        <div class="hero-content">
+            <div class="hero-logo">
+                <i class="fas fa-feather-alt"></i>
+                <span>FeatherMeals</span>
+            </div>
+            <h1 class="hero-title">Backcountry Culinary</h1>
+            <p class="hero-subtitle">Food to fuel your adventures</p>
+            <div class="hero-buttons">
+                <a href="recipes.html" class="btn btn-primary">Explore Recipes</a>
+                <a href="meal-planning.html" class="btn btn-secondary">Create a Meal Plan</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Featured Section -->
+    <section class="featured">
+        <div class="container">
+            <div class="featured-grid">
+                <a href="recipes.html" class="featured-card">
+                    <div class="featured-image" style="background-image: url('images/dan-edwards-KwnMOxpHLE4-unsplash.jpg'); background-size: cover; background-position: center;">
+                    </div>
+                    <h3>Trail-Tested Recipes</h3>
+                    <p>Lightweight, nutritious meals that have been trail tested!</p>
+                </a>
+                <a href="meal-planning.html" class="featured-card">
+                    <div class="featured-image" style="background-image: url('images/marissa-grootes-ck0i9Dnjtj0-unsplash.jpg'); background-size: cover; background-position: center;">
+                    </div>
+                    <h3>Meal Planning</h3>
+                    <p>Our comprehensive meal planning tool for trips of any length</p>
+                </a>
+                <a href="#gear" class="featured-card">
+                    <div class="featured-image" style="background-image: url('images/alina-fedorchenko-8YbwaNCRexI-unsplash.jpg'); background-size: cover; background-position: center;">
+                    </div>
+                    <h3>Our Favorite Gear</h3>
+                    <p>Essential cooking equipment and gear recommendations for backcountry adventures</p>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Recipes Section -->
+    <section id="recipes" class="recipes">
+        <div class="container">
+            <div class="section-header">
+                <h2>Featured Recipes</h2>
+                <p>Lightweight meals that don't compromise on flavor</p>
+            </div>
+            <div class="recipe-grid">
+                <article class="recipe-card">
+                    <div class="recipe-image" style="background-image: url('https://images.unsplash.com/photo-1546793665-743f67562631?w=400&h=300&fit=crop'); background-size: cover; background-position: center;">
+                        <div class="recipe-badge">Vegetarian</div>
+                    </div>
+                    <div class="recipe-content">
+                        <h3>Red Lentil Curry</h3>
+                        <p class="recipe-description">Protein-packed curry with dried lentils, spices, and coconut milk powder</p>
+                        <div class="recipe-meta">
+                            <span><i class="fas fa-clock"></i> 10 min</span>
+                            <span><i class="fas fa-weight"></i> 162g</span>
+                            <span><i class="fas fa-fire"></i> 700 cal</span>
+                        </div>
+                        <a href="red-lentil-curry.html" class="btn btn-outline">View Recipe</a>
+                    </div>
+                </article>
+                
+                <article class="recipe-card">
+                    <div class="recipe-image" style="background-image: url('https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=400&h=300&fit=crop'); background-size: cover; background-position: center;">
+                        <div class="recipe-badge">Gluten-Free</div>
+                    </div>
+                    <div class="recipe-content">
+                        <h3>Trailside Chicken Teriyaki</h3>
+                        <p class="recipe-description">Freeze-dried chicken with teriyaki sauce and instant rice</p>
+                        <div class="recipe-meta">
+                            <span><i class="fas fa-clock"></i> 10 min</span>
+                            <span><i class="fas fa-weight"></i> 95g</span>
+                            <span><i class="fas fa-fire"></i> 380 cal</span>
+                        </div>
+                        <button class="btn btn-outline">View Recipe</button>
+                    </div>
+                </article>
+                
+                <article class="recipe-card">
+                    <div class="recipe-image" style="background-image: url('https://images.unsplash.com/photo-1515442261605-6598b8a1c04b?w=400&h=300&fit=crop'); background-size: cover; background-position: center;">
+                        <div class="recipe-badge">Vegan</div>
+                    </div>
+                    <div class="recipe-content">
+                        <h3>Alpine Quinoa Bowl</h3>
+                        <p class="recipe-description">Nutritious quinoa with dried vegetables, nuts, and tahini dressing</p>
+                        <div class="recipe-meta">
+                            <span><i class="fas fa-clock"></i> 12 min</span>
+                            <span><i class="fas fa-weight"></i> 110g</span>
+                            <span><i class="fas fa-fire"></i> 420 cal</span>
+                        </div>
+                        <button class="btn btn-outline">View Recipe</button>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- Article Section -->
+    <section id="blog" class="blog">
+        <div class="container">
+            <div class="section-header">
+                <h2>Latest Articles</h2>
+                <p>Tips, stories, and insights from the trail</p>
+            </div>
+            <div class="blog-grid">
+                <article class="blog-card">
+                    <div class="blog-image" style="background-image: url('https://images.unsplash.com/photo-1551632811-561732d1e308?w=400&h=300&fit=crop'); background-size: cover; background-position: center;">
+                    </div>
+                    <div class="blog-content">
+                        <div class="blog-meta">
+                            <span class="blog-category">Trip Planning</span>
+                            <span class="blog-date">March 15, 2024</span>
+                        </div>
+                        <h3>7-Day Meal Planning for Pacific Crest Trail</h3>
+                        <p>Complete breakdown of meals, resupply points, and weight management for a week on the PCT.</p>
+                        <a href="#" class="blog-link">Read More <i class="fas fa-arrow-right"></i></a>
+                    </div>
+                </article>
+                
+                <article class="blog-card">
+                    <div class="blog-image" style="background-image: url('https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=400&h=300&fit=crop'); background-size: cover; background-position: center;">
+                    </div>
+                    <div class="blog-content">
+                        <div class="blog-meta">
+                            <span class="blog-category">Techniques</span>
+                            <span class="blog-date">March 10, 2024</span>
+                        </div>
+                        <h3>Mastering Backcountry Baking</h3>
+                        <p>Learn to bake bread, pizza, and desserts on a camp stove with minimal equipment.</p>
+                        <a href="#" class="blog-link">Read More <i class="fas fa-arrow-right"></i></a>
+                    </div>
+                </article>
+                
+                <article class="blog-card">
+                    <div class="blog-image" style="background-image: url('https://images.pexels.com/photos-618433/pexels-photo-618433.jpeg?w=400&h=300&fit=crop'); background-size: cover; background-position: center;">
+                    </div>
+                    <div class="blog-content">
+                        <div class="blog-meta">
+                            <span class="blog-category">Gear</span>
+                            <span class="blog-date">March 5, 2024</span>
+                        </div>
+                        <h3>Ultralight Cooking Gear Guide</h3>
+                        <p>The essential cooking equipment that won't weigh you down on long-distance hikes.</p>
+                        <a href="#" class="blog-link">Read More <i class="fas fa-arrow-right"></i></a>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- Meal Planning Section -->
+    <section id="trip-planning" class="trip-planning">
+        <div class="container">
+            <div class="section-header">
+                <h2>Intelligent Meal Planning</h2>
+                <p>Our interactive tool takes the guesswork out of backcountry meal planning</p>
+            </div>
+            <div class="planning-feature">
+                <div class="planning-image" style="background-image: url('https://images.unsplash.com/photo-1760716050989-5f59b022679d?ixlib=rb-4.1.0&q=85&fm=jpg&crop=entropy&cs=srgb&w=800&h=400'); background-size: cover; background-position: center bottom; height: 250px; border-radius: 12px; margin-bottom: 2rem;">
+                </div>
+                <div class="planning-content">
+                    <h3>Smart Meal Planning Made Simple</h3>
+                    <p>Our user-friendly Meal Planning tool revolutionizes how you prepare for backcountry adventures. This interactive system factors in your daily calorie burn based on activity level, terrain, and personal metrics to ensure you have the right fuel for your journey.</p>
+                    
+                    <div class="planning-features">
+                        <div class="feature-item">
+                            <i class="fas fa-fire"></i>
+                            <div>
+                                <h4>Calorie Intelligence</h4>
+                                <p>Calculates daily calorie needs based on your trip intensity and personal profile</p>
+                            </div>
+                        </div>
+                        
+                        <div class="feature-item">
+                            <i class="fas fa-utensils"></i>
+                            <div>
+                                <h4>Recipe Selection</h4>
+                                <p>Browse our recipes to find the caloric density, weight, and flavor you want</p>
+                            </div>
+                        </div>
+                        
+                        <div class="feature-item">
+                            <i class="fas fa-shopping-cart"></i>
+                            <div>
+                                <h4>Smart Shopping Lists</h4>
+                                <p>Compiles organized shopping lists based on your selected meals and trip duration</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <a href="meal-planning.html" class="btn btn-primary btn-large">Access Meal Planning Tool</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Email Capture Popup -->
+    <div id="emailPopup" class="popup-overlay">
+        <div class="popup-content">
+            <button class="popup-close" onclick="closePopup()">&times;</button>
+            <div class="popup-header">
+                <i class="fas fa-envelope"></i>
+                <h2>Free Meal Planning Tool</h2>
+                <p>Get our comprehensive meal planning tool emailed to you for trips of any length</p>
+            </div>
+            <form id="emailForm" class="popup-form">
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" name="email" placeholder="Enter your email" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-full">Get a FREE Meal Planning Tool</button>
+                <p class="popup-privacy">We respect your privacy. Unsubscribe at any time.</p>
+            </form>
+        </div>
+    </div>
+
+    <!-- Success Message -->
+    <div id="successMessage" class="success-message">
+        <div class="success-content">
+            <i class="fas fa-check-circle"></i>
+            <h3>Welcome to FeatherMeals!</h3>
+            <p>Check your email for your free meal planning tool.</p>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <div class="footer-logo">
+                        <i class="fas fa-feather-alt"></i>
+                        <span>FeatherMeals</span>
+                    </div>
+                    <p>Lightweight culinary adventures for the modern explorer</p>
+                    <div class="social-links">
+                    </div>
+                </div>
+                
+                <div class="footer-section">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="#recipes">All Recipes</a></li>
+                        <li><a href="#blog">Latest Posts</a></li>
+                        <li><a href="#trip-planning">Meal Planning</a></li>
+                        <li><a href="#gear">Gear Reviews</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h4>Resources</h4>
+                    <ul>
+                        <li><a href="#">Meal Planning Guide</a></li>
+                        <li><a href="#">Nutrition Calculator</a></li>
+                        <li><a href="#">Gear Checklist</a></li>
+                        <li><a href="#">Recipe eBook</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h4>Newsletter</h4>
+                    <p>Stay in the loop!</p>
+                    <form class="newsletter-form">
+                        <input type="email" placeholder="Your email">
+                        <button type="submit" class="btn btn-primary">Subscribe</button>
+                    </form>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>&copy; 2026 FeatherMeals: Backcountry Culinary. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>

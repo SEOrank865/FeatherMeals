@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trail Mac & Cheese - FeatherMeals: Backcountry Culinary</title>
+    <meta name="description" content="Trail Mac & Cheese is a rich, high-calorie backpacking comfort meal built around dehydrated macaroni, cheddar cheese powder, and milk powder. It delivers creamy flavor of classic mac & cheese while remaining lightweight, compact, and fast to cook in the backcountry.">
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .recipe-scaler {
+            display: flex;
+            gap: 0.25rem;
+            margin-top: 0.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .scale-btn {
+            background: #3182ce;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 0.25rem 0.5rem;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 2rem;
+        }
+        
+        .scale-btn:hover {
+            background: #2c5282;
+            transform: translateY(-1px);
+        }
+        
+        .scale-btn.active {
+            background: #2c5282;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        
+        #custom-scale {
+            width: 3rem;
+            padding: 0.25rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            text-align: center;
+        }
+        
+        .ingredient-amount {
+            color: #3182ce;
+            font-weight: 600;
+        }
+        
+        .scaled-ingredient {
+            transition: all 0.3s ease;
+        }
+        
+        .scaled-ingredient.updated {
+            background: #ebf8ff;
+            padding: 0.25rem;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-feather-alt"></i>
+                <span>FeatherMeals</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="recipes.html">Recipes</a></li>
+                <li><a href="articles.html">Articles</a></li>
+                <li><a href="meal-planning.html">Meal Planning</a></li>
+                <li><a href="gear.html">Gear</a></li>
+                <li><a href="index.html#about">About</a></li>
+            </ul>
+            <div class="nav-toggle">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Recipe Hero -->
+    <header class="recipe-hero">
+        <div class="recipe-hero-image" style="background-image: url('images/dan-edwards-KwnMOxpHLE4-unsplash.jpg'); background-size: cover; background-position: center;">
+            <div class="recipe-hero-overlay">
+                <div class="container">
+                    <div class="recipe-hero-content">
+                        <div class="recipe-badges">
+                            <span class="recipe-badge">Comfort Food</span>
+                            <span class="recipe-badge">High Calorie</span>
+                            <span class="recipe-badge">One Pot</span>
+                        </div>
+                        <h1 class="recipe-title">Trail Mac & Cheese</h1>
+                        <p class="recipe-subtitle">Trail Mac & Cheese is a rich, high-calorie backpacking comfort meal built around dehydrated macaroni, cheddar cheese powder, and milk powder. It delivers creamy flavor of classic mac & cheese while remaining lightweight, compact, and fast to cook in the backcountry.</p>
+                        <div class="recipe-stats">
+                            <span><i class="fas fa-clock"></i> 8-10 min</span>
+                            <span><i class="fas fa-weight"></i> 178g</span>
+                            <span><i class="fas fa-fire"></i> 720 cal</span>
+                            <span><i class="fas fa-signal"></i> Easy</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Recipe Content -->
+    <main class="recipe-main">
+        <div class="container">
+            <div class="recipe-layout">
+                <!-- Recipe Info -->
+                <aside class="recipe-sidebar">
+                    <div class="recipe-info-card">
+                        <h3>Recipe Details</h3>
+                        <div class="info-item">
+                            <i class="fas fa-utensils"></i>
+                            <div>
+                                <strong>Servings</strong>
+                                <p id="serving-display">1 person</p>
+                                <div class="recipe-scaler">
+                                    <button class="scale-btn" onclick="scaleRecipe(0.5)">½x</button>
+                                    <button class="scale-btn" onclick="scaleRecipe(1)">1x</button>
+                                    <button class="scale-btn" onclick="scaleRecipe(2)">2x</button>
+                                    <button class="scale-btn" onclick="scaleRecipe(3)">3x</button>
+                                    <button class="scale-btn" onclick="scaleRecipe(4)">4x</button>
+                                    <input type="number" id="custom-scale" min="0.5" max="10" step="0.5" placeholder="Custom" onchange="scaleRecipe(this.value)">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-clock"></i>
+                            <div>
+                                <strong>Prep Time</strong>
+                                <p>10-15 minutes (home)</p>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-fire"></i>
+                            <div>
+                                <strong>Cook Time</strong>
+                                <p>8-10 minutes (trail)</p>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-tint"></i>
+                            <div>
+                                <strong>Dehydration Time</strong>
+                                <p>6-8 hours (home)</p>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-weight"></i>
+                            <div>
+                                <strong>Weight per Serving</strong>
+                                <p>6.3 oz (178g)</p>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-fire-alt"></i>
+                            <div>
+                                <strong>Calories</strong>
+                                <p>~720 kcal</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="recipe-info-card">
+                        <h3>Weight Breakdown</h3>
+                        <div class="nutrition-grid">
+                            <div class="nutrition-item">
+                                <strong>Macaroni</strong>
+                                <p>~3.0 oz</p>
+                            </div>
+                            <div class="nutrition-item">
+                                <strong>Cheese Powder + Dairy</strong>
+                                <p>~2.0 oz</p>
+                            </div>
+                            <div class="nutrition-item">
+                                <strong>Extras & Seasoning</strong>
+                                <p>~1.3 oz</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="recipe-info-card">
+                        <h3>Nutrition</h3>
+                        <div class="nutrition-grid">
+                            <div class="nutrition-item">
+                                <strong>Protein</strong>
+                                <p>~26 g</p>
+                            </div>
+                            <div class="nutrition-item">
+                                <strong>Carbohydrates</strong>
+                                <p>~78 g</p>
+                            </div>
+                            <div class="nutrition-item">
+                                <strong>Fat</strong>
+                                <p>~34 g</p>
+                            </div>
+                            <div class="nutrition-item">
+                                <strong>Calorie Density</strong>
+                                <p>~114 kcal/oz</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="recipe-info-card">
+                        <h3>Equipment Needed</h3>
+                        <ul class="equipment-list">
+                            <li><i class="fas fa-check"></i> Pot</li>
+                            <li><i class="fas fa-check"></i> Dehydrator</li>
+                            <li><i class="fas fa-check"></i> Measuring spoons</li>
+                            <li><i class="fas fa-check"></i> Mixing bowl</li>
+                            <li><i class="fas fa-check"></i> Storage bags</li>
+                            <li><i class="fas fa-check"></i> Backpacking stove</li>
+                            <li><i class="fas fa-check"></i> Cooking pot</li>
+                            <li><i class="fas fa-check"></i> Spoon</li>
+                        </ul>
+                    </div>
+                </aside>
+
+                <!-- Recipe Content -->
+                <div class="recipe-content">
+                    <section class="recipe-section">
+                        <h2>About This Recipe</h2>
+                        <p>Trail Mac & Cheese is a rich, high-calorie backpacking comfort meal built around dehydrated macaroni, cheddar cheese powder, and milk powder. It delivers creamy flavor of classic mac & cheese while remaining lightweight, compact, and fast to cook in the backcountry. This recipe is designed to rehydrate quickly and produce a thick, creamy cheese sauce after a short simmer.</p>
+                        
+                        <div class="recipe-highlights">
+                            <div class="highlight-item">
+                                <i class="fas fa-fire"></i>
+                                <div>
+                                    <strong>High Calorie Comfort</strong>
+                                    <p>Excellent energy for long days</p>
+                                </div>
+                            </div>
+                            <div class="highlight-item">
+                                <i class="fas fa-weight"></i>
+                                <div>
+                                    <strong>Excellent Calorie Density</strong>
+                                    <p>~114 kcal/oz</p>
+                                </div>
+                            </div>
+                            <div class="highlight-item">
+                                <i class="fas fa-list-ol"></i>
+                                <div>
+                                    <strong>Only 8 Simple Ingredients</strong>
+                                    <p>Easy to pack and prepare</p>
+                                </div>
+                            </div>
+                            <div class="highlight-item">
+                                <i class="fas fa-fire-alt"></i>
+                                <div>
+                                    <strong>One-Pot Cooking</strong>
+                                    <p>Minimal cleanup required</p>
+                                </div>
+                            </div>
+                            <div class="highlight-item">
+                                <i class="fas fa-ice-cream"></i>
+                                <div>
+                                    <strong>Creamy Texture</strong>
+                                    <p>Without carrying fresh dairy</p>
+                                </div>
+                            </div>
+                            <div class="highlight-item">
+                                <i class="fas fa-sliders-h"></i>
+                                <div>
+                                    <strong>Easily Customizable</strong>
+                                    <p>Add meat or vegetables</p>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="recipe-section">
+                        <h2>Ingredients</h2>
+                        <div class="ingredients-grid">
+                            <div class="ingredient-category">
+                                <h3>Main Ingredients (8 total)</h3>
+                                <ul class="ingredients-list">
+                                    <li><strong>1 cup</strong> Macaroni</li>
+                                    <li><strong>3 tbsp</strong> Cheddar cheese powder</li>
+                                    <li><strong>2 tbsp</strong> Whole milk powder</li>
+                                    <li><strong>1 tbsp</strong> Butter powder</li>
+                                    <li><strong>1 tbsp</strong> Olive oil powder</li>
+                                    <li><strong>1 tbsp</strong> Nutritional yeast</li>
+                                    <li><strong>½ tsp</strong> Garlic powder</li>
+                                    <li><strong>pinch</strong> Salt</li>
+                                </ul>
+                            </div>
+                            <div class="ingredient-category">
+                                <h3>Cheese Powder Note</h3>
+                                <ul class="ingredients-list">
+                                    <li></strong> Cheese powder similar to the kind found in boxed mac mixes works well, but you can buy just the powder too.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="recipe-section">
+                        <h2>Prep Instructions (at home)</h2>
+                        <div class="instructions">
+                            <div class="instruction-step">
+                                <div class="step-number">1</div>
+                                <div class="step-content">
+                                    <h3>Cook Macaroni</h3>
+                                    <p>Cook elbow macaroni normally.</p>
+                                </div>
+                            </div>
+                            <div class="instruction-step">
+                                <div class="step-number">2</div>
+                                <div class="step-content">
+                                    <h3>Rinse and Cool</h3>
+                                    <p>Rinse with cold water to stop cooking.</p>
+                                </div>
+                            </div>
+                            <div class="instruction-step">
+                                <div class="step-number">3</div>
+                                <div class="step-content">
+                                    <h3>Dehydrate</h3>
+                                    <p>Spread pasta evenly on dehydrator trays. Dehydrate at 135°F (57°C) for 6–8 hours until completely dry.</p>
+                                </div>
+                            </div>
+                            <div class="instruction-step">
+                                <div class="step-number">4</div>
+                                <div class="step-content">
+                                    <h3>Prepare Sauce Mix</h3>
+                                    <p>Combine cheese powder, milk powder, butter powder, olive oil powder, nutritional yeast, and spices. Store sauce mixture in a separate small bag.</p>
+                                </div>
+                            </div>
+                            <div class="instruction-step">
+                                <div class="step-number">5</div>
+                                <div class="step-content">
+                                    <h3>Package Together</h3>
+                                    <p>Package dehydrated pasta and sauce together in a meal bag.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="recipe-section">
+                        <h2>Cooking Instructions (on trail)</h2>
+                        <div class="instructions">
+                            <div class="instruction-step">
+                                <div class="step-number">1</div>
+                                <div class="step-content">
+                                    <h3>Add Boiling Water</h3>
+                                    <p>Pour 1 1/4 cups of boiling water into the mylar bag.</p>
+                                </div>
+                            </div>
+                            <div class="instruction-step">
+                                <div class="step-number">2</div>
+                                <div class="step-content">
+                                    <h3>Wait for Pasta</h3>
+                                    <p>Wait 6-8 minutes until pasta softens.</p>
+                                </div>
+                            </div>
+                            <div class="instruction-step">
+                                <div class="step-number">3</div>
+                                <div class="step-content">
+                                    <h3>Stir in Sauce</h3>
+                                    <p>Stir in cheese sauce mixture.</p>
+                                </div>
+                            </div>
+                            <div class="instruction-step">
+                                <div class="step-number">4</div>
+                                <div class="step-content">
+                                    <h3>Let Sit</h3>
+                                    <p>Let sit 1-2 minutes until thick and creamy.</p>
+                                </div>
+                            </div>
+                            <div class="instruction-step">
+                                <div class="step-number">5</div>
+                                <div class="step-content">
+                                    <h3>Adjust Consistency</h3>
+                                    <p>If needed, add a small splash of water to adjust consistency.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="recipe-note">
+                            <p><strong>Tip:</strong> Always stir sauce after removing from heat to prevent dairy powders from separating.</p>
+                        </div>
+                    </section>
+
+                    <section class="recipe-section">
+                        <h2>Tips & Variations</h2>
+                        <div class="tips-grid">
+                            <div class="tip-card">
+                                <i class="fas fa-shapes"></i>
+                                <h3>Use Small Pasta Shapes</h3>
+                                <p>Small pasta rehydrates faster than larger shapes. Good options: elbow macaroni, small shells, ditalini.</p>
+                            </div>
+                            <div class="tip-card">
+                                <i class="fas fa-ice-cream"></i>
+                                <h3>Improve Creaminess</h3>
+                                <p>Add ½ tbsp cream cheese powder for richer texture.</p>
+                            </div>
+                            <div class="tip-card">
+                                <i class="fas fa-fire-alt"></i>
+                                <h3>Increase Calories</h3>
+                                <p>Add one of the following: 1 tbsp olive oil, extra butter powder, or crushed bacon bits. Each tablespoon of oil adds ~120 calories.</p>
+                            </div>
+                            <div class="tip-card">
+                                <i class="fas fa-drumstick-bite"></i>
+                                <h3>Add Protein</h3>
+                                <p>Good add-ins include: tuna packets, chicken packets, or dehydrated ground beef.</p>
+                            </div>
+                            <div class="tip-card">
+                                <i class="fas fa-spoon"></i>
+                                <h3>Avoid Clumpy Sauce</h3>
+                                <p>Always stir sauce after removing from heat to prevent dairy powders from separating.</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="recipe-section">
+                        <h2>Storage & Shelf Life</h2>
+                        <div class="storage-info">
+                            <div class="storage-item">
+                                <i class="fas fa-box"></i>
+                                <div>
+                                    <strong>Recommended Packaging</strong>
+                                    <p>Mylar bags with oxygen absorbers</p>
+                                </div>
+                            </div>
+                            <div class="storage-item">
+                                <i class="fas fa-clock"></i>
+                                <div>
+                                    <strong>Shelf Life Estimates</strong>
+                                    <p>Zip freezer bag: 2–3 months<br>
+                                    Vacuum sealed: 6 months<br>
+                                    Mylar + oxygen absorber: 12+ months</p>
+                                </div>
+                            </div>
+                            <div class="storage-item">
+                                <i class="fas fa-temperature-low"></i>
+                                <div>
+                                    <strong>Storage Conditions</strong>
+                                    <p>Dry pasta and powdered dairy store well when kept cool, dry, and dark.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="recipe-section">
+                        <h2>Final Trail Summary</h2>
+                        <div class="recipe-highlights">
+                            <div class="highlight-item">
+                                <i class="fas fa-utensils"></i>
+                                <div>
+                                    <strong>Meal</strong>
+                                    <p>Trail Mac & Cheese</p>
+                                </div>
+                            </div>
+                            <div class="highlight-item">
+                                <i class="fas fa-fire"></i>
+                                <div>
+                                    <strong>Calories</strong>
+                                    <p>~720 kcal</p>
+                                </div>
+                            </div>
+                            <div class="highlight-item">
+                                <i class="fas fa-weight"></i>
+                                <div>
+                                    <strong>Trail Weight</strong>
+                                    <p>~6.3 oz</p>
+                                </div>
+                            </div>
+                            <div class="highlight-item">
+                                <i class="fas fa-list-ol"></i>
+                                <div>
+                                    <strong>Water Needed</strong>
+                                    <p>1¼ cups</p>
+                                </div>
+                            </div>
+                            <div class="highlight-item">
+                                <i class="fas fa-clock"></i>
+                                <div>
+                                    <strong>Cook Time</strong>
+                                    <p>~8 minutes</p>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Related Recipes -->
+    <section class="related-recipes">
+        <div class="container">
+            <h2>You Might Also Like</h2>
+            <div class="related-grid">
+                <article class="related-card">
+                    <div class="related-image" style="background-image: url('images/dan-edwards-KwnMOxpHLE4-unsplash.jpg'); background-size: cover; background-position: center;">
+                    </div>
+                    <h3>Red Lentil Curry</h3>
+                    <p>Protein-packed vegetarian dinner</p>
+                    <a href="red-lentil-curry.html" class="btn btn-outline">View Recipe</a>
+                </article>
+                <article class="related-card">
+                    <div class="related-image" style="background-image: url('images/marissa-grootes-ck0i9Dnjtj0-unsplash.jpg'); background-size: cover; background-position: center;">
+                    </div>
+                    <h3>Power Oatmeal</h3>
+                    <p>High-energy breakfast option</p>
+                    <a href="power-oatmeal.html" class="btn btn-outline">View Recipe</a>
+                </article>
+                <article class="related-card">
+                    <div class="related-image" style="background-image: url('images/alina-fedorchenko-8YbwaNCRexI-unsplash.jpg'); background-size: cover; background-position: center;">
+                    </div>
+                    <h3>Backcountry Wraps</h3>
+                    <p>No-cook high-protein meal</p>
+                    <a href="backcountry-wraps.html" class="btn btn-outline">View Recipe</a>
+                </article>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <div class="footer-logo">
+                        <i class="fas fa-feather-alt"></i>
+                        <span>FeatherMeals</span>
+                    </div>
+                    <p>Lightweight culinary adventures for modern explorer</p>
+                </div>
+                
+                <div class="footer-section">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="recipes.html">All Recipes</a></li>
+                        <li><a href="meal-planning.html">Meal Planning</a></li>
+                        <li><a href="gear.html">Gear Guide</a></li>
+                        <li><a href="index.html#about">About Us</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h4>Newsletter</h4>
+                    <p>Stay in the loop!</p>
+                    <form class="newsletter-form">
+                        <input type="email" placeholder="Your email">
+                        <button type="submit" class="btn btn-primary">Subscribe</button>
+                    </form>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>&copy; 2024 FeatherMeals. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Base recipe data for scaling
+        const baseRecipe = {
+            servings: 1,
+            weight: 178, // grams
+            calories: 720,
+            prepTime: "10-15 minutes (home)",
+            cookTime: "8-10 minutes (trail)",
+            dehydrationTime: "6-8 hours (home)",
+            trailWeight: "6.3 oz (178g)",
+            nutrition: {
+                protein: 32,
+                carbs: 85,
+                fat: 28,
+                calorieDensity: 128
+            },
+            ingredients: [
+                { amount: 1, unit: "cup", name: "Dehydrated macaroni" },
+                { amount: 0.33, unit: "cup", name: "Cheddar cheese powder" },
+                { amount: 2, unit: "tbsp", name: "Whole milk powder" },
+                { amount: 1, unit: "tbsp", name: "Butter powder" },
+                { amount: 1, unit: "tsp", name: "Salt" },
+                { amount: 0.5, unit: "tsp", name: "Black pepper" },
+                { amount: 0.25, unit: "tsp", name: "Garlic powder" },
+                { amount: 1.5, unit: "cup", name: "Water (for cooking)" }
+            ],
+            instructions: [
+                "At home: Combine cheese powder, milk powder, butter powder, salt, pepper, and garlic powder in a ziplock bag.",
+                "Pack macaroni separately.",
+                "On trail: Add 1.5 cups water to pot and bring to boil.",
+                "Add macaroni and cook for 8-10 minutes until tender.",
+                "Drain most water, leaving about 2 tablespoons.",
+                "Add cheese mixture and stir well until creamy.",
+                "Enjoy hot!"
+            ]
+        };
+
+        let currentScale = 1;
+
+        function scaleRecipe(scale) {
+            currentScale = parseFloat(scale);
+            
+            // Update active button
+            document.querySelectorAll('.scale-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.textContent === scale + 'x') {
+                    btn.classList.add('active');
+                }
+            });
+            
+            // Update serving display
+            const servings = Math.round(currentScale);
+            document.getElementById('serving-display').textContent = 
+                servings === 1 ? '1 person' : `${servings} people`;
+            
+            // Update recipe info
+            updateRecipeInfo();
+            
+            // Update ingredients
+            updateIngredients();
+            
+            // Update instructions
+            updateInstructions();
+        }
+
+        function updateRecipeInfo() {
+            // Update weight
+            const scaledWeight = Math.round(baseRecipe.weight * currentScale);
+            const weightOz = (scaledWeight / 28.35).toFixed(1);
+            document.querySelector('.recipe-stats span:nth-child(2)').innerHTML = 
+                `<i class="fas fa-weight"></i> ${scaledWeight}g`;
+            
+            // Update calories
+            const scaledCalories = Math.round(baseRecipe.calories * currentScale);
+            document.querySelector('.recipe-stats span:nth-child(3)').innerHTML = 
+                `<i class="fas fa-fire"></i> ${scaledCalories} cal`;
+            
+            // Update trail weight
+            const trailWeightElement = document.querySelector('.info-item:nth-child(5) p');
+            trailWeightElement.textContent = `${weightOz} oz (${scaledWeight}g)`;
+            
+            // Update nutrition values
+            document.querySelector('.nutrition-item:nth-child(1) p').textContent = `~${Math.round(baseRecipe.nutrition.protein * currentScale)}g`;
+            document.querySelector('.nutrition-item:nth-child(2) p').textContent = `~${Math.round(baseRecipe.nutrition.carbs * currentScale)}g`;
+            document.querySelector('.nutrition-item:nth-child(3) p').textContent = `~${Math.round(baseRecipe.nutrition.fat * currentScale)}g`;
+        }
+
+        function updateIngredients() {
+            const ingredientList = document.querySelector('.ingredients-list');
+            const ingredients = ingredientList.querySelectorAll('li');
+            
+            baseRecipe.ingredients.forEach((ingredient, index) => {
+                if (ingredients[index]) {
+                    const scaledAmount = ingredient.amount * currentScale;
+                    const formattedAmount = formatAmount(scaledAmount);
+                    
+                    ingredients[index].innerHTML = 
+                        `<strong>${formattedAmount}</strong> ${ingredient.unit} ${ingredient.name}`;
+                    
+                    // Add visual feedback
+                    ingredients[index].classList.add('scaled-ingredient', 'updated');
+                    setTimeout(() => {
+                        ingredients[index].classList.remove('updated');
+                    }, 500);
+                }
+            });
+        }
+
+        function updateInstructions() {
+            // Update water amount in instructions
+            const instructions = document.querySelectorAll('.recipe-section p');
+            instructions.forEach(instruction => {
+                if (instruction.textContent.includes('1.5 cups water')) {
+                    const scaledWater = (1.5 * currentScale).toFixed(1);
+                    instruction.textContent = instruction.textContent.replace('1.5 cups water', `${scaledWater} cups water`);
+                }
+                if (instruction.textContent.includes('leaving about 2 tablespoons')) {
+                    const scaledWaterLeft = (2 * currentScale).toFixed(0);
+                    instruction.textContent = instruction.textContent.replace('leaving about 2 tablespoons', `leaving about ${scaledWaterLeft} tablespoons`);
+                }
+            });
+        }
+
+        function formatAmount(amount) {
+            // Format amounts to be user-friendly
+            if (amount < 1) {
+                // Convert to fractions for common measurements
+                if (amount === 0.25) return '¼';
+                if (amount === 0.33) return '1/3';
+                if (amount === 0.5) return '½';
+                if (amount === 0.66) return '2/3';
+                if (amount === 0.75) return '¾';
+                return amount.toFixed(2);
+            }
+            
+            // For whole numbers, show as integer
+            if (Number.isInteger(amount)) {
+                return amount.toString();
+            }
+            
+            // For other decimals, show with reasonable precision
+            return amount.toFixed(1).replace(/\.0$/, '');
+        }
+
+        // Initialize with 1x scale
+        document.addEventListener('DOMContentLoaded', function() {
+            scaleRecipe(1);
+        });
+    </script>
+</body>
+</html>

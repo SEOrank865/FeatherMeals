@@ -1,0 +1,4453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meal Planning Tool - FeatherMeals: Backcountry Culinary</title>
+    <meta name="description" content="Interactive backpacking meal planning calculator. Calculate daily calorie needs based on your body metrics, trip details, and hiking conditions.">
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #1e3a8a 0%, #2d3748 25%, #4a5568 50%, #667eea 75%, #764ba2 100%);
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 25% 25%, rgba(102, 126, 234, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 75% 75%, rgba(118, 75, 162, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 50% 50%, rgba(240, 147, 251, 0.05) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: -1;
+            animation: floatAnimation 20s ease-in-out infinite;
+        }
+        
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><defs><radialGradient id="grad1" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="rgba(255,255,255,0.03)"/><stop offset="100%" stop-color="rgba(255,255,255,0)"/></radialGradient></defs><circle cx="50" cy="50" r="30" fill="url(%23grad1)"/><circle cx="150" cy="50" r="25" fill="url(%23grad1)"/><circle cx="100" cy="120" r="35" fill="url(%23grad1)"/><circle cx="30" cy="150" r="20" fill="url(%23grad1)"/><circle cx="170" cy="170" r="28" fill="url(%23grad1)"/></svg>');
+            background-size: 400px 400px;
+            background-position: 0 0;
+            pointer-events: none;
+            z-index: -2;
+            opacity: 0.6;
+        }
+        
+        @keyframes floatAnimation {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(30px, -30px) rotate(120deg); }
+            66% { transform: translate(-20px, 20px) rotate(240deg); }
+        }
+        
+        .meal-planning-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .hero {
+            background: linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)), url('images/dariusz-sankowski-3OiYMgDKJ6k-unsplash.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: white;
+            text-align: center;
+            padding: 8rem 0;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            z-index: 1;
+        }
+        
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            text-align: left;
+        }
+        
+        .hero-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: white;
+        }
+        
+        .hero-logo i {
+            font-size: 2rem;
+            color: white;
+        }
+        
+        .hero-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 4rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            line-height: 1.2;
+            animation: fadeInUp 1s ease;
+            color: white;
+        }
+        
+        .hero-subtitle {
+            font-family: 'Inter', sans-serif;
+            font-size: 1.3rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+            animation: fadeInUp 1s ease 0.2s;
+            animation-fill-mode: both;
+            color: white;
+        }
+        
+        .hero-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-start;
+            flex-wrap: wrap;
+            animation: fadeInUp 1s ease-out 0.4s backwards;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .hero {
+                padding: 6rem 0;
+            }
+            
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+            
+            .hero p {
+                font-size: 1.1rem;
+            }
+            
+            .hero-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+        
+        .planning-section {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1), 0 0 0 1px rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            position: relative;
+            overflow: hidden;
+            max-width: 1000px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .summary-section {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1), 0 0 0 1px rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            position: relative;
+            overflow: hidden;
+            max-width: 1000px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .planning-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .summary-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .meal-options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            padding: 0.5rem;
+            background: #f8fafc;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .form-group label {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #2d3748;
+        }
+        
+        .form-group input, .form-group select {
+            padding: 0.75rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #3182ce;
+        }
+        
+        .days-container {
+            display: grid;
+            gap: 1rem;
+        }
+        
+        .meal-card {
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 1.25rem;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .meal-card:hover {
+            border-color: #3182ce;
+            box-shadow: 0 8px 25px rgba(49, 130, 206, 0.25);
+            transform: translateY(-4px) scale(1.02);
+            background: linear-gradient(135deg, #ffffff 0%, #f0f9ff 100%);
+        }
+        
+        .meal-card.selected {
+            background: linear-gradient(135deg, #3182ce 0%, #2c5282 100%);
+            border-color: #2c5282;
+            box-shadow: 0 8px 25px rgba(49, 130, 206, 0.3);
+            transform: scale(1.05);
+        }
+        
+        .meal-card.selected::after {
+            content: '✓';
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: #48bb78;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .day-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+            cursor: pointer;
+            padding: 1rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .day-header:hover {
+            background: #f8fafc;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .day-header::after {
+            content: 'Click to expand';
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.75rem;
+            color: #718096;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .day-header:hover::after {
+            opacity: 1;
+        }
+        
+        .day-header .expand-icon {
+            margin-left: 0.5rem;
+            transition: transform 0.3s ease;
+            color: #3182ce;
+        }
+        
+        .day-card.expanded .day-header .expand-icon {
+            transform: rotate(180deg);
+        }
+        
+        .day-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #2d3748;
+        }
+        
+        .day-card.expanded .day-title {
+            color: #3182ce;
+        }
+        
+        .remove-day {
+            background: #ef4444;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 0.25rem 0.75rem;
+            cursor: pointer;
+            transition: background 0.3s ease;
+            font-size: 0.8rem;
+        }
+        
+        .remove-day:hover {
+            background: #dc2626;
+        }
+        
+        .day-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 0.5rem;
+            font-size: 0.85rem;
+            color: #718096;
+        }
+        
+        .day-summary-item {
+            text-align: center;
+        }
+        
+        .day-summary-value {
+            font-weight: 600;
+            color: #4a5568;
+        }
+        
+        .day-details {
+            display: none;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid #e2e8f0;
+        }
+        
+        .day-card.expanded .day-details {
+            display: grid;
+        }
+        
+        .day-inputs {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 0.75rem;
+        }
+        
+        .day-name-section {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+        
+        .day-name-section input {
+            flex: 1;
+            padding: 0.5rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 4px;
+            font-size: 0.9rem;
+        }
+        
+        .day-notes {
+            margin-top: 0.5rem;
+        }
+        
+        .day-notes textarea {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            resize: vertical;
+            min-height: 40px;
+        }
+        
+        .meals-section {
+            margin-top: 1rem;
+        }
+        
+        .meals-list {
+            margin-top: 0.75rem;
+        }
+        
+        .meal-item {
+            display: grid;
+            grid-template-columns: 2fr 1fr 80px 60px 60px;
+            gap: 0.5rem;
+            align-items: center;
+            padding: 0.75rem;
+            background: #f8fafc;
+            border-radius: 6px;
+            margin-bottom: 0.5rem;
+        }
+        
+        .meal-select {
+            padding: 0.5rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            min-width: 200px;
+        }
+        
+        .meal-name-input {
+            padding: 0.5rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 4px;
+            font-size: 0.9rem;
+        }
+        
+        .meal-calories-input {
+            padding: 0.5rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            width: 80px;
+        }
+        
+        .meal-calories-display {
+            font-weight: 600;
+            color: #3182ce;
+            text-align: right;
+            font-size: 0.9rem;
+        }
+        
+        .remove-meal {
+            background: #ef4444;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 0.25rem 0.5rem;
+            cursor: pointer;
+            font-size: 0.8rem;
+            white-space: nowrap;
+        }
+        
+        .add-meal-btn {
+            background: #48bb78;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+            transition: background 0.3s ease;
+        }
+        
+        .add-meal-btn:hover {
+            background: #38a169;
+        }
+        
+        .calorie-summary {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr;
+            gap: 0.75rem;
+            margin-top: 1rem;
+            padding: 0.75rem;
+            background: #f8fafc;
+            border-radius: 6px;
+        }
+        
+        .calorie-item {
+            text-align: center;
+            padding: 0.5rem;
+            border-radius: 4px;
+        }
+        
+        .calories-maintenance {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        
+        .calories-burned {
+            background: #e6f3ff;
+            color: #2c5282;
+        }
+        
+        .calories-consumed {
+            background: #f0fdf4;
+            color: #22543d;
+        }
+        
+        .calories-deficit {
+            background: #fef2f2;
+            color: #742a2a;
+        }
+        
+        .calories-deficit.positive {
+            background: #f0fdf4;
+            color: #22543d;
+        }
+        
+        .calorie-value {
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+        
+        .calorie-label {
+            font-size: 0.8rem;
+            opacity: 0.8;
+        }
+        
+        .meal-input {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+        
+        .meal-input select, .meal-input input {
+            flex: 1;
+            padding: 0.5rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 4px;
+            font-size: 0.9rem;
+        }
+        
+        .meal-calories {
+            font-weight: 600;
+            color: #3182ce;
+            min-width: 60px;
+            text-align: right;
+        }
+        
+        .meal-balance {
+            padding: 0.5rem;
+            border-radius: 4px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        
+        .balance-positive {
+            background: #d4f4dd;
+            color: #22543d;
+        }
+        
+        .balance-negative {
+            background: #fed7d7;
+            color: #742a2a;
+        }
+        
+        .balance-neutral {
+            background: #e2e8f0;
+            color: #4a5568;
+        }
+        
+        .calorie-result {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            text-align: center;
+            margin-top: 1rem;
+        }
+        
+        .calorie-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 1rem 2rem;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn-secondary {
+            background: #48bb78;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 0.75rem 1.5rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+        
+        .btn-secondary:hover {
+            background: #38a169;
+        }
+        
+        .summary-section {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-top: 2rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1), 0 0 0 1px rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .summary-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #48bb78 0%, #38a169 100%);
+        }
+        
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+        
+        .summary-item {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .summary-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #3182ce;
+        }
+        
+        .summary-label {
+            color: #718096;
+            margin-top: 0.5rem;
+        }
+        
+        .weather-select {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 0.5rem;
+        }
+        
+        .weather-option {
+            padding: 0.5rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 6px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .weather-option:hover {
+            border-color: #3182ce;
+        }
+        
+        .weather-option.selected {
+            background: #3182ce;
+            color: white;
+            border-color: #3182ce;
+        }
+        
+        @media (max-width: 768px) {
+            .meal-planning-container {
+                padding: 1rem;
+            }
+        }
+        
+        .disclaimer-box h4 {
+            color: #d97706;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .disclaimer-box p {
+            margin: 0;
+            color: #92400e;
+            font-size: 0.9rem;
+        }
+        
+        .maintenance-info {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-top: 1.5rem;
+        }
+        
+        .maintenance-info h4 {
+            color: #2d3748;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .maintenance-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .maintenance-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .maintenance-item label {
+            font-weight: 600;
+            color: #4a5568;
+            min-width: 250px;
+        }
+        
+        .maintenance-item input {
+            padding: 0.5rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 4px;
+            font-size: 1rem;
+            width: 120px;
+        }
+        
+        .maintenance-note {
+            font-size: 0.85rem;
+            color: #718096;
+            margin: 0;
+            font-style: italic;
+        }
+        
+        .planning-mode {
+            background: #f7fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .planning-mode h4 {
+            margin: 0 0 1rem 0;
+            color: #2d3748;
+            font-weight: 600;
+        }
+        
+        .mode-selector {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .mode-option {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+        }
+        
+        .mode-option:hover {
+            border-color: #3182ce;
+            background: #ebf8ff;
+        }
+        
+        .mode-option input[type="radio"] {
+            margin: 0;
+        }
+        
+        .mode-option input[type="radio"]:checked + span {
+            color: #3182ce;
+            font-weight: 600;
+        }
+        
+        .mode-option input[type="radio"]:checked ~ .mode-option {
+            border-color: #3182ce;
+            background: #ebf8ff;
+        }
+        
+        .info-section {
+            margin-top: 1.5rem;
+        }
+        
+        .info-section h3 {
+            margin-bottom: 1rem;
+            color: #2d3748;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .user-info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+        
+        .user-info-grid .form-group {
+            margin-bottom: 0;
+        }
+        
+        .user-info-grid .form-group input,
+        .user-info-grid .form-group select {
+            padding: 0.5rem;
+            font-size: 0.9rem;
+        }
+        
+        .user-info-grid .form-group:first-child {
+            grid-column: 1 / -1;
+        }
+        
+        .group-info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+        
+        .group-info-grid .form-group {
+            margin-bottom: 0;
+        }
+        
+        .group-info-grid .form-group input,
+        .group-info-grid .form-group select {
+            padding: 0.5rem;
+            font-size: 0.9rem;
+        }
+        
+        .group-summary {
+            background: #f0fff4;
+            border: 1px solid #9ae6b4;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .group-summary h4 {
+            margin: 0 0 1rem 0;
+            color: #22543d;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .group-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+        
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem;
+            background: white;
+            border-radius: 4px;
+            border: 1px solid #c6f6d5;
+        }
+        
+        .stat-label {
+            font-weight: 600;
+            color: #2d3748;
+        }
+        
+        .stat-value {
+            font-weight: 700;
+            color: #22543d;
+            font-size: 1.1rem;
+        }
+        
+        .calorie-per-person {
+            font-size: 0.75rem;
+            color: #718096;
+            font-weight: 500;
+            margin-top: 0.25rem;
+        }
+        
+        .day-content-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-top: 1rem;
+        }
+        
+        .day-left-column, .day-right-column {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+        
+        .day-info-section, .calorie-expenditure-section, .meals-section, .calorie-balance-section {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 1rem;
+        }
+        
+        .day-info-section h4, .calorie-expenditure-section h4, .meals-section h4, .calorie-balance-section h4 {
+            margin: 0 0 1rem 0;
+            color: #2d3748;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .calorie-expenditure-grid {
+            display: grid;
+            gap: 0.75rem;
+        }
+        
+        .expenditure-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem;
+            background: white;
+            border-radius: 6px;
+            border: 1px solid #e2e8f0;
+        }
+        
+        .expenditure-label {
+            font-weight: 600;
+            color: #4a5568;
+        }
+        
+        .expenditure-value {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: #2d3748;
+        }
+        
+        .expenditure-per-person {
+            font-size: 0.75rem;
+            color: #718096;
+            font-weight: 500;
+        }
+        
+        .total-burned {
+            background: #fef5e7;
+            border-color: #f59e0b;
+        }
+        
+        .total-burned .expenditure-label {
+            color: #92400e;
+        }
+        
+        .total-burned .expenditure-value {
+            color: #d97706;
+        }
+        
+        .balance-summary {
+            display: grid;
+            gap: 0.75rem;
+        }
+        
+        .balance-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem;
+            background: white;
+            border-radius: 6px;
+            border: 1px solid #e2e8f0;
+        }
+        
+        .balance-label {
+            font-weight: 600;
+            color: #4a5568;
+        }
+        
+        .balance-value {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: #2d3748;
+        }
+        
+        .balance-per-person {
+            font-size: 0.75rem;
+            color: #718096;
+            font-weight: 500;
+        }
+        
+        @media (max-width: 768px) {
+            .day-content-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .autofilled {
+            background: #f7fafc;
+            border-color: #cbd5e0;
+            color: #718096;
+            font-style: italic;
+        }
+        
+        .autofilled:focus {
+            background: white;
+            border-color: #3182ce;
+            color: #2d3748;
+            font-style: normal;
+        }
+        
+        .autofilled::placeholder {
+            color: #a0aec0;
+        }
+        
+        /* Ingredients List Styles */
+        .ingredients-list-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1), 0 0 0 1px rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .ingredients-list-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .ingredients-list-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .ingredients-list-actions {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .ingredients-list-stats {
+            display: flex;
+            gap: 2rem;
+        }
+        
+        .ingredients-list-content {
+            padding: 0;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .ingredients-list-empty {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: #718096;
+        }
+        
+        .ingredients-list-empty i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: #cbd5e0;
+        }
+        
+        .ingredients-note {
+            background: #fef3c7;
+            border: 1px solid #f59e0b;
+            border-radius: 6px;
+            padding: 1rem;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            color: #92400e;
+            text-align: center;
+        }
+        
+        .ingredients-note strong {
+            color: #b91c1c;
+        }
+        
+        .ingredients-list-items {
+            display: none;
+        }
+        
+        .ingredients-list-items.show {
+            display: block;
+        }
+        
+        .ingredients-item {
+            display: grid;
+            grid-template-columns: 1fr auto auto;
+            gap: 0.5rem;
+            align-items: center;
+            padding: 0.75rem;
+            background: #f8fafc;
+            border-radius: 6px;
+            border: 1px solid #e2e8f0;
+            transition: all 0.3s ease;
+        }
+        
+        .ingredients-item:hover {
+            background: white;
+            border-color: #3182ce;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .ingredients-item-info {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .ingredients-item-name {
+            font-weight: 600;
+            color: #2d3748;
+            font-size: 0.95rem;
+            flex: 1;
+        }
+        
+        .ingredients-item-details {
+            display: flex;
+            gap: 0.5rem;
+            font-size: 0.85rem;
+            color: #4a5568;
+        }
+        
+        .ingredients-item-quantity {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 6px;
+            font-weight: 600;
+            text-align: center;
+            white-space: nowrap;
+            min-width: 80px;
+        }
+        
+        .ingredients-item-weight {
+            color: #718096;
+            font-weight: 500;
+            min-width: 60px;
+            text-align: center;
+        }
+        
+        .ingredients-item-category {
+            background: #edf2f7;
+            color: #5a67d8;
+            padding: 0.2rem 0.5rem;
+            border-radius: 10px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            border: 1px solid #e2e8f0;
+        }
+        
+        .measurement-label {
+            font-size: 0.7rem;
+            color: #718096;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.25rem;
+        }
+        
+        .ingredients-category {
+            margin-bottom: 2rem;
+        }
+        
+        .ingredients-category h4 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.3rem;
+            color: #3182ce;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .ingredients-category h4::before {
+            content: '';
+            width: 20px;
+            height: 3px;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            border-radius: 2px;
+        }
+        
+        .ingredients-items-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0.75rem;
+        }
+        
+        .recipe-popup-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease-out;
+        }
+        
+        .recipe-popup {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+            animation: slideUp 0.3s ease-out;
+        }
+        
+        .recipe-popup-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        .recipe-popup h3 {
+            margin: 0;
+            color: #2d3748;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+        
+        .close-popup {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #718096;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+        
+        .close-popup:hover {
+            background: #e2e8f0;
+            color: white;
+        }
+        
+        .recipe-popup-content {
+            display: flex;
+            gap: 1.5rem;
+            padding: 0 1.5rem;
+        }
+        
+        .recipe-image {
+            flex: 0 0 0 150px;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .recipe-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+        
+        .recipe-details {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .recipe-info {
+            text-align: center;
+        }
+        
+        .recipe-calories {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #3182ce;
+            margin-bottom: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: linear-gradient(135deg, #3182ce 0%, #2c5282 100%);
+            border-radius: 8px;
+        }
+        
+        .recipe-description {
+            font-size: 0.9rem;
+            color: #4a5568;
+            line-height: 1.4;
+            max-width: 300px;
+            margin-bottom: 1rem;
+        }
+        
+        .recipe-features {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .feature {
+            background: linear-gradient(135deg, #3182ce 0%, #2c5282 100%);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+        
+        @keyframes slideUp {
+            from {
+                transform: translateY(30px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        
+        .recipe-selection-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease-out;
+        }
+        
+        .recipe-selection-popup {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 900px;
+            width: 95%;
+            max-height: 85vh;
+            overflow-y: auto;
+            position: relative;
+            animation: slideUp 0.3s ease-out;
+        }
+        
+        .recipe-selection-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem;
+            border-bottom: 1px solid #e2e8f0;
+            position: sticky;
+            top: 0;
+            background: white;
+            z-index: 10;
+        }
+        
+        .recipe-selection-header h3 {
+            margin: 0;
+            color: #2d3748;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+        
+        .recipe-search-section {
+            padding: 1.5rem;
+            border-bottom: 1px solid #e2e8f0;
+            background: #f8fafc;
+        }
+        
+        .recipe-search-section input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .recipe-filters {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .filter-btn {
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 20px;
+            padding: 0.5rem 1rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .filter-btn:hover {
+            border-color: #3182ce;
+            background: #ebf8ff;
+        }
+        
+        .filter-btn.active {
+            background: linear-gradient(135deg, #3182ce 0%, #2c5282 100%);
+            color: white;
+            border-color: #3182ce;
+        }
+        
+        .recipe-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1rem;
+            padding: 1.5rem;
+        }
+        
+        .recipe-option {
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .recipe-option.day-card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .day-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .day-card:hover::before {
+            opacity: 1;
+        }
+        
+        .recipe-option:hover {
+            border-color: #3182ce;
+            box-shadow: 0 8px 25px rgba(49, 130, 206, 0.15);
+            transform: translateY(-2px);
+        }
+        
+        .recipe-option-image {
+            height: 120px;
+            overflow: hidden;
+        }
+        
+        .recipe-option-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+        
+        .recipe-option:hover .recipe-option-image img {
+            transform: scale(1.05);
+        }
+        
+        .custom-recipe-option .recipe-option-image {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+        }
+        
+        .custom-recipe-icon {
+            width: 40px;
+            height: 40px;
+            background: #3182ce;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+        
+        .recipe-option-info {
+            padding: 1rem;
+        }
+        
+        .recipe-option-name {
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+        }
+        
+        .recipe-option-details {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+        
+        .recipe-calories {
+            font-weight: 600;
+            color: #3182ce;
+            font-size: 0.85rem;
+            border: none;
+            background: none;
+            padding: 0;
+        }
+        
+        .recipe-weight {
+            font-weight: 500;
+            color: #718096;
+            font-size: 0.85rem;
+        }
+        
+        .recipe-category {
+            font-size: 0.75rem;
+            color: #718096;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+        
+        .meal-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            background: #f8fafc;
+            border-radius: 8px;
+            margin-bottom: 0.75rem;
+            border: 1px solid #e2e8f0;
+        }
+        
+        .meal-display {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex: 1;
+        }
+        
+        .meal-thumbnail {
+            width: 60px;
+            height: 60px;
+            border-radius: 8px;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+        
+        .meal-thumbnail img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .custom-meal-thumbnail {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #e2e8f0 0%, #cbd5e0 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            color: #718096;
+            font-weight: 600;
+        }
+        
+        .meal-info {
+            flex: 1;
+        }
+        
+        .meal-name {
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 0.25rem;
+        }
+        
+        .meal-details {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .meal-calories {
+            font-weight: 600;
+            color: #3182ce;
+            font-size: 0.85rem;
+        }
+        
+        .meal-weight {
+            font-weight: 500;
+            color: #718096;
+            font-size: 0.85rem;
+        }
+        
+        .custom-meal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 10001;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease-out;
+        }
+        
+        .custom-meal-popup {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 400px;
+            width: 90%;
+            animation: slideUp 0.3s ease-out;
+        }
+        
+        .custom-meal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        .custom-meal-content {
+            padding: 1.5rem;
+        }
+        
+        .custom-meal-form .form-group {
+            margin-bottom: 1rem;
+        }
+        
+        .custom-meal-form label {
+            display: block;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 0.5rem;
+        }
+        
+        .custom-meal-form input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+        
+        .meal-plan-actions {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-top: 2rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1), 0 0 0 1px rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .meal-plan-actions h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            color: #2d3748;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        .action-buttons .btn {
+            flex: 1;
+            min-width: 160px;
+            justify-content: center;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .action-buttons .btn i {
+            font-size: 0.9rem;
+        }
+        
+        .email-popup-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 10001;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease-out;
+        }
+        
+        .email-popup {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 500px;
+            width: 90%;
+            animation: slideUp 0.3s ease-out;
+        }
+        
+        .email-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        .email-header h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin: 0;
+            color: #2d3748;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            color: #718096;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 4px;
+            transition: background 0.3s ease;
+        }
+        
+        .close-btn:hover {
+            background: #f3f4f6;
+            color: white;
+        }
+        
+        .email-content {
+            padding: 1.5rem;
+        }
+        
+        .email-content p {
+            margin-bottom: 1.5rem;
+            color: #4a5568;
+            line-height: 1.6;
+        }
+        
+        .email-form {
+            display: flex;
+            gap: 1rem;
+            align-items: stretch;
+        }
+        
+        .email-form input {
+            flex: 1;
+            padding: 0.75rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+        
+        .email-form input:focus {
+            outline: none;
+            border-color: #3182ce;
+        }
+        
+        .email-form .btn {
+            padding: 0.75rem 1.5rem;
+            font-size: 1rem;
+        }
+        
+        @media (max-width: 768px) {
+            .recipe-selection-popup {
+                width: 98%;
+                max-height: 90vh;
+            }
+            
+            .recipe-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+                gap: 0.75rem;
+                padding: 1rem;
+            }
+            
+            .recipe-option-image {
+                height: 100px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-feather-alt"></i>
+                <span>FeatherMeals</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="recipes.html">Recipes</a></li>
+                <li><a href="articles.html">Articles</a></li>
+                <li><a href="meal-planning.html" class="active">Meal Planning</a></li>
+                <li><a href="gear.html">Gear</a></li>
+                <li><a href="about.html">About</a></li>
+            </ul>
+            <div class="nav-toggle">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <div class="hero-logo">
+                    <i class="fas fa-feather-alt"></i>
+                    <span>FeatherMeals: Backcountry Culinary</span>
+                </div>
+                <h1 class="hero-title">Meal Planning</h1>
+                <p class="hero-subtitle">Calculate your precise calorie needs for backpacking trips based on your body metrics and hiking conditions and create a meal plan to accommodate your needs.</p>
+                <div class="hero-buttons">
+                    <button class="btn btn-primary" onclick="scrollToSection('planner')">Start Planning</button>
+                    <a href="recipes.html" class="btn btn-secondary">Browse Recipes</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <main class="meal-planning-container">
+        <!-- Information Section -->
+        <section class="planning-section">
+            <h2><i class="fas fa-calculator"></i> Meal Planning Calculator</h2>
+            <div class="disclaimer-box">
+                <h4><i class="fas fa-exclamation-triangle"></i> Important Disclaimer</h4>
+                <p>This tool uses the <strong>Mifflin-St Jeor equation</strong> for calculating Basal Metabolic Rate (BMR). All calorie calculations are estimates. Actual requirements vary significantly based on individual metabolism, fitness level, trail conditions, and environmental factors. Always plan to bring extra food and use your own judgment when planning.</p>
+            </div>
+            
+            <!-- Planning Mode Selection -->
+            <div class="planning-mode">
+                <h4>Choose Your Planning Type</h4>
+                <div class="mode-selector">
+                    <label class="mode-option">
+                        <input type="radio" name="planning-mode" value="individual" checked onchange="switchPlanningMode('individual')">
+                        <span><i class="fas fa-user"></i> Individual Planning</span>
+                    </label>
+                    <label class="mode-option">
+                        <input type="radio" name="planning-mode" value="group" onchange="switchPlanningMode('group')">
+                        <span><i class="fas fa-users"></i> Group Planning</span>
+                    </label>
+                </div>
+            </div>
+            
+            <!-- Individual Information -->
+            <div id="individual-info" class="info-section">
+                <h3><i class="fas fa-user"></i> Personal Information</h3>
+                <div class="maintenance-info">
+                    <h4><i class="fas fa-info-circle"></i> Standard Maintenance Calorie Needs</h4>
+                    <div class="maintenance-grid">
+                        <div class="maintenance-item">
+                            <label>Average Adult Male (sedentary):</label>
+                            <input type="number" id="male-maintenance" value="2000" min="1000" max="4000" step="50">
+                            <span>calories/day</span>
+                        </div>
+                        <div class="maintenance-item">
+                            <label>Average Adult Female (sedentary):</label>
+                            <input type="number" id="female-maintenance" value="1600" min="1000" max="4000" step="50">
+                            <span>calories/day</span>
+                        </div>
+                    </div>
+                    <p class="maintenance-note">These are standard baseline values. You can adjust based on your personal metabolism and experience. The tool will use these values instead of calculated BMR when you modify them.</p>
+                </div>
+                <div class="user-info-grid">
+                    <div class="form-group">
+                        <label for="sex">Sex</label>
+                        <select id="sex" onchange="autofillValues()">
+                            <option value="">Select...</option>
+                            <option value="male">Male</option>
+                            <option value="female">Female</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="age">Age</label>
+                        <input type="number" id="age" min="1" max="120" placeholder="30">
+                    </div>
+                    <div class="form-group">
+                        <label for="weight">Weight (lbs)</label>
+                        <input type="number" id="weight" min="1" max="500" placeholder="150">
+                    </div>
+                    <div class="form-group">
+                        <label for="height">Height (inches)</label>
+                        <input type="number" id="height" min="1" max="100" placeholder="70">
+                    </div>
+                    <div class="form-group">
+                        <label for="activity-level">Normal Daily Activity Level</label>
+                        <select id="activity-level">
+                            <option value="">Select...</option>
+                            <option value="sedentary">Sedentary (little or no exercise)</option>
+                            <option value="light">Lightly Active (light exercise/sports 1-3 days/week)</option>
+                            <option value="moderate">Moderately Active (moderate exercise/sports 3-5 days/week)</option>
+                            <option value="very">Very Active (hard exercise/sports 6-7 days a week)</option>
+                            <option value="extra">Extra Active (very hard exercise/sports & physical job or 2x training)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Group Information -->
+            <div id="group-info" class="info-section" style="display: none;">
+                <h3><i class="fas fa-users"></i> Group Composition</h3>
+                <div class="maintenance-info">
+                    <h4><i class="fas fa-info-circle"></i> Standard Maintenance Calorie Needs</h4>
+                    <div class="maintenance-grid">
+                        <div class="maintenance-item">
+                            <label>Average Adult Male (sedentary):</label>
+                            <input type="number" id="group-male-maintenance" value="2000" min="1000" max="4000" step="50" onchange="updateGroupCalculations()">
+                            <span>calories/day</span>
+                        </div>
+                        <div class="maintenance-item">
+                            <label>Average Adult Female (sedentary):</label>
+                            <input type="number" id="group-female-maintenance" value="1600" min="1000" max="4000" step="50" onchange="updateGroupCalculations()">
+                            <span>calories/day</span>
+                        </div>
+                    </div>
+                    <p class="maintenance-note">These are standard baseline values. You can adjust based on your group's average metabolism and experience. The tool will use these values for group calculations.</p>
+                </div>
+                <div class="group-info-grid">
+                    <div class="form-group">
+                        <label for="group-males">Number of Males</label>
+                        <input type="number" id="group-males" min="0" max="20" placeholder="0" onchange="autofillGroupValues()">
+                    </div>
+                    <div class="form-group">
+                        <label for="group-females">Number of Females</label>
+                        <input type="number" id="group-females" min="0" max="20" placeholder="0" onchange="autofillGroupValues()">
+                    </div>
+                    <div class="form-group">
+                        <label for="group-activity-level">Group's Typical Daily Activity Level</label>
+                        <select id="group-activity-level" onchange="updateGroupCalculations()">
+                            <option value="">Select...</option>
+                            <option value="sedentary">Sedentary (little or no exercise)</option>
+                            <option value="light">Lightly Active (light exercise/sports 1-3 days/week)</option>
+                            <option value="moderate">Moderately Active (moderate exercise/sports 3-5 days/week)</option>
+                            <option value="very">Very Active (hard exercise/sports 6-7 days a week)</option>
+                            <option value="extra">Extra Active (very hard exercise/sports & physical job or 2x training)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="group-average-weight">Average Weight (lbs)</label>
+                        <input type="number" id="group-average-weight" min="50" max="300" placeholder="165" onchange="updateGroupCalculations()">
+                    </div>
+                </div>
+                <div class="group-summary">
+                    <h4>Group Summary</h4>
+                    <div class="group-stats">
+                        <div class="stat-item">
+                            <span class="stat-label">Total People:</span>
+                            <span class="stat-value" id="total-people">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Daily Maintenance Calories:</span>
+                            <span class="stat-value" id="group-maintenance-total">0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Trip Days Section -->
+        <section class="planning-section">
+            <h2><i class="fas fa-calendar-alt"></i> Trip Details</h2>
+            <div id="days-container" class="days-container">
+                <!-- Days will be added here dynamically -->
+            </div>
+            <button class="btn btn-secondary" onclick="addDay()">
+                <i class="fas fa-plus"></i> Add Day
+            </button>
+        </section>
+
+        <!-- Results Section -->
+        <section id="results" class="planning-section" style="display: none;">
+            <h2><i class="fas fa-chart-line"></i> Your Calorie Requirements</h2>
+            <div id="calories-results">
+                <!-- Results will be displayed here -->
+            </div>
+        </section>
+
+        <!-- Summary Section -->
+        <section id="summary" class="summary-section" style="display: none;">
+            <h2><i class="fas fa-clipboard-list"></i> Trip Summary</h2>
+            <div class="summary-grid">
+                <div class="summary-item">
+                    <div class="summary-value" id="total-days">0</div>
+                    <div class="summary-label">Total Days</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-value" id="total-distance">0</div>
+                    <div class="summary-label">Total Distance (miles)</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-value" id="total-elevation">0</div>
+                    <div class="summary-label">Total Elevation Gain (ft)</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-value" id="total-calories">0</div>
+                    <div class="summary-label">Total Calories Burned</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-value" id="daily-average">0</div>
+                    <div class="summary-label">Daily Average Calories</div>
+                </div>
+            </div>
+            
+            <!-- Meal Plan Management -->
+            <div class="meal-plan-actions">
+                <h3><i class="fas fa-envelope"></i> Get Your Meal Plan</h3>
+                <div class="action-buttons">
+                    <button class="btn btn-primary" onclick="showEmailPopup()">
+                        <i class="fas fa-envelope"></i> Get my meal Plan
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Ingredients List Section -->
+    <section class="planning-section">
+        <h2><i class="fas fa-shopping-cart"></i> Total Ingredient List</h2>
+        <div class="ingredients-list-container">
+            <div class="ingredients-list-content" id="ingredients-list-content">
+                <div class="ingredients-list-empty" id="ingredients-list-empty">
+                    <i class="fas fa-shopping-basket"></i>
+                    <p>Add meals to your days to generate an ingredients list</p>
+                </div>
+                <div class="ingredients-list-items" id="ingredients-list-items" style="display: none;">
+                    <!-- Ingredients list items will be generated here -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Related Recipes Section -->
+    <section class="related-recipes">
+        <div class="container">
+            <h2>Recommended Recipes for Your Trip</h2>
+            <div class="related-grid">
+                <article class="related-card">
+                    <div class="related-image" style="background-image: url('images/marissa-grootes-ck0i9Dnjtj0-unsplash.jpg'); background-size: cover; background-position: center;">
+                    </div>
+                    <h3>Power Oatmeal</h3>
+                    <p>High-energy breakfast option</p>
+                    <a href="power-oatmeal.html" class="btn btn-outline">View Recipe</a>
+                </article>
+                <article class="related-card">
+                    <div class="related-image" style="background-image: url('images/dan-edwards-KwnMOxpHLE4-unsplash.jpg'); background-size: cover; background-position: center;">
+                    </div>
+                    <h3>Trail Mac & Cheese</h3>
+                    <p>Rich comfort meal</p>
+                    <a href="trail-mac-cheese.html" class="btn btn-outline">View Recipe</a>
+                </article>
+                <article class="related-card">
+                    <div class="related-image" style="background-image: url('images/marissa-grootes-ck0i9Dnjtj0-unsplash.jpg'); background-size: cover; background-position: center;">
+                    </div>
+                    <h3>Trail Mix Energy Bites</h3>
+                    <p>No-bake energy snack</p>
+                    <a href="trail-mix-energy-bites.html" class="btn btn-outline">View Recipe</a>
+                </article>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <div class="footer-logo">
+                        <i class="fas fa-feather-alt"></i>
+                        <span>FeatherMeals</span>
+                    </div>
+                    <p>Lightweight culinary adventures for modern explorer</p>
+                </div>
+                
+                <div class="footer-section">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="recipes.html">All Recipes</a></li>
+                        <li><a href="meal-planning.html">Meal Planning</a></li>
+                        <li><a href="gear.html">Gear Guide</a></li>
+                        <li><a href="index.html#about">About Us</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h4>Newsletter</h4>
+                    <p>Stay in the loop!</p>
+                    <form class="newsletter-form">
+                        <input type="email" placeholder="Your email">
+                        <button type="submit" class="btn btn-primary">Subscribe</button>
+                    </form>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>&copy; 2024 FeatherMeals. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const days = [];
+        let currentExpandedDay = null;
+        let disclaimerShown = false;
+
+        // Show disclaimer popup when user starts interacting
+        function showDisclaimerPopup() {
+            if (disclaimerShown) return;
+            
+            const popup = document.createElement('div');
+            popup.style.cssText = `
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                background: white;
+                border: 2px solid #3182ce;
+                border-radius: 12px;
+                padding: 2rem;
+                box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+                z-index: 10000;
+                max-width: 500px;
+                width: 90%;
+            `;
+            
+            popup.innerHTML = `
+                <h3 style="margin-top: 0; color: #2d3748;">
+                    <i class="fas fa-exclamation-triangle" style="color: #f59e0b;"></i> 
+                    Important Disclaimer
+                </h3>
+                <p style="margin-bottom: 1rem;">This meal planning tool uses standardized formulas and average data to estimate calorie needs. Actual requirements vary significantly based on:</p>
+                <ul style="margin-bottom: 1rem; padding-left: 1.5rem;">
+                    <li>Individual metabolism and body composition</li>
+                    <li>Fitness level and conditioning</li>
+                    <li>Trail conditions and terrain difficulty</li>
+                    <li>Weather conditions and temperature</li>
+                    <li>Altitude and environmental factors</li>
+                </ul>
+                <p style="margin-bottom: 1.5rem;"><strong>Always plan extra food and use your own judgment based on experience.</strong></p>
+                <p style="margin-bottom: 1.5rem;"><strong>Plan for contingencies and emergencies.</strong></p>
+                <button onclick="closeDisclaimer()" style="
+                    background: #3182ce;
+                    color: white;
+                    border: none;
+                    padding: 0.75rem 1.5rem;
+                    border-radius: 6px;
+                    cursor: pointer;
+                    font-size: 1rem;
+                    width: 100%;
+                ">I Understand</button>
+            `;
+            
+            document.body.appendChild(popup);
+            disclaimerShown = true;
+        }
+
+        function closeDisclaimer() {
+            const popup = document.querySelector('div[style*="position: fixed"]');
+            if (popup) {
+                popup.remove();
+            }
+        }
+
+        // Show disclaimer on first interaction
+        document.addEventListener('click', function(e) {
+            if (!disclaimerShown && (e.target.closest('.planning-section') || e.target.closest('button'))) {
+                showDisclaimerPopup();
+            }
+        }, { once: true });
+
+        // Add event listeners for maintenance inputs
+        document.addEventListener('DOMContentLoaded', function() {
+            const maleMaintenanceInput = document.getElementById('male-maintenance');
+            const femaleMaintenanceInput = document.getElementById('female-maintenance');
+            
+            if (maleMaintenanceInput) {
+                maleMaintenanceInput.addEventListener('input', function() {
+                    days.forEach(dayId => updateDayCalories(dayId));
+                });
+            }
+            
+            if (femaleMaintenanceInput) {
+                femaleMaintenanceInput.addEventListener('input', function() {
+                    days.forEach(dayId => updateDayCalories(dayId));
+                });
+            }
+            
+            // Add event listeners for all individual info inputs
+            const individualInputs = ['sex', 'age', 'weight', 'height', 'activity-level'];
+            individualInputs.forEach(id => {
+                const element = document.getElementById(id);
+                if (element) {
+                    element.addEventListener('input', function() {
+                        days.forEach(dayId => updateDayCalories(dayId));
+                    });
+                    element.addEventListener('change', function() {
+                        days.forEach(dayId => updateDayCalories(dayId));
+                    });
+                }
+            });
+        });
+
+        // Autofill average values when sex is selected
+        function autofillValues() {
+            const sex = document.getElementById('sex').value;
+            const age = document.getElementById('age');
+            const weight = document.getElementById('weight');
+            const height = document.getElementById('height');
+            const activityLevel = document.getElementById('activity-level');
+            
+            if (!sex) return;
+            
+            // Only autofill if fields are empty
+            if (!age.value) {
+                age.value = sex === 'male' ? 35 : 32;
+                age.classList.add('autofilled');
+                addAutofillListener(age);
+            }
+            if (!weight.value) {
+                weight.value = sex === 'male' ? 180 : 150;
+                weight.classList.add('autofilled');
+                addAutofillListener(weight);
+            }
+            if (!height.value) {
+                height.value = sex === 'male' ? 70 : 65;
+                height.classList.add('autofilled');
+                addAutofillListener(height);
+            }
+            if (!activityLevel.value) {
+                activityLevel.value = 'sedentary';
+                activityLevel.classList.add('autofilled');
+                addAutofillListener(activityLevel);
+            }
+            
+            // Trigger updates
+            days.forEach(dayId => updateDayCalories(dayId));
+        }
+
+        // Add listener to remove autofill styling when user edits field
+        function addAutofillListener(element) {
+            const removeAutofill = function() {
+                element.classList.remove('autofilled');
+                element.removeEventListener('input', removeAutofill);
+                element.removeEventListener('change', removeAutofill);
+            };
+            
+            element.addEventListener('input', removeAutofill);
+            element.addEventListener('change', removeAutofill);
+        }
+
+        // Autofill group values when people are added
+        function autofillGroupValues() {
+            const males = parseInt(document.getElementById('group-males').value) || 0;
+            const females = parseInt(document.getElementById('group-females').value) || 0;
+            const totalPeople = males + females;
+            const averageWeight = document.getElementById('group-average-weight');
+            const activityLevel = document.getElementById('group-activity-level');
+            
+            // Only autofill if there are people and fields are empty
+            if (totalPeople > 0) {
+                if (!averageWeight.value) {
+                    // Calculate average weight based on gender distribution
+                    let avgWeight = 165; // default
+                    if (males > 0 && females > 0) {
+                        avgWeight = Math.round((males * 180 + females * 150) / totalPeople);
+                    } else if (males > 0) {
+                        avgWeight = 180;
+                    } else if (females > 0) {
+                        avgWeight = 150;
+                    }
+                    
+                    averageWeight.value = avgWeight;
+                    averageWeight.classList.add('autofilled');
+                    addAutofillListener(averageWeight);
+                }
+                
+                if (!activityLevel.value) {
+                    activityLevel.value = 'moderate'; // Default to moderate for groups
+                    activityLevel.classList.add('autofilled');
+                    addAutofillListener(activityLevel);
+                }
+                
+                // Trigger updates
+                updateGroupCalculations();
+                // Update ingredients list to reflect new group size
+                updateIngredientsList();
+                console.log('Updated ingredients list after group autofill');
+            }
+        }
+
+        // Switch between planning modes
+        function switchPlanningMode(mode) {
+            const individualSection = document.getElementById('individual-info');
+            const groupSection = document.getElementById('group-info');
+            
+            if (mode === 'individual') {
+                individualSection.style.display = 'block';
+                groupSection.style.display = 'none';
+                console.log('Switched to individual mode');
+            } else {
+                individualSection.style.display = 'none';
+                groupSection.style.display = 'block';
+                updateGroupCalculations();
+                console.log('Switched to group mode');
+            }
+            
+            // Update all day calculations and ingredients list
+            days.forEach(dayId => {
+                updateDayCalories(dayId);
+                updateDaySummary(dayId);
+            });
+            
+            // Update ingredients list to reflect new group size
+            updateIngredientsList();
+            console.log('Updated meal calculations and ingredients list for mode switch');
+        }
+
+        // Update group calculations
+        function updateGroupCalculations() {
+            console.log('Updating group calculations...');
+            const males = parseInt(document.getElementById('group-males').value) || 0;
+            const females = parseInt(document.getElementById('group-females').value) || 0;
+            const activityLevel = document.getElementById('group-activity-level').value;
+            const averageWeight = parseFloat(document.getElementById('group-average-weight').value) || 165;
+            const maleMaintenance = parseInt(document.getElementById('group-male-maintenance').value) || 2000;
+            const femaleMaintenance = parseInt(document.getElementById('group-female-maintenance').value) || 1600;
+            
+            console.log('Group inputs:', { males, females, activityLevel, averageWeight, maleMaintenance, femaleMaintenance });
+            
+            // Calculate total people
+            const totalPeople = males + females;
+            document.getElementById('total-people').textContent = totalPeople;
+            console.log(`Total people: ${totalPeople}`);
+            
+            // Calculate total maintenance calories
+            let totalMaintenanceCalories = 0;
+            if (activityLevel && totalPeople > 0) {
+                const activityMultiplier = getActivityMultiplier(activityLevel);
+                totalMaintenanceCalories = (males * maleMaintenance + females * femaleMaintenance) * activityMultiplier;
+                console.log(`Activity multiplier: ${activityMultiplier}`);
+                console.log(`Base maintenance: (${males} × ${maleMaintenance}) + (${females} × ${femaleMaintenance}) = ${males * maleMaintenance + females * femaleMaintenance}`);
+            } else if (totalPeople === 0) {
+                console.log('No people in group, maintenance calories set to 0');
+            } else {
+                console.log('No activity level selected, maintenance calories set to 0');
+            }
+            document.getElementById('group-maintenance-total').textContent = Math.round(totalMaintenanceCalories).toLocaleString();
+            console.log(`Total maintenance calories: ${Math.round(totalMaintenanceCalories)}`);
+            
+            // Update all day calculations with group info
+            days.forEach(dayId => updateDayCalories(dayId));
+            
+            // Update ingredients list to reflect new group size
+            updateIngredientsList();
+            console.log('Updated ingredients list after group calculations');
+        }
+
+        // Available meals from the site
+        const availableMeals = {
+            'power-oatmeal': { name: 'Power Oatmeal', calories: 720 },
+            'quinoa-bowl': { name: 'Quinoa Bowl', calories: 485 },
+            'backcountry-wraps': { name: 'Backcountry Wraps', calories: 710 },
+            'energy-bites': { name: 'Energy Bites', calories: 165 },
+            'mac-cheese': { name: 'Trail Mac & Cheese', calories: 720 },
+            'lentil-curry': { name: 'Red Lentil Curry', calories: 700 },
+            'coffee-cake': { name: 'Trail Coffee Cake', calories: 430 },
+            'trail-mix': { name: 'Trail Mix', calories: 200 },
+            'bbq-trail-sauce': { name: 'BBQ Trail Sauce', calories: 95 }
+        };
+
+        // Initialize with one day and set proper planning mode
+        document.addEventListener('DOMContentLoaded', function() {
+            addDay();
+            // Initialize planning mode based on checked radio button
+            const checkedMode = document.querySelector('input[name="planning-mode"]:checked')?.value || 'individual';
+            switchPlanningMode(checkedMode);
+        });
+
+        function addDay() {
+            // Find the next available day number
+            let nextDayNumber = 1;
+            while (document.getElementById(`day-${nextDayNumber}`)) {
+                nextDayNumber++;
+            }
+            
+            const dayId = `day-${nextDayNumber}`;
+            
+            const dayCard = document.createElement('div');
+            dayCard.className = 'day-card';
+            dayCard.id = dayId;
+            
+            // Check if this is Day 1 (shouldn't have remove button)
+            const isDayOne = nextDayNumber === 1;
+            const removeButton = isDayOne ? '' : `<button class="remove-day" onclick="removeDay('${dayId}', event)">Remove</button>`;
+            
+            dayCard.innerHTML = `
+                <div class="day-header" onclick="toggleDayExpansion('${dayId}')">
+                    <h3 class="day-title" id="${dayId}-title">Day ${nextDayNumber}<span class="expand-icon"> <i class="fas fa-chevron-down"></i></span></h3>
+                    ${removeButton}
+                </div>
+                <div class="day-summary" id="${dayId}-summary">
+                    <div class="day-summary-item">
+                        <div class="day-summary-value" id="${dayId}-summary-distance">0</div>
+                        <div>miles</div>
+                    </div>
+                    <div class="day-summary-item">
+                        <div class="day-summary-value" id="${dayId}-summary-elevation">0</div>
+                        <div>elev ft</div>
+                    </div>
+                    <div class="day-summary-item">
+                        <div class="day-summary-value" id="${dayId}-summary-temp">70°</div>
+                        <div>temp</div>
+                    </div>
+                    <div class="day-summary-item">
+                        <div class="day-summary-value" id="${dayId}-summary-pack">30</div>
+                        <div>pack lbs</div>
+                    </div>
+                    <div class="day-summary-item">
+                        <div class="day-summary-value" id="${dayId}-summary-meals">0</div>
+                        <div>meals</div>
+                    </div>
+                    <div class="day-summary-item">
+                        <div class="day-summary-value" id="${dayId}-summary-balance">0</div>
+                        <div>balance</div>
+                    </div>
+                </div>
+                <div class="day-details">
+                    <div class="day-name-section">
+                        <label>Day Name:</label>
+                        <input type="text" id="${dayId}-name" placeholder="e.g., Summit Day, Base Camp" oninput="updateDayTitle('${dayId}')">
+                    </div>
+                    <div class="day-content-grid">
+                        <!-- Left Column: Information & Calorie Expenditure -->
+                        <div class="day-left-column">
+                            <div class="day-info-section">
+                                <h4><i class="fas fa-info-circle"></i> Day Information</h4>
+                                <div class="day-inputs">
+                                    <div class="input-group">
+                                        <label>Distance (miles)</label>
+                                        <input type="number" id="${dayId}-distance" min="0" max="50" step="0.5" placeholder="0" onchange="updateDayCalories('${dayId}')">
+                                    </div>
+                                    <div class="input-group">
+                                        <label>Elevation Gain (ft)</label>
+                                        <input type="number" id="${dayId}-elevation" min="0" max="10000" step="100" placeholder="0" onchange="updateDayCalories('${dayId}')">
+                                    </div>
+                                    <div class="input-group">
+                                        <label>Temperature (°F)</label>
+                                        <select id="${dayId}-temperature" onchange="updateDayCalories('${dayId}')">
+                                            <option value="20">20°F (Very Cold)</option>
+                                            <option value="32">32°F (Freezing)</option>
+                                            <option value="45">45°F (Cold)</option>
+                                            <option value="60">60°F (Cool)</option>
+                                            <option value="70" selected>70°F (Mild)</option>
+                                            <option value="80">80°F (Warm)</option>
+                                            <option value="90">90°F (Hot)</option>
+                                        </select>
+                                    </div>
+                                    <div class="input-group">
+                                        <label>Pack Weight (lbs)</label>
+                                        <input type="number" id="${dayId}-pack-weight" min="0" max="100" step="1" placeholder="30" onchange="updateDayCalories('${dayId}')">
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="calorie-expenditure-section">
+                                <h4><i class="fas fa-fire"></i> Calorie Expenditure</h4>
+                                <div class="calorie-expenditure-grid">
+                                    <div class="expenditure-item calories-maintenance">
+                                        <div class="expenditure-label">Maintenance Calories</div>
+                                        <div class="expenditure-value" id="${dayId}-calories-maintenance">0</div>
+                                        <div class="expenditure-per-person" id="${dayId}-maintenance-per-person">0/person</div>
+                                    </div>
+                                    <div class="expenditure-item calories-burned">
+                                        <div class="expenditure-label">Hiking Calories</div>
+                                        <div class="expenditure-value" id="${dayId}-calories-burned">0</div>
+                                        <div class="expenditure-per-person" id="${dayId}-hiking-per-person">0/person</div>
+                                    </div>
+                                    <div class="expenditure-item total-burned">
+                                        <div class="expenditure-label">Total Calories Burned</div>
+                                        <div class="expenditure-value" id="${dayId}-total-burned">0</div>
+                                        <div class="expenditure-per-person" id="${dayId}-total-burned-per-person">0/person</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Right Column: Calorie Intake -->
+                        <div class="day-right-column">
+                            <div class="meals-section">
+                                <h4><i class="fas fa-utensils"></i> Calorie Intake</h4>
+                                <div id="${dayId}-meals-list" class="meals-list">
+                                    <!-- Meals will be added here dynamically -->
+                                </div>
+                                <button class="add-meal-btn" onclick="addMeal('${dayId}')">
+                                    <i class="fas fa-plus"></i> Add Meal
+                                </button>
+                            </div>
+                            
+                            <div class="calorie-balance-section">
+                                <h4><i class="fas fa-balance-scale"></i> Daily Balance</h4>
+                                <div class="balance-summary">
+                                    <div class="balance-item calories-consumed">
+                                        <div class="balance-label">Calories Consumed</div>
+                                        <div class="balance-value" id="${dayId}-calories-consumed">0</div>
+                                        <div class="balance-per-person" id="${dayId}-consumed-per-person">0/person</div>
+                                    </div>
+                                    <div class="balance-item food-weight">
+                                        <div class="balance-label">Food Weight</div>
+                                        <div class="balance-value" id="${dayId}-food-weight">0 oz</div>
+                                        <div class="balance-per-person" id="${dayId}-weight-per-person">0 oz/person</div>
+                                    </div>
+                                    <div class="balance-item calories-deficit" id="${dayId}-deficit-container">
+                                        <div class="balance-label">Daily Deficit</div>
+                                        <div class="balance-value" id="${dayId}-calories-deficit">0</div>
+                                        <div class="balance-per-person" id="${dayId}-deficit-per-person">0/person</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('days-container').appendChild(dayCard);
+            days.push(dayId);
+            
+            // Sort days array by day number
+            days.sort((a, b) => {
+                const aNum = parseInt(a.split('-')[1]);
+                const bNum = parseInt(b.split('-')[1]);
+                return aNum - bNum;
+            });
+            
+            // Initialize with no meals
+            updateDaySummary(dayId);
+            
+            // Auto-expand Day 1 when it's first created
+            if (nextDayNumber === 1) {
+                setTimeout(() => {
+                    toggleDayExpansion(dayId);
+                }, 100); // Small delay to ensure DOM is ready
+            }
+        }
+
+        function toggleDayExpansion(dayId) {
+            const dayCard = document.getElementById(dayId);
+            const isCurrentlyExpanded = dayCard.classList.contains('expanded');
+            
+            // Collapse all other days
+            document.querySelectorAll('.day-card.expanded').forEach(card => {
+                if (card.id !== dayId) {
+                    card.classList.remove('expanded');
+                }
+            });
+            
+            // Toggle current day
+            if (isCurrentlyExpanded) {
+                dayCard.classList.remove('expanded');
+                currentExpandedDay = null;
+            } else {
+                dayCard.classList.add('expanded');
+                currentExpandedDay = dayId;
+            }
+        }
+
+        function updateDayTitle(dayId) {
+            const nameInput = document.getElementById(`${dayId}-name`);
+            const titleElement = document.getElementById(`${dayId}-title`);
+            const customName = nameInput.value.trim();
+            
+            if (customName) {
+                titleElement.textContent = customName;
+            } else {
+                const dayNumber = days.indexOf(dayId) + 1;
+                titleElement.textContent = `Day ${dayNumber}`;
+            }
+        }
+
+        function addMeal(dayId) {
+            // Show recipe selection popup
+            showRecipeSelectionPopup(dayId);
+        }
+
+        function showRecipeSelectionPopup(dayId) {
+            // Create popup overlay
+            const popup = document.createElement('div');
+            popup.className = 'recipe-selection-overlay';
+            popup.innerHTML = `
+                <div class="recipe-selection-popup">
+                    <div class="recipe-selection-header">
+                        <h3>Select a Meal</h3>
+                        <button class="close-popup" onclick="closeRecipeSelectionPopup()">&times;</button>
+                    </div>
+                    <div class="recipe-selection-content">
+                        <div class="recipe-search-section">
+                            <input type="text" id="recipe-search" placeholder="Search recipes..." oninput="filterRecipes()">
+                            <div class="recipe-filters">
+                                <button class="filter-btn active" data-filter="all" onclick="setFilter('all')">All</button>
+                                <button class="filter-btn" data-filter="breakfast" onclick="setFilter('breakfast')">Breakfast</button>
+                                <button class="filter-btn" data-filter="lunch" onclick="setFilter('lunch')">Lunch</button>
+                                <button class="filter-btn" data-filter="dinner" onclick="setFilter('dinner')">Dinner</button>
+                                <button class="filter-btn" data-filter="snack" onclick="setFilter('snack')">Snacks</button>
+                            </div>
+                        </div>
+                        <div class="recipe-grid" id="recipe-grid">
+                            ${Object.entries(availableMeals).map(([key, meal]) => `
+                                <div class="recipe-option" data-category="${getMealCategory(key)}" onclick="selectRecipe('${dayId}', '${key}', '${meal.name}', ${meal.calories}, '${getMealWeight(key)}', '${getMealImage(key)}')">
+                                    <div class="recipe-option-image">
+                                        <img src="${getMealImage(key)}" alt="${meal.name}">
+                                    </div>
+                                    <div class="recipe-option-info">
+                                        <div class="recipe-option-name">${meal.name}</div>
+                                        <div class="recipe-option-details">
+                                            <span class="recipe-calories">${meal.calories} cal</span>
+                                            <span class="recipe-weight">${getMealWeight(key)}</span>
+                                        </div>
+                                        <div class="recipe-category">${getMealCategory(key)}</div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                            <div class="recipe-option custom-recipe-option" onclick="selectCustomRecipe('${dayId}')">
+                                <div class="recipe-option-image">
+                                    <div class="custom-recipe-icon">+</div>
+                                </div>
+                                <div class="recipe-option-info">
+                                    <div class="recipe-option-name">Custom Meal</div>
+                                    <div class="recipe-option-details">
+                                        <span class="recipe-calories">Add your own</span>
+                                    </div>
+                                    <div class="recipe-category">Custom</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(popup);
+            
+            // Close popup when clicking outside
+            popup.addEventListener('click', function(e) {
+                if (e.target === popup) {
+                    closeRecipeSelectionPopup();
+                }
+            });
+        }
+
+        function closeRecipeSelectionPopup() {
+            const popup = document.querySelector('.recipe-selection-overlay');
+            if (popup) {
+                popup.remove();
+            }
+        }
+
+        function selectRecipe(dayId, mealKey, mealName, calories, weight, imageUrl) {
+            console.log('selectRecipe called with:', { dayId, mealKey, mealName, calories, weight, imageUrl });
+            
+            // Add meal to the day
+            const mealId = `${dayId}-meal-${Date.now()}`;
+            const mealsList = document.getElementById(`${dayId}-meals-list`);
+            
+            console.log('Adding meal to day:', dayId, 'mealsList:', mealsList);
+            
+            const mealItem = document.createElement('div');
+            mealItem.className = 'meal-item';
+            mealItem.id = mealId;
+            mealItem.dataset.mealKey = mealKey;
+            
+            console.log('Created meal item with key:', mealKey);
+            
+            mealItem.innerHTML = `
+                <img src="${imageUrl}" alt="${mealName}" style="width: 40px; height: 40px; object-fit: cover; border-radius: 4px;">
+                <div class="meal-info">
+                    <div class="meal-name">${mealName}</div>
+                    <div class="meal-calories">${calories} cal</div>
+                    <div class="meal-weight">${weight}</div>
+                </div>
+                <button class="remove-meal" onclick="removeMeal('${dayId}', '${mealId}')">
+                    <i class="fas fa-times"></i>
+                </button>
+            `;
+            
+            mealsList.appendChild(mealItem);
+            
+            // Close popup
+            closeRecipeSelectionPopup();
+            
+            // Update calculations
+            console.log('About to update calculations for day:', dayId);
+            updateDayCalories(dayId);
+            updateDaySummary(dayId);
+            console.log('About to update ingredients list');
+            updateIngredientsList(); // Auto-update ingredients list
+            console.log('Finished selectRecipe function');
+        }
+
+        function selectCustomRecipe(dayId) {
+            // Create custom meal input popup
+            const popup = document.createElement('div');
+            popup.className = 'custom-meal-overlay';
+            popup.innerHTML = `
+                <div class="custom-meal-popup">
+                    <div class="custom-meal-header">
+                        <h3>Add Custom Meal</h3>
+                        <button class="close-popup" onclick="closeCustomMealPopup()">&times;</button>
+                    </div>
+                    <div class="custom-meal-content">
+                        <div class="custom-meal-form">
+                            <div class="form-group">
+                                <label>Meal Name</label>
+                                <input type="text" id="custom-meal-name" placeholder="Enter meal name">
+                            </div>
+                            <div class="form-group">
+                                <label>Calories</label>
+                                <input type="number" id="custom-meal-calories" placeholder="Enter calories">
+                            </div>
+                            <div class="form-group">
+                                <label>Weight (oz)</label>
+                                <input type="number" id="custom-meal-weight" placeholder="Enter weight">
+                            </div>
+                            <button class="btn btn-primary" onclick="addCustomMeal('${dayId}')">Add Meal</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(popup);
+        }
+
+        function addCustomMeal(dayId) {
+            const name = document.getElementById('custom-meal-name').value;
+            const calories = parseInt(document.getElementById('custom-meal-calories').value) || 0;
+            const weight = document.getElementById('custom-meal-weight').value;
+            
+            if (!name || !calories || !weight) {
+                alert('Please enter meal name, calories, and weight');
+                return;
+            }
+            
+            // Add custom meal to the day
+            const mealId = `${dayId}-meal-${Date.now()}`;
+            const mealsList = document.getElementById(`${dayId}-meals-list`);
+            
+            const mealItem = document.createElement('div');
+            mealItem.className = 'meal-item';
+            mealItem.id = mealId;
+            mealItem.dataset.mealKey = 'custom';
+            mealItem.dataset.custom = 'true';
+            
+            mealItem.innerHTML = `
+                <div class="meal-display">
+                    <div class="meal-thumbnail">
+                        <div class="custom-meal-thumbnail">Custom</div>
+                    </div>
+                    <div class="meal-info">
+                        <div class="meal-name">${name}</div>
+                        <div class="meal-details">
+                            <span class="meal-calories">${calories} cal</span>
+                            <span class="meal-weight">${weight} oz</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="meal-actions">
+                    <button class="remove-meal" onclick="removeMeal('${dayId}', '${mealId}')">Remove</button>
+                </div>
+            `;
+            
+            mealsList.appendChild(mealItem);
+            
+            // Close popup
+            closeCustomMealPopup();
+            
+            // Update calculations
+            updateDayCalories(dayId);
+            updateDaySummary(dayId);
+            updateIngredientsList(); // Auto-update ingredients list
+        }
+
+        function closeCustomMealPopup() {
+            const popup = document.querySelector('.custom-meal-overlay');
+            if (popup) {
+                popup.remove();
+            }
+        }
+
+        function getMealCategory(mealKey) {
+            const categories = {
+                'power-oatmeal': 'breakfast',
+                'quinoa-bowl': 'lunch',
+                'backcountry-wraps': 'lunch',
+                'energy-bites': 'snack',
+                'mac-cheese': 'dinner',
+                'lentil-curry': 'dinner',
+                'coffee-cake': 'breakfast',
+                'trail-mix': 'snack',
+                'bbq-trail-sauce': 'snack'
+            };
+            return categories[mealKey] || 'other';
+        }
+
+        function getMealWeight(mealKey) {
+            const weights = {
+                'power-oatmeal': '4.2 oz',
+                'quinoa-bowl': '3.8 oz',
+                'backcountry-wraps': '5.5 oz',
+                'energy-bites': '2.8 oz',
+                'mac-cheese': '4.5 oz',
+                'lentil-curry': '4.2 oz',
+                'coffee-cake': '3.2 oz',
+                'trail-mix': '3.5 oz',
+                'bbq-trail-sauce': '0.9 oz'
+            };
+            return weights[mealKey] || 'Unknown';
+        }
+        
+        function getMealImage(mealKey) {
+            const images = {
+                'power-oatmeal': 'images/oatmeal.jpg',
+                'quinoa-bowl': 'images/quinoa.jpg',
+                'backcountry-wraps': 'images/wraps.jpg',
+                'energy-bites': 'images/energy-bites.jpg',
+                'mac-cheese': 'images/mac-cheese.jpg',
+                'lentil-curry': 'images/lentil-curry.jpg',
+                'coffee-cake': 'images/coffee-cake.jpg',
+                'trail-mix': 'images/trail-mix.jpg',
+                'bbq-trail-sauce': 'images/bbq-sauce.jpg'
+            };
+            return images[mealKey] || 'images/default-meal.jpg';
+        }
+        
+        function filterRecipes() {
+            const searchTerm = document.getElementById('recipe-search')?.value.toLowerCase() || '';
+            const activeFilter = document.querySelector('.filter-btn.active')?.dataset.filter || 'all';
+            const recipes = document.querySelectorAll('.recipe-option');
+            
+            recipes.forEach(recipe => {
+                const name = recipe.querySelector('.recipe-option-name').textContent.toLowerCase();
+                const category = recipe.dataset.category;
+                
+                const matchesSearch = name.includes(searchTerm);
+                const matchesFilter = activeFilter === 'all' || category === activeFilter;
+                
+                recipe.style.display = matchesSearch && matchesFilter ? 'block' : 'none';
+            });
+        }
+
+        function setFilter(category) {
+            // Update active filter button
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelector(`[data-filter="${category}"]`).classList.add('active');
+            
+            // Apply filter
+            filterRecipes();
+        }
+
+        function removeMeal(dayId, mealId) {
+            console.log('removeMeal called with:', { dayId, mealId });
+            const mealItem = document.getElementById(mealId);
+            console.log('Found meal item to remove:', mealItem);
+            mealItem.remove();
+            updateDayCalories(dayId);
+            console.log('About to update ingredients list after meal removal');
+            updateIngredientsList(); // Auto-update ingredients list
+            console.log('Finished removeMeal function');
+        }
+
+        function selectMeal(dayId, mealId, mealKey, mealName, mealCalories) {
+            // Show recipe popup
+            showRecipePopup(mealKey, mealName, mealCalories);
+            
+            // Update display
+            const caloriesDisplay = document.querySelector(`#${mealId}-calories-display`);
+            caloriesDisplay.textContent = mealCalories;
+            
+            updateDayCalories(dayId);
+        }
+
+        function showRecipePopup(mealKey, mealName, mealCalories) {
+            // Get appropriate image for meal type
+            const imageUrl = getMealImage(mealKey);
+            
+            // Create popup overlay
+            const popup = document.createElement('div');
+            popup.className = 'recipe-popup-overlay';
+            popup.innerHTML = `
+                <div class="recipe-popup">
+                    <div class="recipe-popup-header">
+                        <h3>${mealName}</h3>
+                        <button class="close-popup" onclick="closeRecipePopup()">&times;</button>
+                    </div>
+                    <div class="recipe-popup-content">
+                        <div class="recipe-image">
+                            <img src="${imageUrl}" alt="${mealName}">
+                        </div>
+                        <div class="recipe-details">
+                            <div class="recipe-info">
+                                <div class="recipe-calories">${mealCalories} calories</div>
+                                <div class="recipe-description">${getRecipeDescription(mealKey)}</div>
+                                <div class="recipe-features">${getMealFeatures(mealKey)}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(popup);
+            
+            // Close popup when clicking outside
+            popup.addEventListener('click', function(e) {
+                if (e.target === popup) {
+                    closeRecipePopup();
+                }
+            });
+        }
+
+        function getMealImage(mealKey) {
+            // Map meal types to available images
+            const imageMap = {
+                'power-oatmeal': 'images/marissa-grootes-ck0i9Dnjtj0-unsplash.jpg',
+                'quinoa-bowl': 'images/marissa-grootes-ck0i9Dnjtj0-unsplash.jpg',
+                'backcountry-wraps': 'images/dan-edwards-KwnMOxpHLE4-unsplash.jpg',
+                'energy-bites': 'images/marissa-grootes-ck0i9Dnjtj0-unsplash.jpg',
+                'mac-cheese': 'images/dan-edwards-KwnMOxpHLE4-unsplash.jpg',
+                'lentil-curry': 'images/dan-edwards-KwnMOxpHLE4-unsplash.jpg',
+                'coffee-cake': 'images/marissa-grootes-ck0i9Dnjtj0-unsplash.jpg',
+                'trail-mix': 'images/m-b-Tr-faG4v38w-unsplash.jpg',
+                'bbq-trail-sauce': 'images/dariusz-sankowski-3OiYMgDKJ6k-unsplash.jpg'
+            };
+            return imageMap[mealKey] || 'images/alina-fedorchenko-8YbwaNCRexI-unsplash.jpg';
+        }
+
+        function getMealWeight(mealKey) {
+            const weights = {
+                'power-oatmeal': '4 oz',
+                'quinoa-bowl': '6 oz',
+                'backcountry-wraps': '8 oz',
+                'energy-bites': '2 oz',
+                'mac-cheese': '5.5 oz',
+                'lentil-curry': '6 oz',
+                'coffee-cake': '3 oz',
+                'trail-mix': '1 oz',
+                'bbq-trail-sauce': '0.9 oz'
+            };
+            return weights[mealKey] || 'Custom';
+        }
+
+        function getMealFeatures(mealKey) {
+            const features = {
+                'power-oatmeal': '<span class="feature">High Energy</span> <span class="feature">Quick Prep</span>',
+                'quinoa-bowl': '<span class="feature">Balanced</span> <span class="feature">Lightweight</span>',
+                'backcountry-wraps': '<span class="feature">No-Cook</span> <span class="feature">Versatile</span>',
+                'energy-bites': '<span class="feature">Compact</span> <span class="feature">Snack</span>',
+                'mac-cheese': '<span class="feature">Comfort Food</span> <span class="feature">Hearty</span>',
+                'lentil-curry': '<span class="feature">Warming</span> <span class="feature">Protein-Rich</span>',
+                'coffee-cake': '<span class="feature">Treat</span> <span class="feature">Special</span>',
+                'trail-mix': '<span class="feature">Customizable</span> <span class="feature">Energy Boost</span>',
+                'bbq-trail-sauce': '<span class="feature">No-Cook</span> <span class="feature">Lightweight</span>'
+            };
+            return features[mealKey] || '';
+        }
+
+        function closeRecipePopup() {
+            const popup = document.querySelector('.recipe-popup-overlay');
+            if (popup) {
+                popup.remove();
+            }
+        }
+
+        function getRecipeDescription(mealKey) {
+            const descriptions = {
+                'power-oatmeal': 'Hearty oatmeal with nuts and dried fruits for sustained energy on long hikes.',
+                'quinoa-bowl': 'Nutritious quinoa bowl with vegetables and protein source for balanced nutrition.',
+                'backcountry-wraps': 'Easy-to-prepare wraps with tortillas, beans, and cheese for quick trail meals.',
+                'energy-bites': 'Compact energy bites made from dates, nuts, and seeds for quick snacks.',
+                'mac-cheese': 'Comforting mac and cheese with real bacon bits for satisfying dinner after long days.',
+                'lentil-curry': 'Spicy red lentil curry with rice for warming meal in cold weather.',
+                'coffee-cake': 'Sweet coffee cake for dessert or special breakfast treat.',
+                'trail-mix': 'Customizable trail mix with nuts, dried fruits, and chocolate for energy boosts.'
+            };
+            return descriptions[mealKey] || 'A delicious meal option for your hiking adventure.';
+        }
+
+        function selectCustomMeal(dayId, mealId) {
+            const mealItem = document.getElementById(mealId);
+            const cards = mealItem.querySelectorAll('.meal-card');
+            const customInput = mealItem.querySelector('.custom-meal-input');
+            const caloriesDisplay = mealItem.querySelector('.meal-calories-display');
+            
+            // Remove selected class from all cards
+            cards.forEach(card => card.classList.remove('selected'));
+            
+            // Show custom input
+            customInput.style.display = 'block';
+            
+            // Focus on meal name input
+            const nameInput = customInput.querySelector('.meal-name-input');
+            nameInput.focus();
+            
+            // Reset display
+            caloriesDisplay.textContent = '0';
+            
+            updateDayCalories(dayId);
+        }
+
+        function updateMealSelection(dayId, mealId) {
+            // This function is kept for backward compatibility
+            // The new card-based system handles selection directly
+        }
+
+        function updateMealCalories(dayId, mealId) {
+            const mealItem = document.getElementById(mealId);
+            const caloriesInput = mealItem.querySelector('.meal-calories-input');
+            const caloriesDisplay = mealItem.querySelector('.meal-calories-display');
+            
+            const calories = parseInt(caloriesInput.value) || 0;
+            caloriesDisplay.textContent = calories;
+            
+            updateDayCalories(dayId);
+        }
+
+        function removeDay(dayId, event) {
+            event.stopPropagation(); // Prevent day expansion toggle
+            
+            const element = document.getElementById(dayId);
+            element.remove();
+            const index = days.indexOf(dayId);
+            if (index > -1) {
+                days.splice(index, 1);
+            }
+            updateDayNumbers();
+            updateTripSummary();
+        }
+
+        function updateDayNumbers() {
+            const dayCards = document.querySelectorAll('.day-card');
+            dayCards.forEach((card, index) => {
+                const titleElement = card.querySelector('.day-title');
+                const nameInput = card.querySelector('[id$="-name"]');
+                const customName = nameInput ? nameInput.value.trim() : '';
+                
+                if (customName) {
+                    titleElement.textContent = customName;
+                } else {
+                    titleElement.textContent = `Day ${index + 1}`;
+                }
+            });
+        }
+
+        function updateDayCalories(dayId) {
+            // Check planning mode
+            const planningMode = document.querySelector('input[name="planning-mode"]:checked').value;
+            
+            let age, sex, weight, height, activityLevel, totalPeople = 1;
+            
+            if (planningMode === 'individual') {
+                // Get individual info (may be partial)
+                age = parseInt(document.getElementById('age').value) || null;
+                sex = document.getElementById('sex').value || null;
+                weight = parseInt(document.getElementById('weight').value) || null;
+                height = parseInt(document.getElementById('height').value) || null;
+                activityLevel = document.getElementById('activity-level').value || null;
+            } else {
+                // Get group info
+                const males = parseInt(document.getElementById('group-males').value) || 0;
+                const females = parseInt(document.getElementById('group-females').value) || 0;
+                totalPeople = males + females;
+                sex = males > females ? 'male' : 'female'; // Dominant sex for calculations
+                weight = parseFloat(document.getElementById('group-average-weight').value) || 165;
+                activityLevel = document.getElementById('group-activity-level').value || null;
+                age = 35; // Average age for group calculations
+                height = sex === 'male' ? 70 : 65; // Average height
+            }
+            
+            // Get day-specific data
+            const distance = parseFloat(document.getElementById(`${dayId}-distance`).value) || 0;
+            const elevationGain = parseFloat(document.getElementById(`${dayId}-elevation`).value) || 0;
+            const temperature = parseFloat(document.getElementById(`${dayId}-temperature`).value) || 70;
+            const packWeight = parseFloat(document.getElementById(`${dayId}-pack-weight`).value) || 30;
+            
+            // Calculate hiking calories (can work with just weight + pack weight)
+            let hikingCalories = 0;
+            if (weight) {
+                hikingCalories = calculateHikingCalories(distance, elevationGain, 0, weight + packWeight, temperature);
+            }
+            
+            // Calculate maintenance calories (only if we have enough info)
+            let maintenanceCalories = 0;
+            if (sex && age && weight && height && activityLevel) {
+                if (planningMode === 'individual') {
+                    // Check if user has custom maintenance values
+                    const maleMaintenance = parseInt(document.getElementById('male-maintenance').value) || 2000;
+                    const femaleMaintenance = parseInt(document.getElementById('female-maintenance').value) || 1600;
+                    
+                    // If user modified maintenance values, use them
+                    if (maleMaintenance !== 2000 || femaleMaintenance !== 1600) {
+                        maintenanceCalories = sex === 'male' ? maleMaintenance : femaleMaintenance;
+                    } else {
+                        // Otherwise use calculated BMR
+                        const bmr = calculateBMR(weight, height, age, sex);
+                        const activityMultiplier = getActivityMultiplier(activityLevel);
+                        maintenanceCalories = Math.round(bmr * activityMultiplier);
+                        
+                        console.log('BMR Calculation:', { weight, height, age, sex, bmr, activityMultiplier, maintenanceCalories });
+                    }
+                } else {
+                    // Group mode - use group maintenance values
+                    const males = parseInt(document.getElementById('group-males').value) || 0;
+                    const females = parseInt(document.getElementById('group-females').value) || 0;
+                    const maleMaintenance = parseInt(document.getElementById('group-male-maintenance').value) || 2000;
+                    const femaleMaintenance = parseInt(document.getElementById('group-female-maintenance').value) || 1600;
+                    const activityMultiplier = getActivityMultiplier(activityLevel);
+                    
+                    // Calculate group maintenance calories per person
+                    const groupMaintenanceTotal = (males * maleMaintenance + females * femaleMaintenance) * activityMultiplier;
+                    maintenanceCalories = totalPeople > 0 ? Math.round(groupMaintenanceTotal / totalPeople) : 0;
+                }
+            }
+            
+            const totalCaloriesBurned = maintenanceCalories + hikingCalories;
+            
+            // Calculate meal calories and weight
+            let totalMealCalories = 0;
+            let totalMealWeight = 0;
+            const mealsList = document.getElementById(`${dayId}-meals-list`);
+            const mealItems = mealsList.querySelectorAll('.meal-item');
+            
+            mealItems.forEach(mealItem => {
+                const caloriesDisplay = mealItem.querySelector('.meal-calories');
+                const weightDisplay = mealItem.querySelector('.meal-weight');
+                const calories = caloriesDisplay ? parseInt(caloriesDisplay.textContent) || 0 : 0;
+                const weightText = weightDisplay ? weightDisplay.textContent : '0';
+                
+                totalMealCalories += calories;
+                
+                // Parse weight (remove "oz" and convert to number)
+                const weightMatch = weightText.match(/(\d+(?:\.\d+)?)/);
+                const weight = weightMatch ? parseFloat(weightMatch[1]) : 0;
+                totalMealWeight += weight;
+            });
+            
+            // Calculate deficit
+            const deficit = totalMealCalories - totalCaloriesBurned;
+            
+            // Update displays
+            document.getElementById(`${dayId}-calories-maintenance`).textContent = maintenanceCalories;
+            document.getElementById(`${dayId}-calories-burned`).textContent = hikingCalories;
+            document.getElementById(`${dayId}-calories-consumed`).textContent = totalMealCalories;
+            document.getElementById(`${dayId}-calories-deficit`).textContent = deficit > 0 ? `+${deficit}` : deficit.toString();
+            
+            // Update food weight display
+            document.getElementById(`${dayId}-food-weight`).textContent = `${totalMealWeight.toFixed(1)} oz`;
+            
+            // Update per-person displays for group mode
+            if (planningMode === 'group' && totalPeople > 0) {
+                document.getElementById(`${dayId}-maintenance-per-person`).textContent = `${Math.round(maintenanceCalories).toLocaleString()}/person`;
+                document.getElementById(`${dayId}-hiking-per-person`).textContent = `${Math.round(hikingCalories).toLocaleString()}/person`;
+                document.getElementById(`${dayId}-total-burned-per-person`).textContent = `${Math.round(totalCaloriesBurned).toLocaleString()}/person`;
+                document.getElementById(`${dayId}-consumed-per-person`).textContent = `${Math.round(totalMealCalories).toLocaleString()}/person`;
+                document.getElementById(`${dayId}-weight-per-person`).textContent = `${totalMealWeight.toFixed(1)} oz/person`;
+                document.getElementById(`${dayId}-deficit-per-person`).textContent = `${deficit > 0 ? '+' : ''}${Math.round(deficit).toLocaleString()}/person`;
+            } else {
+                // Hide per-person displays for individual mode
+                document.getElementById(`${dayId}-maintenance-per-person`).textContent = '';
+                document.getElementById(`${dayId}-hiking-per-person`).textContent = '';
+                document.getElementById(`${dayId}-total-burned-per-person`).textContent = '';
+                document.getElementById(`${dayId}-consumed-per-person`).textContent = '';
+                document.getElementById(`${dayId}-weight-per-person`).textContent = '';
+                document.getElementById(`${dayId}-deficit-per-person`).textContent = '';
+            }
+            
+            // Update total burned display
+            document.getElementById(`${dayId}-total-burned`).textContent = totalCaloriesBurned;
+            
+            // Update deficit styling
+            const deficitContainer = document.getElementById(`${dayId}-deficit-container`);
+            deficitContainer.className = 'calorie-item calories-deficit';
+            if (deficit > 0) {
+                deficitContainer.classList.add('positive');
+            }
+            
+            // Update summary
+            updateDaySummary(dayId);
+            updateTripSummary();
+        }
+
+        function updateTripSummary() {
+            let totalMaintenance = 0;
+            let totalHiking = 0;
+            let totalBurned = 0;
+            let totalConsumed = 0;
+            let totalDistance = 0;
+            let totalElevation = 0;
+            let totalPackWeight = 0;
+            let totalFoodWeight = 0;
+            
+            days.forEach(dayId => {
+                const dayCard = document.getElementById(dayId);
+                if (dayCard) {
+                    const maintenance = parseInt(document.getElementById(`${dayId}-calories-maintenance`).textContent) || 0;
+                    const hiking = parseInt(document.getElementById(`${dayId}-calories-burned`).textContent) || 0;
+                    const consumed = parseInt(document.getElementById(`${dayId}-calories-consumed`).textContent) || 0;
+                    const distance = parseFloat(document.getElementById(`${dayId}-distance`).value) || 0;
+                    const elevation = parseFloat(document.getElementById(`${dayId}-elevation`).value) || 0;
+                    const packWeight = parseFloat(document.getElementById(`${dayId}-pack-weight`).value) || 0;
+                    
+                    // Calculate food weight for this day
+                    const foodWeightElement = document.getElementById(`${dayId}-food-weight`);
+                    const foodWeightText = foodWeightElement ? foodWeightElement.textContent : '0 oz';
+                    const weightMatch = foodWeightText.match(/(\d+(?:\.\d+)?)/);
+                    const foodWeight = weightMatch ? parseFloat(weightMatch[1]) : 0;
+                    
+                    totalMaintenance += maintenance;
+                    totalHiking += hiking;
+                    totalBurned += maintenance + hiking;
+                    totalConsumed += consumed;
+                    totalDistance += distance;
+                    totalElevation += elevation;
+                    totalPackWeight += packWeight;
+                    totalFoodWeight += foodWeight;
+                }
+            });
+            
+            const totalDeficit = totalConsumed - totalBurned;
+            
+            // Update summary section
+            document.getElementById('total-days').textContent = days.length;
+            document.getElementById('total-distance').textContent = totalDistance.toFixed(1);
+            document.getElementById('total-elevation').textContent = totalElevation.toLocaleString();
+            document.getElementById('total-calories').textContent = totalBurned.toLocaleString();
+            document.getElementById('daily-average').textContent = Math.round(totalBurned / days.length).toLocaleString();
+            
+            // Add total food weight if it exists
+            if (days.length > 0 && totalFoodWeight > 0) {
+                let foodWeightElement = document.getElementById('total-food-weight-summary');
+                if (!foodWeightElement) {
+                    foodWeightElement = document.createElement('div');
+                    foodWeightElement.id = 'total-food-weight-summary';
+                    foodWeightElement.className = 'summary-item';
+                    document.querySelector('.summary-grid').appendChild(foodWeightElement);
+                }
+                
+                foodWeightElement.innerHTML = `
+                    <div class="summary-value">${totalFoodWeight.toFixed(1)} oz</div>
+                    <div class="summary-label">Total Food Weight</div>
+                `;
+            }
+            
+            // Add total deficit if it exists
+            if (days.length > 0) {
+                let deficitElement = document.getElementById('total-deficit-summary');
+                if (!deficitElement) {
+                    deficitElement = document.createElement('div');
+                    deficitElement.id = 'total-deficit-summary';
+                    deficitElement.className = 'summary-item';
+                    document.querySelector('.summary-grid').appendChild(deficitElement);
+                }
+                
+                deficitElement.innerHTML = `
+                    <div class="summary-value" style="color: ${totalDeficit >= 0 ? '#48bb78' : '#f56565'}">${totalDeficit >= 0 ? '+' : ''}${totalDeficit.toLocaleString()}</div>
+                    <div class="summary-label">Total Deficit</div>
+                `;
+            }
+            
+            // Show results section if we have data
+            if (days.length > 0 && totalBurned > 0) {
+                document.getElementById('results').style.display = 'block';
+                document.getElementById('summary').style.display = 'block';
+            }
+        }
+
+        
+        function updateDaySummary(dayId) {
+            // Get values for summary
+            const distance = parseFloat(document.getElementById(`${dayId}-distance`).value) || 0;
+            const elevation = parseFloat(document.getElementById(`${dayId}-elevation`).value) || 0;
+            const temperature = parseFloat(document.getElementById(`${dayId}-temperature`).value) || 70;
+            const packWeight = parseFloat(document.getElementById(`${dayId}-pack-weight`).value) || 30;
+            
+            // Count meals
+            const mealsList = document.getElementById(`${dayId}-meals-list`);
+            const mealCount = mealsList.querySelectorAll('.meal-item').length;
+            
+            // Get calorie values
+            const caloriesMaintenance = parseInt(document.getElementById(`${dayId}-calories-maintenance`).textContent) || 0;
+            const caloriesBurned = parseInt(document.getElementById(`${dayId}-calories-burned`).textContent) || 0;
+            const caloriesConsumed = parseInt(document.getElementById(`${dayId}-calories-consumed`).textContent) || 0;
+            const totalBurned = caloriesMaintenance + caloriesBurned;
+            const balance = caloriesConsumed - totalBurned;
+            
+            // Update summary display
+            document.getElementById(`${dayId}-summary-distance`).textContent = distance.toFixed(1);
+            document.getElementById(`${dayId}-summary-elevation`).textContent = elevation.toLocaleString();
+            document.getElementById(`${dayId}-summary-temp`).textContent = `${temperature}°`;
+            document.getElementById(`${dayId}-summary-pack`).textContent = packWeight.toFixed(1);
+            document.getElementById(`${dayId}-summary-meals`).textContent = mealCount;
+            
+            const balanceElement = document.getElementById(`${dayId}-summary-balance`);
+            balanceElement.textContent = balance > 0 ? `+${balance}` : balance.toString();
+            
+            // Color code balance
+            if (balance > 100) {
+                balanceElement.style.color = '#48bb78'; // Green for surplus
+            } else if (balance < -100) {
+                balanceElement.style.color = '#f56565'; // Red for deficit
+            } else {
+                balanceElement.style.color = '#4a5568'; // Gray for balanced
+            }
+        }
+
+        function selectWeather(dayId, weather) {
+            const dayCard = document.getElementById(dayId);
+            const weatherOptions = dayCard.querySelectorAll('.weather-option');
+            
+            weatherOptions.forEach(option => {
+                option.classList.remove('selected');
+            });
+            
+            const selectedOption = dayCard.querySelector(`[data-weather="${weather}"]`);
+            selectedOption.classList.add('selected');
+            
+            // Store weather data
+            dayCard.dataset.weather = weather;
+        }
+
+        function calculateBMR(weight, height, age, sex) {
+            // Convert weight to kg and height to cm
+            const weightKg = weight * 0.453592;
+            const heightCm = height * 2.54;
+            
+            // Mifflin-St Jeor formula (more accurate than Harris-Benedict)
+            let bmr;
+            if (sex === 'male') {
+                bmr = (10 * weightKg) + (6.25 * heightCm) - (5 * age) + 5;
+            } else {
+                bmr = (10 * weightKg) + (6.25 * heightCm) - (5 * age) - 161;
+            }
+            
+            return Math.round(bmr);
+        }
+
+        function getActivityMultiplier(level) {
+            // Standard Harris-Benedict activity multipliers
+            const multipliers = {
+                'sedentary': 1.2,      // Little or no exercise, desk job
+                'light': 1.375,        // Light exercise/sports 1-3 days/week
+                'moderate': 1.55,      // Moderate exercise/sports 3-5 days/week
+                'very': 1.725,         // Hard exercise/sports 6-7 days a week
+                'extra': 1.9           // Very hard exercise/sports & physical job
+            };
+            return multipliers[level] || 1.2;
+        }
+
+        function calculateHikingCalories(distance, elevationGain, elevationLoss, weight, temperature) {
+            // More accurate hiking calorie calculation
+            // Base: approximately 50-60 calories per mile for walking, adjusted for weight
+            const baseCaloriesPerMile = 55 * (weight / 150);
+            
+            // Elevation: approximately 8-12 calories per 100ft of gain (more efficient than old formula)
+            const elevationCalories = (elevationGain / 100) * 10 * (weight / 150);
+            
+            // Distance calories
+            const distanceCalories = distance * baseCaloriesPerMile;
+            
+            // Temperature adjustments (more conservative)
+            let tempMultiplier = 1.0;
+            if (temperature < 32) {
+                tempMultiplier = 1.15; // 15% increase for freezing temperatures
+            } else if (temperature < 40) {
+                tempMultiplier = 1.10; // 10% increase for very cold weather
+            } else if (temperature > 90) {
+                tempMultiplier = 1.08; // 8% increase for very hot weather
+            } else if (temperature > 85) {
+                tempMultiplier = 1.05; // 5% increase for hot weather
+            }
+            
+            const totalHikingCalories = (distanceCalories + elevationCalories) * tempMultiplier;
+            
+            return Math.round(totalHikingCalories);
+        }
+
+        function getMealCalories(mealType, mealValue) {
+            const mealCalories = {
+                'power-oatmeal': 720,
+                'quinoa-bowl': 485,
+                'backcountry-wraps': 710,
+                'energy-bites': 165,
+                'mac-cheese': 720,
+                'lentil-curry': 700,
+                'coffee-cake': 430,
+                'trail-mix': 200
+            };
+            
+            return mealCalories[mealValue] || 0;
+        }
+
+        function updateMealCalories(dayId) {
+            const meals = ['breakfast', 'lunch', 'dinner', 'snacks'];
+            let totalMealCalories = 0;
+            
+            meals.forEach(meal => {
+                const select = document.getElementById(`${dayId}-${meal}`);
+                const customInput = document.getElementById(`${dayId}-${meal}-calories`);
+                const customNameInput = document.getElementById(`${dayId}-${meal}-name`);
+                const display = document.getElementById(`${dayId}-${meal}-display`);
+                
+                if (select.value.includes('custom')) {
+                    customInput.style.display = 'block';
+                    customNameInput.style.display = 'block';
+                    const customCalories = parseInt(customInput.value) || 0;
+                    display.textContent = customCalories;
+                    totalMealCalories += customCalories;
+                } else {
+                    customInput.style.display = 'none';
+                    customNameInput.style.display = 'none';
+                    const calories = getMealCalories(meal, select.value);
+                    display.textContent = calories;
+                    totalMealCalories += calories;
+                }
+            });
+            
+            // Update balance display
+            const balanceElement = document.getElementById(`${dayId}-balance`);
+            const caloriesNeeded = parseInt(document.getElementById(`${dayId}-calories`).textContent) || 0;
+            const balance = totalMealCalories - caloriesNeeded;
+            
+            balanceElement.textContent = `Balance: ${balance > 0 ? '+' : ''}${balance} cal`;
+            
+            // Update balance styling
+            balanceElement.className = 'meal-balance';
+            if (balance > 100) {
+                balanceElement.classList.add('balance-positive');
+            } else if (balance < -100) {
+                balanceElement.classList.add('balance-negative');
+            } else {
+                balanceElement.classList.add('balance-neutral');
+            }
+        }
+
+        function calculateCalories() {
+            const age = parseInt(document.getElementById('age').value);
+            const sex = document.getElementById('sex').value;
+            const weight = parseInt(document.getElementById('weight').value);
+            const height = parseInt(document.getElementById('height').value);
+            const activityLevel = document.getElementById('activity-level').value;
+            
+            if (!age || !sex || !weight || !height || !activityLevel) {
+                alert('Please fill in all your information fields.');
+                return;
+            }
+            
+            const bmr = calculateBMR(weight, height, age, sex);
+            const activityMultiplier = getActivityMultiplier(activityLevel);
+            const maintenanceCalories = Math.round(bmr * activityMultiplier);
+            
+            let totalCalories = 0;
+            let totalDistance = 0;
+            let totalElevation = 0;
+            let totalMealCalories = 0;
+            const results = [];
+            
+            days.forEach(dayId => {
+                const distance = parseFloat(document.getElementById(`${dayId}-distance`).value) || 0;
+                const elevationGain = parseFloat(document.getElementById(`${dayId}-elevation`).value) || 0;
+                const elevationLoss = parseFloat(document.getElementById(`${dayId}-elevation-loss`).value) || 0;
+                const temperature = parseFloat(document.getElementById(`${dayId}-temperature`).value) || 70;
+                
+                const hikingCalories = calculateHikingCalories(distance, elevationGain, elevationLoss, weight, temperature);
+                const totalDayCalories = maintenanceCalories + hikingCalories;
+                
+                // Calculate meal calories for this day
+                let dayMealCalories = 0;
+                const meals = ['breakfast', 'lunch', 'dinner', 'snacks'];
+                meals.forEach(meal => {
+                    const select = document.getElementById(`${dayId}-${meal}`);
+                    const customInput = document.getElementById(`${dayId}-${meal}-calories`);
+                    
+                    if (select.value.includes('custom')) {
+                        dayMealCalories += parseInt(customInput.value) || 0;
+                    } else {
+                        dayMealCalories += getMealCalories(meal, select.value);
+                    }
+                });
+                
+                results.push({
+                    dayId,
+                    distance,
+                    elevationGain,
+                    elevationLoss,
+                    temperature,
+                    hikingCalories,
+                    totalCalories: totalDayCalories,
+                    mealCalories: dayMealCalories
+                });
+                
+                totalCalories += totalDayCalories;
+                totalMealCalories += dayMealCalories;
+                totalDistance += distance;
+                totalElevation += elevationGain;
+                
+                // Display result for this day
+                document.getElementById(`${dayId}-calories`).textContent = totalDayCalories.toLocaleString();
+                document.getElementById(`${dayId}-result`).style.display = 'block';
+                
+                // Update meal balance
+                updateMealCalories(dayId);
+            });
+            
+            // Update summary
+            document.getElementById('total-days').textContent = days.length;
+            document.getElementById('total-distance').textContent = totalDistance.toFixed(1);
+            document.getElementById('total-elevation').textContent = totalElevation.toLocaleString();
+            document.getElementById('total-calories').textContent = totalCalories.toLocaleString();
+            document.getElementById('daily-average').textContent = Math.round(totalCalories / days.length).toLocaleString();
+            
+            // Add meal summary if we have meal data
+            if (totalMealCalories > 0) {
+                const mealBalance = totalMealCalories - totalCalories;
+                const mealBalanceElement = document.createElement('div');
+                mealBalanceElement.className = 'summary-item';
+                mealBalanceElement.innerHTML = `
+                    <div class="summary-value" style="color: ${mealBalance >= 0 ? '#48bb78' : '#f56565'}">${mealBalance >= 0 ? '+' : ''}${mealBalance.toLocaleString()}</div>
+                    <div class="summary-label">Meal Balance</div>
+                `;
+                
+                const summaryGrid = document.querySelector('.summary-grid');
+                if (!document.getElementById('meal-balance-summary')) {
+                    mealBalanceElement.id = 'meal-balance-summary';
+                    summaryGrid.appendChild(mealBalanceElement);
+                }
+            }
+            
+            // Show results sections
+            document.getElementById('results').style.display = 'block';
+            document.getElementById('summary').style.display = 'block';
+            
+            // Scroll to results
+            document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function scrollToSection(sectionId) {
+            document.getElementById(sectionId).scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Email Meal Plan Function
+        function showEmailPopup() {
+            // Create popup overlay
+            const popup = document.createElement('div');
+            popup.className = 'email-popup-overlay';
+            popup.innerHTML = `
+                <div class="email-popup">
+                    <div class="email-header">
+                        <h3><i class="fas fa-envelope"></i> Get Your Meal Plan</h3>
+                        <button class="close-btn" onclick="closeEmailPopup()">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <div class="email-content">
+                        <p>Enter your email address to receive your complete meal plan. You'll get a downloadable document with your trip details and daily meal breakdowns.</p>
+                        <div class="email-form">
+                            <input type="email" id="user-email" placeholder="your.email@example.com" required>
+                            <button type="submit" class="btn btn-primary" onclick="submitEmailForm()">
+                                <i class="fas fa-paper-plane"></i> Send My Plan
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(popup);
+        }
+
+        function closeEmailPopup() {
+            const popup = document.querySelector('.email-popup-overlay');
+            if (popup) {
+                popup.remove();
+            }
+        }
+
+        function submitEmailForm() {
+            const email = document.getElementById('user-email').value;
+            if (!email) {
+                alert('Please enter a valid email address.');
+                return;
+            }
+
+            // Save only the user's email (this would need backend implementation)
+            console.log('Saving email for:', email);
+            
+            // For now, save to localStorage as backup
+            localStorage.setItem(`userEmail_${email}`, email);
+            
+            // Generate Excel/PDF document (this would need backend implementation)
+            const mealPlanData = collectMealPlanData();
+            generateMealPlanDocument(mealPlanData, email);
+            
+            // Close popup and show success message
+            closeEmailPopup();
+            alert('Meal plan is being prepared! You will receive an Excel document with your complete meal plan shortly.');
+        }
+
+        function generateMealPlanDocument(mealPlanData, email) {
+            // Create Excel-ready CSV content (would be PDF with backend)
+            let csvContent = "FeatherMeals Meal Plan\n";
+            csvContent += `Email,${email}\n`;
+            csvContent += `Date,${new Date().toLocaleDateString()}\n\n`;
+            csvContent += "Trip Summary\n";
+            csvContent += `Total Days,${mealPlanData.days.length}\n`;
+            csvContent += `Total Distance,${mealPlanData.days.reduce((sum, day) => sum + parseFloat(day.distance || 0), 0)} miles\n`;
+            csvContent += `Total Elevation,${mealPlanData.days.reduce((sum, day) => sum + parseFloat(day.elevation || 0), 0)} ft\n\n`;
+            csvContent += "Daily Meal Plans\n";
+            csvContent += "Day,Distance,Elevation,Temperature,Pack Weight,Meals,Total Calories\n";
+
+            mealPlanData.days.forEach((day, index) => {
+                const mealsList = day.meals.map(meal => `${meal.name} (${meal.calories} cal, ${meal.weight})`).join('; ');
+                const totalCalories = day.meals.reduce((sum, meal) => sum + meal.calories, 0);
+                
+                csvContent += `${index + 1},${day.distance || 0} miles,${day.elevation || 0} ft,${day.temperature || 70}°F,${day.packWeight || 0} lbs,"${mealsList}",${totalCalories}\n`;
+            });
+
+            // Add ingredients list
+            csvContent += "\nIngredients List\n";
+            csvContent += "Category,Ingredient,Per Person,Group Total\n";
+            
+            if (mealPlanData.ingredients && mealPlanData.ingredients.length > 0) {
+                mealPlanData.ingredients.forEach(ingredient => {
+                    csvContent += `"${ingredient.category}","${ingredient.name}","${ingredient.perPerson}","${ingredient.value} ${ingredient.unit}"\n`;
+                });
+            } else {
+                csvContent += "No ingredients found\n";
+            }
+
+            // Create CSV file for backend processing (would be Excel/PDF with backend)
+            const blob = new Blob([csvContent], { type: 'text/csv' });
+            const reader = new FileReader();
+            
+            reader.onload = function() {
+                const base64Data = reader.result.split(',')[1];
+                
+                // Send to backend for email processing (this would need backend implementation)
+                sendMealPlanEmail(email, base64Data, mealPlanData);
+            };
+            
+            reader.readAsDataURL(blob);
+        }
+
+        function sendMealPlanEmail(email, documentData, mealPlanData) {
+            // Call real backend API
+            console.log('Sending meal plan email to:', email);
+            
+            // Show processing message
+            const processingMessage = document.createElement('div');
+            processingMessage.style.cssText = `
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                background: white;
+                border: 2px solid #3182ce;
+                border-radius: 12px;
+                padding: 2rem;
+                box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+                z-index: 10002;
+                text-align: center;
+                max-width: 400px;
+            `;
+            
+            processingMessage.innerHTML = `
+                <div style="font-size: 2rem; margin-bottom: 1rem;">Processing...</div>
+                <div style="color: #4a5568; margin-bottom: 1rem;">
+                    <i class="fas fa-envelope" style="color: #3182ce; font-size: 3rem; animation: spin 2s linear infinite;"></i>
+                </div>
+                <div style="color: #2d3748; font-weight: 600;">Preparing your meal plan document...</div>
+                <div style="color: #718096; font-size: 0.9rem; margin-top: 0.5rem;">This will only take a moment.</div>
+            `;
+            
+            document.body.appendChild(processingMessage);
+            
+            // Call backend API
+            fetch('http://localhost:3001/api/send-meal-plan', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    email: email,
+                    mealPlanData: mealPlanData
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                document.body.removeChild(processingMessage);
+                
+                if (data.success) {
+                    // Show success message
+                    const successMessage = document.createElement('div');
+                    successMessage.style.cssText = `
+                        position: fixed;
+                        top: 50%;
+                        left: 50%;
+                        transform: translate(-50%, -50%);
+                        background: white;
+                        border: 2px solid #48bb78;
+                        border-radius: 12px;
+                        padding: 2rem;
+                        box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+                        z-index: 10002;
+                        text-align: center;
+                        max-width: 400px;
+                    `;
+                    
+                    successMessage.innerHTML = `
+                        <div style="color: #48bb78; font-size: 3rem; margin-bottom: 1rem;">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div style="color: #2d3748; font-weight: 600; font-size: 1.2rem; margin-bottom: 0.5rem;">
+                            Meal Plan Sent Successfully!
+                        </div>
+                        <div style="color: #4a5568;">
+                            Your Excel meal plan has been sent to ${email}<br>
+                            Check your inbox in a few moments.
+                        </div>
+                        <button onclick="this.parentElement.remove()" style="
+                            margin-top: 1.5rem;
+                            padding: 0.75rem 1.5rem;
+                            background: #3182ce;
+                            color: white;
+                            border: none;
+                            border-radius: 6px;
+                            cursor: pointer;
+                            font-weight: 600;
+                        ">Got it!</button>
+                    `;
+                    
+                    document.body.appendChild(successMessage);
+                    
+                    // Auto-remove success message after 5 seconds
+                    setTimeout(() => {
+                        if (document.body.contains(successMessage)) {
+                            document.body.removeChild(successMessage);
+                        }
+                    }, 5000);
+                    
+                } else {
+                    // Show error message
+                    showError(data.error || 'Failed to send meal plan');
+                }
+                
+                console.log('Excel meal plan sent to:', email);
+                
+            })
+            .catch(error => {
+                document.body.removeChild(processingMessage);
+                console.error('Error sending meal plan:', error);
+                showError('Failed to send meal plan. Please try again.');
+            });
+        }
+
+        function showError(message) {
+            const errorMessage = document.createElement('div');
+            errorMessage.style.cssText = `
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                background: white;
+                border: 2px solid #f56565;
+                border-radius: 12px;
+                padding: 2rem;
+                box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+                z-index: 10002;
+                text-align: center;
+                max-width: 400px;
+            `;
+            
+            errorMessage.innerHTML = `
+                <div style="color: #f56565; font-size: 3rem; margin-bottom: 1rem;">
+                    <i class="fas fa-exclamation-circle"></i>
+                </div>
+                <div style="color: #2d3748; font-weight: 600; font-size: 1.2rem; margin-bottom: 0.5rem;">
+                    Something Went Wrong
+                </div>
+                <div style="color: #4a5568;">
+                    ${message}
+                </div>
+                <button onclick="this.parentElement.remove()" style="
+                    margin-top: 1.5rem;
+                    padding: 0.75rem 1.5rem;
+                    background: #f56565;
+                    color: white;
+                    border: none;
+                    border-radius: 6px;
+                    cursor: pointer;
+                    font-weight: 600;
+                ">Close</button>
+            `;
+            
+            document.body.appendChild(errorMessage);
+            
+            // Auto-remove error message after 5 seconds
+            setTimeout(() => {
+                if (document.body.contains(errorMessage)) {
+                    document.body.removeChild(errorMessage);
+                }
+            }, 5000);
+        }
+
+        function collectMealPlanData() {
+            const days = document.querySelectorAll('.day-card');
+            const mealPlan = {
+                email: '',
+                date: new Date().toISOString(),
+                days: []
+            };
+
+            days.forEach(day => {
+                const dayId = day.id;
+                const dayData = {
+                    id: dayId,
+                    distance: document.getElementById(`${dayId}-distance`)?.value || 0,
+                    elevation: document.getElementById(`${dayId}-elevation`)?.value || 0,
+                    temperature: document.getElementById(`${dayId}-temperature`)?.value || 70,
+                    packWeight: document.getElementById(`${dayId}-pack-weight`)?.value || 0,
+                    meals: []
+                };
+
+                const mealsList = document.getElementById(`${dayId}-meals-list`);
+                const mealItems = mealsList?.querySelectorAll('.meal-item');
+                
+                if (mealItems) {
+                    mealItems.forEach(meal => {
+                        const mealName = meal.querySelector('.meal-name')?.textContent || '';
+                        const mealCalories = meal.querySelector('.meal-calories')?.textContent || '0';
+                        const mealWeight = meal.querySelector('.meal-weight')?.textContent || '0';
+                        
+                        dayData.meals.push({
+                            name: mealName,
+                            calories: parseInt(mealCalories) || 0,
+                            weight: mealWeight
+                        });
+                    });
+                }
+                
+                mealPlan.days.push(dayData);
+            });
+
+            // Collect ingredients list
+            mealPlan.ingredients = collectIngredientsFromMeals();
+
+            return mealPlan;
+        }
+
+        // Ingredients List Functions
+        function updateIngredientsList() {
+            console.log('Updating ingredients list...');
+            const ingredientsList = collectIngredientsFromMeals();
+            displayIngredientsList(ingredientsList);
+        }
+        
+        function generateIngredientsList() {
+            const ingredientsList = collectIngredientsFromMeals();
+            displayIngredientsList(ingredientsList);
+        }
+
+        function collectIngredientsFromMeals() {
+            const ingredientMap = new Map();
+            
+            console.log('Collecting ingredients from meals. Days array:', days);
+            
+            days.forEach(dayId => {
+                console.log('Processing day:', dayId);
+                const mealsList = document.getElementById(`${dayId}-meals-list`);
+                const mealItems = mealsList?.querySelectorAll('.meal-item');
+                
+                console.log('Found meals for day', dayId, ':', mealItems?.length || 0);
+                
+                if (mealItems) {
+                    mealItems.forEach(meal => {
+                        const mealKey = meal.dataset.mealKey || 'custom';
+                        console.log('Processing meal with key:', mealKey);
+                        const ingredients = getMealIngredients(mealKey);
+                        
+                        console.log('Ingredients for', mealKey, ':', ingredients);
+                        
+                        ingredients.forEach(ingredient => {
+                            const existing = ingredientMap.get(ingredient.name) || { quantity: 0, unit: '', meals: [] };
+                            existing.quantity += ingredient.quantity;
+                            existing.unit = ingredient.unit;
+                            existing.meals.push({ dayId, mealName: meal.querySelector('.meal-name')?.textContent || 'Custom Meal' });
+                            ingredientMap.set(ingredient.name, existing);
+                        });
+                    });
+                }
+            });
+            
+            const result = Array.from(ingredientMap.entries()).map(([name, data]) => ({
+                name,
+                quantity: data.quantity,
+                unit: data.unit,
+                meals: data.meals,
+                category: categorizeIngredient(name)
+            }));
+            
+            console.log('Final ingredients result:', result);
+            return result;
+        }
+
+        function getMealIngredients(mealKey) {
+            const ingredients = {
+                'power-oatmeal': [
+                    { name: 'Instant Oats', quantity: 2, unit: 'cups' },
+                    { name: 'Peanut Butter Powder', quantity: 0.5, unit: 'cup' },
+                    { name: 'Dried Fruits', quantity: 0.5, unit: 'cup' },
+                    { name: 'Nuts', quantity: 0.25, unit: 'cup' },
+                    { name: 'Brown Sugar', quantity: 2, unit: 'tbsp' },
+                    { name: 'Protein Powder', quantity: 1, unit: 'scoop' }
+                ],
+                'quinoa-bowl': [
+                    { name: 'Quinoa', quantity: 1, unit: 'cup' },
+                    { name: 'Dried Vegetables', quantity: 0.5, unit: 'cup' },
+                    { name: 'Almond Powder', quantity: 2, unit: 'tbsp' },
+                    { name: 'Dried Fruits', quantity: 0.25, unit: 'cup' }
+                ],
+                'backcountry-wraps': [
+                    { name: 'Tortillas', quantity: 4, unit: 'count' },
+                    { name: 'Jerky', quantity: 4, unit: 'oz' },
+                    { name: 'Cheese', quantity: 4, unit: 'oz' },
+                    { name: 'Dehydrated Vegetables', quantity: 0.5, unit: 'cup' }
+                ],
+                'energy-bites': [
+                    { name: 'Dates', quantity: 1, unit: 'cup' },
+                    { name: 'Nuts', quantity: 1, unit: 'cup' },
+                    { name: 'Seeds', quantity: 0.25, unit: 'cup' },
+                    { name: 'Honey', quantity: 2, unit: 'tbsp' },
+                    { name: 'Coconut Flakes', quantity: 0.25, unit: 'cup' }
+                ],
+                'mac-cheese': [
+                    { name: 'Macaroni', quantity: 2, unit: 'cups' },
+                    { name: 'Cheddar Cheese Powder', quantity: 0.5, unit: 'cup' },
+                    { name: 'Milk Powder', quantity: 2, unit: 'tbsp' },
+                    { name: 'Bacon Bits', quantity: 2, unit: 'tbsp' }
+                ],
+                'lentil-curry': [
+                    { name: 'Red Lentils', quantity: 1, unit: 'cup' },
+                    { name: 'Rice', quantity: 1, unit: 'cup' },
+                    { name: 'Curry Powder', quantity: 2, unit: 'tbsp' },
+                    { name: 'Dehydrated Vegetables', quantity: 0.5, unit: 'cup' },
+                    { name: 'Coconut Milk Powder', quantity: 2, unit: 'tbsp' }
+                ],
+                'coffee-cake': [
+                    { name: 'Cake Mix', quantity: 1, unit: 'cup' },
+                    { name: 'Water', quantity: 0.75, unit: 'cup' },
+                    { name: 'Oil', quantity: 2, unit: 'tbsp' }
+                ],
+                'trail-mix': [
+                    { name: 'Mixed Nuts', quantity: 2, unit: 'cups' },
+                    { name: 'Dried Fruits', quantity: 1, unit: 'cup' },
+                    { name: 'Chocolate Chips', quantity: 0.5, unit: 'cup' },
+                    { name: 'Seeds', quantity: 0.25, unit: 'cup' }
+                ],
+                'bbq-trail-sauce': [
+                    { name: 'Tomato Powder', quantity: 3, unit: 'tbsp' },
+                    { name: 'Brown Sugar', quantity: 1, unit: 'tbsp' },
+                    { name: 'Molasses Powder', quantity: 1, unit: 'tbsp' },
+                    { name: 'Vinegar Powder', quantity: 1, unit: 'tsp' },
+                    { name: 'Onion Powder', quantity: 1, unit: 'tbsp' },
+                    { name: 'Garlic Powder', quantity: 1, unit: 'tbsp' },
+                    { name: 'Mustard Powder', quantity: 0.5, unit: 'tbsp' },
+                    { name: 'Paprika', quantity: 0.5, unit: 'tsp' },
+                    { name: 'Ground Ginger', quantity: 0.5, unit: 'tsp' },
+                    { name: 'Dill Weed', quantity: 0.5, unit: 'tsp' },
+                    { name: 'Salt/Pepper Blend', quantity: 1, unit: 'tbsp' },
+                    { name: 'Smoked Paprika', quantity: 0.5, unit: 'tsp' }
+                ],
+                'custom': [
+                    { name: 'Custom Ingredients', quantity: 1, unit: 'portion' }
+                ]
+            };
+            
+            return ingredients[mealKey] || [];
+        }
+
+        function categorizeIngredient(name) {
+            // First check for specific non-powder ingredients
+            const specificCategories = {
+                'Instant Oats': 'Grains',
+                'Dried Fruits': 'Fruits',
+                'Nuts': 'Nuts & Seeds',
+                'Brown Sugar': 'Sweeteners',
+                'Quinoa': 'Grains',
+                'Dried Vegetables': 'Vegetables',
+                'Tortillas': 'Breads',
+                'Jerky': 'Proteins',
+                'Cheese': 'Dairy',
+                'Dehydrated Vegetables': 'Vegetables',
+                'Dates': 'Fruits',
+                'Seeds': 'Nuts & Seeds',
+                'Honey': 'Sweeteners',
+                'Coconut Flakes': 'Grains',
+                'Macaroni': 'Grains',
+                'Bacon Bits': 'Proteins',
+                'Red Lentils': 'Legumes',
+                'Rice': 'Grains',
+                'Cake Mix': 'Baking',
+                'Water': 'Liquids',
+                'Oil': 'Fats & Oils',
+                'Mixed Nuts': 'Nuts & Seeds',
+                'Chocolate Chips': 'Snacks',
+                'Custom Ingredients': 'Other'
+            };
+            
+            // Check for specific categories first
+            if (specificCategories[name]) {
+                return specificCategories[name];
+            }
+            
+            // Check if it's a powder (but not brown sugar which was handled above)
+            const powderKeywords = ['powder', 'protein', 'mix', 'flour', 'sugar', 'salt', 'pepper', 'cinnamon', 'cocoa', 'baking', 'seasoning', 'spice', 'paprika', 'ginger', 'dill', 'mustard'];
+            const spiceNames = ['paprika', 'ground ginger', 'dill weed', 'smoked paprika', 'mustard powder'];
+            if (powderKeywords.some(keyword => name.toLowerCase().includes(keyword)) || 
+                spiceNames.some(spice => name.toLowerCase().includes(spice.toLowerCase()))) {
+                return 'Spices and Powders';
+            }
+            
+            // Default to Other
+            return 'Other';
+        }
+
+        function displayIngredientsList(ingredientsList) {
+            console.log('Displaying ingredients list:', ingredientsList);
+            const emptyState = document.getElementById('ingredients-list-empty');
+            const itemsContainer = document.getElementById('ingredients-list-items');
+            
+            console.log('Empty state element:', emptyState);
+            console.log('Items container element:', itemsContainer);
+            
+            if (ingredientsList.length === 0) {
+                console.log('No ingredients to display, showing empty state');
+                emptyState.style.display = 'block';
+                itemsContainer.style.display = 'none';
+                return;
+            }
+            
+            console.log('Hiding empty state, showing ingredients');
+            emptyState.style.display = 'none';
+            itemsContainer.style.display = 'block';
+            itemsContainer.classList.add('show');
+            
+            // Sort by category
+            const sortedList = ingredientsList.sort((a, b) => {
+                const categoryOrder = { 'Grains': 1, 'Proteins': 2, 'Vegetables': 3, 'Fruits': 4, 'Dairy': 5, 'Nuts & Seeds': 6, 'Breads': 7, 'Legumes': 8, 'Spices and Powders': 9, 'Baking': 10, 'Liquids': 11, 'Fats & Oils': 12, 'Snacks': 13, 'Other': 14 };
+                return (categoryOrder[a.category] || 99) - (categoryOrder[b.category] || 99);
+            });
+            
+            let currentCategory = '';
+            let html = '';
+            
+            sortedList.forEach(item => {
+                if (item.category !== currentCategory) {
+                    if (currentCategory) {
+                        html += '</div>';
+                    }
+                    html += `<div class="ingredients-category">
+                        <h4>${item.category}</h4>
+                        <div class="ingredients-items-grid">`;
+                    currentCategory = item.category;
+                }
+                
+                html += `
+                    <div class="ingredients-item">
+                        <div class="ingredients-item-info">
+                            <div class="ingredients-item-name">${item.name}</div>
+                            <div class="ingredients-item-details">
+                                <div>
+                                    <div class="measurement-label">Per Person</div>
+                                    <span class="ingredients-item-quantity">${calculateIngredientWeight(item).perPerson}</span>
+                                </div>
+                                <div>
+                                    <div class="measurement-label">Group Total</div>
+                                    <span class="ingredients-item-weight">${calculateIngredientWeight(item).value} ${calculateIngredientWeight(item).unit}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="ingredients-item-category">${item.category}</div>
+                    </div>
+                `;
+            });
+            
+            if (currentCategory) {
+                html += '</div>';
+            }
+            
+            itemsContainer.innerHTML = html;
+        }
+
+        function convertToImperialBaking(quantity, unit) {
+            // Convert to proper imperial baking measurements
+            // Convert everything to teaspoons first, then to larger units
+            const tspPerUnit = {
+                'tsp': 1,
+                'tbsp': 3,
+                'cup': 48,
+                'cups': 48,
+                'oz': 6,     // Approximate for dry ingredients
+                'scoop': 3,  // Protein powder scoop ~ 1 tbsp
+                'lbs': 96,   // 1 lb = 16 oz = 96 tsp
+                'portion': 12 // Custom portion ~ 2 tbsp
+            };
+            
+            const tspTotal = quantity * (tspPerUnit[unit] || 0);
+            console.log(`  Imperial conversion: ${quantity} ${unit} = ${tspTotal} tsp`);
+            
+            // Convert to largest appropriate unit
+            if (tspTotal >= 48) {
+                const cups = Math.floor(tspTotal / 48);
+                const remainingTsp = tspTotal % 48;
+                
+                if (remainingTsp === 0) {
+                    // Check if this is exactly a pound or more
+                    const totalOunces = cups * 16;
+                    if (totalOunces >= 16) {
+                        const pounds = Math.floor(totalOunces / 16);
+                        const remainingOunces = totalOunces % 16;
+                        
+                        if (remainingOunces === 0) {
+                            return { value: pounds, unit: pounds === 1 ? 'lb' : 'lbs' };
+                        } else {
+                            return { value: `${pounds} (${remainingOunces}oz)`, unit: `${pounds === 1 ? 'lb' : 'lbs'} (${remainingOunces}oz)` };
+                        }
+                    } else {
+                        return { value: cups, unit: cups === 1 ? 'cup' : 'cups' };
+                    }
+                } else if (remainingTsp >= 12) {
+                    const tbsp = Math.floor(remainingTsp / 3);
+                    const remainingTspAfterTbsp = remainingTsp % 3;
+                    
+                    if (remainingTspAfterTbsp === 0) {
+                        return { value: `${cups} ${tbsp}`, unit: `${cups === 1 ? 'cup' : 'cups'} ${tbsp} tbsp` };
+                    } else {
+                        return { value: `${cups} ${tbsp} ${remainingTspAfterTbsp}`, unit: `${cups === 1 ? 'cup' : 'cups'} ${tbsp} tbsp ${remainingTspAfterTbsp} tsp` };
+                    }
+                } else {
+                    return { value: `${cups} ${remainingTsp}`, unit: `${cups === 1 ? 'cup' : 'cups'} ${remainingTsp} tsp` };
+                }
+            } else if (tspTotal >= 12) {
+                // Handle common cup measurements
+                if (tspTotal === 12) {
+                    return { value: '1/4', unit: 'cup' };
+                } else if (tspTotal === 24) {
+                    return { value: '1/2', unit: 'cup' };
+                } else if (tspTotal === 36) {
+                    return { value: '3/4', unit: 'cup' };
+                } else {
+                    // Convert to tablespoons for other values
+                    const tbsp = Math.floor(tspTotal / 3);
+                    const remainingTsp = tspTotal % 3;
+                    
+                    if (remainingTsp === 0) {
+                        return { value: tbsp, unit: tbsp === 1 ? 'tbsp' : 'tbsp' };
+                    } else {
+                        return { value: `${tbsp} ${remainingTsp}`, unit: `${tbsp} tbsp ${remainingTsp} tsp` };
+                    }
+                }
+            } else if (tspTotal >= 3) {
+                const tbsp = Math.floor(tspTotal / 3);
+                const remainingTsp = tspTotal % 3;
+                
+                if (remainingTsp === 0) {
+                    return { value: tbsp, unit: tbsp === 1 ? 'tbsp' : 'tbsp' };
+                } else {
+                    // For uncommon fractions like 1/3 tbsp, convert to tsp
+                    if (remainingTsp === 1) {
+                        return { value: tspTotal, unit: 'tsp' };
+                    } else if (remainingTsp === 2) {
+                        // 2/3 tbsp is also uncommon, convert to tsp
+                        return { value: tspTotal, unit: 'tsp' };
+                    } else {
+                        return { value: `${tbsp} ${remainingTsp}`, unit: `${tbsp} tbsp ${remainingTsp} tsp` };
+                    }
+                }
+            } else {
+                return { value: tspTotal, unit: tspTotal === 1 ? 'tsp' : 'tsp' };
+            }
+        }
+
+        function calculateIngredientWeight(item) {
+            // Get number of people for group calculation
+            const totalPeople = getTotalPeople();
+            
+            // Calculate per-person weight in ounces (for display purposes)
+            const weights = {
+                'cup': 4.8,    // Average dry ingredient weight
+                'cups': 4.8,   // Multiple cups
+                'tbsp': 0.3,   // Tablespoon of dry ingredients
+                'tsp': 0.1,    // Teaspoon
+                'oz': 1,        // Ounces (already weight)
+                'count': 0,     // Individual items - no weight conversion for display
+                'scoop': 0.25,  // Protein powder scoop
+                'lbs': 16,      // Pounds to ounces
+                'portion': 2    // Custom portion size
+            };
+            
+            const perPersonWeight = weights[item.unit] || 0;
+            const perPersonOunces = item.quantity * perPersonWeight;
+            
+            // Calculate group total - for count items, multiply quantity by people, for others use appropriate units
+            let groupTotal, groupUnit, displayPeople;
+            console.log(`Processing ${item.name}: unit="${item.unit}", quantity=${item.quantity}, totalPeople=${totalPeople}`);
+            console.log(`  Original item data:`, JSON.stringify(item));
+            
+            // Handle fallback for zero people in group mode
+            if (totalPeople === 0) {
+                console.log('  No people in group, using fallback of 1 person for display');
+                displayPeople = 1;
+            } else {
+                displayPeople = totalPeople;
+            }
+            
+            // Check if this is a spice/powder ingredient - be more specific to avoid converting proteins
+            const spiceNames = ['paprika', 'ground ginger', 'dill weed', 'smoked paprika', 'mustard powder', 'garlic powder', 'onion powder', 'tomato powder', 'molasses powder', 'vinegar powder'];
+            const isSpiceOrPowder = spiceNames.some(spice => item.name.toLowerCase() === spice.toLowerCase());
+            
+            console.log(`  Spice detection for ${item.name}: category=${item.category}, isSpiceOrPowder=${isSpiceOrPowder}`);
+            
+            if (item.unit === 'count') {
+                groupTotal = item.quantity * displayPeople;
+                groupUnit = 'count';
+                console.log(`  Count item: ${item.quantity} × ${displayPeople} = ${groupTotal} ${groupUnit}`);
+            } else if (isSpiceOrPowder && ['tsp', 'tbsp', 'cup', 'cups', 'scoop', 'oz'].includes(item.unit)) {
+                // For spices and powders, use imperial baking measurements
+                console.log(`  Using spice/powder conversion logic for ${item.name}`);
+                let totalQuantity, unitForConversion;
+                
+                if (item.unit === 'oz') {
+                    // Convert ounces to teaspoons for conversion (1 oz = 6 tsp for dry ingredients)
+                    totalQuantity = item.quantity * 6 * displayPeople;
+                    unitForConversion = 'tsp';
+                } else {
+                    totalQuantity = item.quantity * displayPeople;
+                    unitForConversion = item.unit;
+                }
+                
+                const imperialConversion = convertToImperialBaking(totalQuantity, unitForConversion);
+                groupTotal = imperialConversion.value;
+                groupUnit = imperialConversion.unit;
+                console.log(`  Spice/powder item: ${item.quantity} ${item.unit} × ${displayPeople} = ${totalQuantity} ${unitForConversion} = ${groupTotal} ${groupUnit}`);
+            } else {
+                // For all other items (volume, weight, etc.), convert to ounces then multiply by people
+                console.log(`  Using weight conversion logic for ${item.name} (isSpiceOrPowder=${isSpiceOrPowder}, unit=${item.unit})`);
+                groupTotal = perPersonOunces * displayPeople;
+                // Round to 1 decimal place to avoid floating-point precision issues
+                groupTotal = Math.round(groupTotal * 10) / 10;
+                
+                // Convert to pounds if 16 oz or more
+                if (groupTotal >= 16) {
+                    const pounds = Math.floor(groupTotal / 16);
+                    const remainingOunces = Math.round((groupTotal % 16) * 10) / 10;
+                    
+                    if (remainingOunces === 0) {
+                        groupUnit = pounds === 1 ? 'lb' : 'lbs';
+                        groupTotal = pounds;
+                    } else {
+                        const totalOunces = Math.round((pounds * 16 + remainingOunces) * 10) / 10;
+                        groupUnit = `${pounds === 1 ? 'lb' : 'lbs'} ${remainingOunces}oz (${totalOunces}oz)`;
+                        groupTotal = pounds;
+                    }
+                } else {
+                    groupUnit = 'oz';
+                }
+                
+                console.log(`  Converted to weight: ${perPersonOunces} oz per person × ${displayPeople} = ${groupTotal} ${groupUnit}`);
+            }
+            
+            // Calculate per-person display
+            let perPersonDisplay;
+            console.log(`  Per-person display logic: unit=${item.unit}, isSpiceOrPowder=${isSpiceOrPowder}, perPersonOunces=${perPersonOunces}`);
+            
+            if (item.unit === 'count') {
+                perPersonDisplay = item.quantity + ' count';
+                console.log(`  Using count display: ${perPersonDisplay}`);
+            } else if (isSpiceOrPowder && ['tsp', 'tbsp', 'cup', 'cups', 'scoop', 'oz'].includes(item.unit)) {
+                // For spices and powders, show original quantity or convert ounces to tsp
+                if (item.unit === 'oz') {
+                    // Convert ounces to teaspoons for display (1 oz = 6 tsp for dry ingredients)
+                    const tspEquivalent = item.quantity * 6;
+                    perPersonDisplay = `${tspEquivalent} tsp`;
+                    console.log(`  Converted oz to tsp display: ${perPersonDisplay}`);
+                } else {
+                    perPersonDisplay = `${item.quantity} ${item.unit}`;
+                    console.log(`  Using original unit display: ${perPersonDisplay}`);
+                }
+            } else {
+                perPersonDisplay = perPersonOunces + ' oz';
+                console.log(`  Using ounces display: ${perPersonDisplay}`);
+            }
+            
+            console.log(`Weight calculation for ${item.name}: ${item.quantity} ${item.unit} per person = ${perPersonDisplay}, group total = ${groupTotal} ${groupUnit} (${displayPeople} people)`);
+            
+            return { value: groupTotal, unit: groupUnit, perPerson: perPersonDisplay };
+        }
+        
+        function getTotalPeople() {
+            // Check if individual or group planning mode
+            const individualSection = document.getElementById('individual-info');
+            const groupSection = document.getElementById('group-info');
+            
+            console.log('Group mode detection:');
+            console.log('  individualSection:', individualSection);
+            console.log('  groupSection:', groupSection);
+            console.log('  groupSection.style.display:', groupSection?.style.display);
+            
+            if (groupSection && groupSection.style.display !== 'none') {
+                console.log('  Group mode detected');
+                // Group mode - get total people from group inputs
+                const males = parseInt(document.getElementById('group-males')?.value) || 0;
+                const females = parseInt(document.getElementById('group-females')?.value) || 0;
+                const totalPeople = males + females;
+                console.log(`  Group people: ${males} males + ${females} females = ${totalPeople} total`);
+                
+                // Always return the actual total people, even if 0
+                // The fallback will be handled in the calculation function
+                return totalPeople;
+            } else {
+                console.log('  Individual mode detected, returning 1 person');
+                // Individual mode - return 1 person
+                return 1;
+            }
+        }
+
+            </script>
+</body>
+</html>

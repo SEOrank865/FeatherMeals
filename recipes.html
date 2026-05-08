@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recipes - FeatherMeals: Backcountry Culinary</title>
+    <meta name="description" content="Discover lightweight, nutritious recipes perfect for your backcountry adventures. From trail-tested meals to culinary outdoor experiences.">
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .hero {
+            background: linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)), url('images/m-b-Tr-faG4v38w-unsplash.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: white;
+            text-align: left;
+            padding: 8rem 0;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            z-index: 1;
+        }
+        
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            text-align: left;
+        }
+        
+        .hero-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: white;
+        }
+        
+        .hero-logo i {
+            font-size: 2rem;
+            color: white;
+        }
+        
+        .hero-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 4rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            line-height: 1.2;
+            animation: fadeInUp 1s ease;
+            color: white;
+        }
+        
+        .hero-subtitle {
+            font-family: 'Inter', sans-serif;
+            font-size: 1.3rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+            animation: fadeInUp 1s ease 0.2s;
+            animation-fill-mode: both;
+            color: white;
+        }
+        
+        .hero-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-start;
+            flex-wrap: wrap;
+            animation: fadeInUp 1s ease-out 0.4s backwards;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .hero {
+                padding: 6rem 0;
+            }
+            
+            .hero-title {
+                font-size: 2.5rem;
+            }
+            
+            .hero-subtitle {
+                font-size: 1.1rem;
+            }
+            
+            .hero-buttons {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-feather-alt"></i>
+                <span>FeatherMeals</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="recipes.html" class="active">Recipes</a></li>
+                <li><a href="articles.html">Articles</a></li>
+                <li><a href="meal-planning.html">Meal Planning</a></li>
+                <li><a href="gear.html">Gear</a></li>
+                <li><a href="about.html">About</a></li>
+            </ul>
+            <div class="nav-toggle">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <div class="hero-logo">
+                    <i class="fas fa-feather-alt"></i>
+                    <span>FeatherMeals: Backcountry Culinary</span>
+                </div>
+                <h1 class="hero-title">Trail-Tested Recipes</h1>
+                <p class="hero-subtitle">Lightweight meals that don't compromise on flavor</p>
+                <div class="hero-buttons">
+                    <a href="#recipe-filters" class="btn btn-primary">Browse All Recipes</a>
+                    <a href="meal-planning.html" class="btn btn-secondary">Plan Your Meals</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Recipe Filters -->
+    <section class="recipe-filters">
+        <div class="container">
+            <div class="filter-buttons">
+                <button class="filter-btn active" data-filter="all">All Recipes</button>
+                <button class="filter-btn" data-filter="breakfast">Breakfast</button>
+                <button class="filter-btn" data-filter="lunch">Lunch</button>
+                <button class="filter-btn" data-filter="dinner">Dinner</button>
+                <button class="filter-btn" data-filter="snack">Snacks</button>
+                <button class="filter-btn" data-filter="vegetarian">Vegetarian</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Recipe Grid -->
+    <section class="recipes-section">
+        <div class="container">
+            <div class="recipe-grid">
+                <!-- Recipe Card 1 -->
+                <article class="recipe-card" data-category="dinner vegetarian">
+                    <div class="recipe-image" style="background-image: url('images/dan-edwards-KwnMOxpHLE4-unsplash.jpg'); background-size: cover; background-position: center;">
+                        <div class="recipe-badge">Vegetarian</div>
+                    </div>
+                    <div class="recipe-content">
+                        <h3>Red Lentil Curry</h3>
+                        <p class="recipe-description">Protein-packed curry with dried lentils, spices, and coconut milk powder</p>
+                        <div class="recipe-meta">
+                            <span><i class="fas fa-clock"></i> 10 min</span>
+                            <span><i class="fas fa-weight"></i> 162g</span>
+                            <span><i class="fas fa-fire"></i> 700 cal</span>
+                        </div>
+                        <a href="red-lentil-curry.html" class="btn btn-outline">View Recipe</a>
+                    </div>
+                </article>
+
+                
+                <!-- Recipe Card 3 -->
+                <article class="recipe-card" data-category="breakfast">
+                    <div class="recipe-image" style="background-image: url('images/marissa-grootes-ck0i9Dnjtj0-unsplash.jpg'); background-size: cover; background-position: center;">
+                        <div class="recipe-badge">High Energy</div>
+                    </div>
+                    <div class="recipe-content">
+                        <h3>Power Oatmeal</h3>
+                        <p class="recipe-description">High-calorie, ultralight backpacking breakfast with quick oats, peanut butter powder, nuts, and fruit for sustained energy.</p>
+                        <div class="recipe-meta">
+                            <span><i class="fas fa-clock"></i> 5 min</span>
+                            <span><i class="fas fa-weight"></i> 165g</span>
+                            <span><i class="fas fa-fire"></i> 720 cal</span>
+                        </div>
+                        <a href="power-oatmeal.html" class="btn btn-outline">View Recipe</a>
+                    </div>
+                </article>
+
+                <!-- Recipe Card 4 -->
+                <article class="recipe-card" data-category="breakfast dessert">
+                    <div class="recipe-image" style="background-image: url('images/marissa-grootes-ck0i9Dnjtj0-unsplash.jpg'); background-size: cover; background-position: center;">
+                        <div class="recipe-badge">Dessert</div>
+                    </div>
+                    <div class="recipe-content">
+                        <h3>Trail Coffee Cake</h3>
+                        <p class="recipe-description">Fresh-baked single-serving trail cake with cinnamon crumble topping to complement your morning coffee.</p>
+                        <div class="recipe-meta">
+                            <span><i class="fas fa-clock"></i> 8-10 min</span>
+                            <span><i class="fas fa-weight"></i> 90g</span>
+                            <span><i class="fas fa-fire"></i> 430 cal</span>
+                        </div>
+                        <a href="coffee-cake.html" class="btn btn-outline">View Recipe</a>
+                    </div>
+                </article>
+
+                <!-- Recipe Card 4 -->
+                <article class="recipe-card" data-category="lunch">
+                    <div class="recipe-image" style="background-image: url('images/alina-fedorchenko-8YbwaNCRexI-unsplash.jpg'); background-size: cover; background-position: center;">
+                        <div class="recipe-badge">No Cook</div>
+                    </div>
+                    <div class="recipe-content">
+                        <h3>Backcountry Wraps</h3>
+                        <p class="recipe-description">No-cook, high-protein backpacking meal with jerky, aged cheese, and rehydrated vegetables for excellent calories per ounce.</p>
+                        <div class="recipe-meta">
+                            <span><i class="fas fa-clock"></i> 5 min</span>
+                            <span><i class="fas fa-weight"></i> 170g</span>
+                            <span><i class="fas fa-fire"></i> 710 cal</span>
+                        </div>
+                        <a href="backcountry-wraps.html" class="btn btn-outline">View Recipe</a>
+                    </div>
+                </article>
+
+                <!-- Recipe Card 4 -->
+                <article class="recipe-card" data-category="dinner">
+                    <div class="recipe-image" style="background-image: url('images/dan-edwards-KwnMOxpHLE4-unsplash.jpg'); background-size: cover; background-position: center;">
+                        <div class="recipe-badge">Comfort Food</div>
+                    </div>
+                    <div class="recipe-content">
+                        <h3>Trail Mac & Cheese</h3>
+                        <p class="recipe-description">Rich, high-calorie backpacking comfort meal with dehydrated macaroni, cheddar cheese powder, and milk powder for creamy classic flavor.</p>
+                        <div class="recipe-meta">
+                            <span><i class="fas fa-clock"></i> 8-10 min</span>
+                            <span><i class="fas fa-weight"></i> 178g</span>
+                            <span><i class="fas fa-fire"></i> 720 cal</span>
+                        </div>
+                        <a href="trail-mac-cheese.html" class="btn btn-outline">View Recipe</a>
+                    </div>
+                </article>
+
+                <!-- Recipe Card 5 -->
+                <article class="recipe-card" data-category="snack">
+                    <div class="recipe-image" style="background-image: url('images/marissa-grootes-ck0i9Dnjtj0-unsplash.jpg'); background-size: cover; background-position: center;">
+                        <div class="recipe-badge">No Bake</div>
+                    </div>
+                    <div class="recipe-content">
+                        <h3>Trail Mix Energy Bites</h3>
+                        <p class="recipe-description">No-bake, high-energy backpacking bites packed with nuts, seeds, and dried fruit for sustained trail fuel. These calorie-dense balls deliver balanced nutrition and require no cooking.</p>
+                        <div class="recipe-meta">
+                            <span><i class="fas fa-clock"></i> 15 min</span>
+                            <span><i class="fas fa-weight"></i> 32g</span>
+                            <span><i class="fas fa-fire"></i> 165 cal</span>
+                        </div>
+                        <a href="trail-mix-energy-bites.html" class="btn btn-outline">View Recipe</a>
+                    </div>
+                </article>
+
+                <!-- Recipe Card 6 -->
+                <article class="recipe-card" data-category="breakfast vegetarian">
+                    <div class="recipe-image" style="background-image: url('images/alina-fedorchenko-8YbwaNCRexI-unsplash.jpg'); background-size: cover; background-position: center;">
+                        <div class="recipe-badge">Gluten-Free</div>
+                    </div>
+                    <div class="recipe-content">
+                        <h3>Quinoa Breakfast Bowl</h3>
+                        <p class="recipe-description">Lightweight, protein-rich backpacking breakfast with dehydrated quinoa, naturally sweet dried fruits, and creamy almond powder for sustained morning energy.</p>
+                        <div class="recipe-meta">
+                            <span><i class="fas fa-clock"></i> 5-7 min</span>
+                            <span><i class="fas fa-weight"></i> 120g</span>
+                            <span><i class="fas fa-fire"></i> 485 cal</span>
+                        </div>
+                        <a href="quinoa-breakfast-bowl.html" class="btn btn-outline">View Recipe</a>
+                    </div>
+                </article>
+
+                <!-- Recipe Card 7 -->
+                <article class="recipe-card" data-category="breakfast dinner">
+                    <div class="recipe-image" style="background-image: url('images/biscuits-gravy-hero.jpg'); background-size: cover; background-position: center;">
+                        <div class="recipe-badge">Comfort Food</div>
+                    </div>
+                    <div class="recipe-content">
+                        <h3>Backcountry Biscuits & Gravy</h3>
+                        <p class="recipe-description">A hearty trail version of classic comfort food. Fluffy pan-fried biscuits with creamy pepper sausage gravy made from dehydrated ingredients.</p>
+                        <div class="recipe-meta">
+                            <span><i class="fas fa-clock"></i> 8-10 min</span>
+                            <span><i class="fas fa-weight"></i> 142g</span>
+                            <span><i class="fas fa-fire"></i> 650 cal</span>
+                        </div>
+                        <a href="recipe-biscuits-gravy.html" class="btn btn-outline">View Recipe</a>
+                    </div>
+                </article>
+
+                <!-- Recipe Card 7 -->
+                <article class="recipe-card" data-category="dinner vegetarian">
+                    <div class="recipe-image" style="background-image: url('images/m-b-Tr-faG4v38w-unsplash.jpg'); background-size: cover; background-position: center;">
+                        <div class="recipe-badge">Southwest</div>
+                    </div>
+                    <div class="recipe-content">
+                        <h3>Southwest Zucchini Rice Bowl</h3>
+                        <p class="recipe-description">A hearty, flavor-packed backpacking meal featuring seasoned rice, dehydrated zucchini, black beans, and sweet corn with classic southwest spices.</p>
+                        <div class="recipe-meta">
+                            <span><i class="fas fa-clock"></i> 8 min</span>
+                            <span><i class="fas fa-weight"></i> 5.5 oz</span>
+                            <span><i class="fas fa-fire"></i> 720 cal</span>
+                        </div>
+                        <a href="southwest-zucchini-rice-bowl.html" class="btn btn-outline">View Recipe</a>
+                    </div>
+                </article>
+
+                <article class="recipe-card" data-category="snack">
+                    <div class="recipe-image" style="background-image: url('images/dariusz-sankowski-3OiYMgDKJ6k-unsplash.jpg'); background-size: cover; background-position: center;">
+                        <div class="recipe-badge">No-Cook</div>
+                        <div class="recipe-badge">Lightweight</div>
+                    </div>
+                    <div class="recipe-content">
+                        <h3>BBQ Trail Sauce</h3>
+                        <p class="recipe-description">A lightweight, just-add-water barbecue sauce powder with sweet, tangy, smoky flavor perfect for wraps, rice bowls, and dehydrated meals.</p>
+                        <div class="recipe-meta">
+                            <span><i class="fas fa-clock"></i> 3-5 min trail</span>
+                            <span><i class="fas fa-weight"></i> 0.9 oz</span>
+                            <span><i class="fas fa-fire"></i> 95 cal</span>
+                        </div>
+                        <a href="ridgeline-smoky-bbq-trail-sauce.html" class="btn btn-outline">View Recipe</a>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <div class="footer-logo">
+                        <i class="fas fa-feather-alt"></i>
+                        <span>FeatherMeals</span>
+                    </div>
+                    <p>Lightweight culinary adventures for the modern explorer</p>
+                </div>
+                
+                <div class="footer-section">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="meal-planning.html">Meal Planning Guide</a></li>
+                        <li><a href="gear.html">Nutrition Calculator</a></li>
+                        <li><a href="gear.html">Gear Checklist</a></li>
+                        <li><a href="index.html#about">Recipe eBook</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h4>Newsletter</h4>
+                    <p>Stay in the loop!</p>
+                    <form class="newsletter-form">
+                        <input type="email" placeholder="Your email">
+                        <button type="submit" class="btn btn-primary">Subscribe</button>
+                    </form>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>&copy; 2026 FeatherMeals: Backcountry Culinary. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        // Recipe Filter Functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const filterButtons = document.querySelectorAll('.filter-btn');
+            const recipeCards = document.querySelectorAll('.recipe-card');
+            
+            filterButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    // Remove active class from all buttons
+                    filterButtons.forEach(btn => btn.classList.remove('active'));
+                    
+                    // Add active class to clicked button
+                    this.classList.add('active');
+                    
+                    // Get filter value
+                    const filter = this.getAttribute('data-filter');
+                    
+                    // Filter recipe cards
+                    recipeCards.forEach(card => {
+                        if (filter === 'all') {
+                            card.style.display = 'block';
+                        } else {
+                            const categories = card.getAttribute('data-category');
+                            if (categories && categories.includes(filter)) {
+                                card.style.display = 'block';
+                            } else {
+                                card.style.display = 'none';
+                            }
+                        }
+                    });
+                });
+            });
+        });
+    </script>
+</body>
+</html>

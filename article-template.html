@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Article Title - FeatherMeals: Backcountry Culinary</title>
+    <meta name="description" content="Expert insights, tips, and guides for backpacking meal planning and outdoor cooking adventures.">
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* Article Template Enhancements */
+        .article-template main .recipe-content {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 3rem 2rem;
+        }
+        
+        .article-template main .recipe-section {
+            margin-bottom: 4rem;
+        }
+        
+        .article-template main .recipe-section h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            color: var(--text-dark);
+            margin-bottom: 2rem;
+            position: relative;
+            padding-bottom: 1rem;
+        }
+        
+        .article-template main .recipe-section h2::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 80px;
+            height: 3px;
+            background: var(--primary-color);
+        }
+        
+        .article-template main .recipe-section p {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: var(--text-light);
+            margin-bottom: 1.5rem;
+        }
+        
+        .article-template main .recipe-section blockquote {
+            background: var(--bg-light);
+            border-left: 4px solid var(--primary-color);
+            padding: 2rem;
+            margin: 2rem 0;
+            border-radius: 8px;
+            font-style: italic;
+            font-size: 1.2rem;
+            color: var(--text-dark);
+        }
+        
+        .article-template main .recipe-section .tip-box {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 2rem;
+            border-radius: 12px;
+            margin: 2rem 0;
+        }
+        
+        .article-template main .recipe-section .tip-box h4 {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+        }
+        
+        .article-template main .recipe-section .tip-box p {
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 0;
+        }
+        
+        .article-template main .recipe-section ul {
+            background: var(--bg-light);
+            padding: 2rem;
+            border-radius: 8px;
+            margin: 2rem 0;
+        }
+        
+        .article-template main .recipe-section ul li {
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+            color: var(--text-dark);
+            position: relative;
+            padding-left: 2rem;
+        }
+        
+        .article-template main .recipe-section ul li::before {
+            content: '>';
+            position: absolute;
+            left: 0;
+            color: var(--primary-color);
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+        
+        .article-template header .article-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 1.5rem;
+        }
+        
+        .article-template header .article-tags .tag {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .article-template header .article-tags .tag:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+        
+        .article-template main .recipe-section .share-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin: 2rem 0;
+        }
+        
+        .article-template main .recipe-section .share-buttons .share-btn {
+            width: 50px;
+            height: 50px;
+            background: var(--text-light);
+            border: none;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            font-size: 1.2rem;
+        }
+        
+        .article-template main .recipe-section .share-buttons .share-btn:hover {
+            background: var(--primary-color);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+        }
+        
+        @media (max-width: 768px) {
+            .article-template main .recipe-content {
+                padding: 2rem 1rem;
+            }
+            
+            .article-template main .recipe-section h2 {
+                font-size: 2rem;
+            }
+            
+            .article-template main .recipe-section p {
+                font-size: 1rem;
+            }
+            
+            .article-template main .recipe-section .share-buttons {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+<body class="article-template">
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-feather-alt"></i>
+                <span>FeatherMeals</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="recipes.html">Recipes</a></li>
+                <li><a href="articles.html" class="active">Articles</a></li>
+                <li><a href="meal-planning.html">Meal Planning</a></li>
+                <li><a href="gear.html">Gear</a></li>
+                <li><a href="index.html#about">About</a></li>
+            </ul>
+            <div class="nav-toggle">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Article Hero -->
+    <header class="recipe-hero">
+        <div class="recipe-hero-image" style="background-image: url('images/article-image.jpg'); background-size: cover; background-position: center;">
+            <div class="recipe-hero-overlay">
+                <div class="container">
+                    <div class="recipe-hero-content">
+                        <div class="recipe-badges">
+                            <span class="recipe-badge">Meal Planning</span>
+                            <span class="recipe-badge">Expert Tips</span>
+                            <span class="recipe-badge">Beginner Friendly</span>
+                        </div>
+                        <h1 class="recipe-title">Article Title</h1>
+                        <p class="recipe-subtitle">Compelling subtitle that captures the essence of this backpacking guide</p>
+                        <div class="recipe-stats">
+                            <span><i class="fas fa-user"></i> Author Name</span>
+                            <span><i class="fas fa-calendar"></i> Publish Date</span>
+                            <span><i class="fas fa-clock"></i> Read Time</span>
+                            <span><i class="fas fa-signal"></i> Difficulty</span>
+                        </div>
+                        <!-- Article Tags -->
+                        <div class="article-tags">
+                            <span class="tag">Meal Planning</span>
+                            <span class="tag">Backpacking</span>
+                            <span class="tag">Nutrition</span>
+                            <span class="tag">Tips</span>
+                            <span class="tag">Beginner</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Article Content -->
+    <main class="recipe-main">
+        <div class="container">
+            <!-- Article Main Content -->
+            <div class="recipe-content">
+                    <section class="recipe-section">
+                        <h2>Introduction</h2>
+                        <p>Start with an engaging introduction that hooks the reader and sets the stage for what they'll learn in this article. Address a common problem or question that backpackers face regarding meal planning, nutrition, or outdoor cooking.</p>
+                        
+                        <p>Establish credibility by mentioning relevant experience or expertise, and briefly outline what the article will cover. This helps readers understand the value they'll get from continuing to read.</p>
+                    </section>
+
+                    <section class="recipe-section">
+                        <h2>Main Topic 1</h2>
+                        <p>Dive deep into the first major topic of your article. Use clear, actionable advice that readers can immediately apply to their backpacking adventures. Include specific examples and practical scenarios.</p>
+                        
+                        <blockquote>
+                            <p>"A powerful quote or key insight that reinforces your main point and provides memorable takeaways for readers."</p>
+                        </blockquote>
+                        
+                        <p>Continue developing the topic with supporting details, statistics, or personal anecdotes that make the content relatable and trustworthy.</p>
+                    </section>
+
+                    <section class="recipe-section">
+                        <h2>Main Topic 2</h2>
+                        <p>Explore the second major theme or concept. Build upon what readers learned in the previous section while introducing new ideas or techniques.</p>
+                        
+                        <ul>
+                            <li>Key point 1 with supporting details</li>
+                            <li>Key point 2 with practical examples</li>
+                            <li>Key point 3 with actionable advice</li>
+                        </ul>
+                        
+                        <p>Include step-by-step instructions or processes when relevant. Break down complex concepts into digestible chunks that are easy to follow and implement.</p>
+                    </section>
+
+                    <section class="recipe-section">
+                        <h2>Expert Tips & Common Mistakes</h2>
+                        <p>Share insider knowledge and professional tips that can help readers avoid common pitfalls. Address frequent mistakes and provide solutions or alternatives.</p>
+                        
+                        <div class="tip-box">
+                            <h4><i class="fas fa-lightbulb"></i> Pro Tip</h4>
+                            <p>Include a standout tip that experienced backpackers wish they knew when starting out. This adds significant value and positions your content as expert advice.</p>
+                        </div>
+                    </section>
+
+                    <section class="recipe-section">
+                        <h2>Conclusion</h2>
+                        <p>Summarize the key takeaways and reinforce the main message of your article. End with a call to action that encourages readers to implement what they've learned.</p>
+                        
+                        <p>Leave readers with a final thought or inspiration that motivates them to improve their backpacking meal planning and outdoor cooking skills.</p>
+                    </section>
+
+                    <!-- Share Article -->
+                    <section class="recipe-section">
+                        <h2>Share This Article</h2>
+                        <p>Found this article helpful? Share it with fellow backpackers and outdoor enthusiasts!</p>
+                        <div class="share-buttons">
+                            <a href="#" class="share-btn"><i class="fab fa-facebook"></i></a>
+                            <a href="#" class="share-btn"><i class="fab fa-twitter"></i></a>
+                            <a href="#" class="share-btn"><i class="fas fa-link"></i></a>
+                            <a href="#" class="share-btn"><i class="fas fa-envelope"></i></a>
+                        </div>
+                    </section>
+                </div>
+        </div>
+    </main>
+
+    <!-- Related Articles -->
+    <section class="related-recipes">
+        <div class="container">
+            <h2>Related Articles</h2>
+            <div class="related-grid">
+                <article class="related-card">
+                    <div class="related-image" style="background-image: url('images/alina-fedorchenko-8YbwaNCRexI-unsplash.jpg'); background-size: cover; background-position: center;">
+                    </div>
+                    <h3>Is FeatherMeals Worth It?</h3>
+                    <p>Cost analysis of homemade vs. store-bought meals</p>
+                    <a href="article-is-feathermeals-worth-it.html" class="btn btn-outline">Read Article</a>
+                </article>
+                <article class="related-card">
+                    <div class="related-image" style="background-image: url('images/marissa-grootes-ck0i9Dnjtj0-unsplash.jpg'); background-size: cover; background-position: center;">
+                    </div>
+                    <h3>One-Pot Wonders</h3>
+                    <p>Mastering backcountry cooking with minimal gear</p>
+                    <a href="#" class="btn btn-outline">Read Article</a>
+                </article>
+                <article class="related-card">
+                    <div class="related-image" style="background-image: url('images/dan-edwards-KwnMOxpHLE4-unsplash.jpg'); background-size: cover; background-position: center;">
+                    </div>
+                    <h3>Trail Nutrition Guide</h3>
+                    <p>Fueling your adventures with science-backed nutrition</p>
+                    <a href="#" class="btn btn-outline">Read Article</a>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- Related Recipes -->
+    <section class="related-recipes">
+        <div class="container">
+            <h2>Try These Recipes</h2>
+            <div class="related-grid">
+                <article class="related-card">
+                    <div class="related-image" style="background-image: url('images/dan-edwards-KwnMOxpHLE4-unsplash.jpg'); background-size: cover; background-position: center;">
+                    </div>
+                    <h3>Red Lentil Curry</h3>
+                    <p>Protein-packed curry with dried lentils</p>
+                    <a href="red-lentil-curry.html" class="btn btn-outline">View Recipe</a>
+                </article>
+                <article class="related-card">
+                    <div class="related-image" style="background-image: url('images/marissa-grootes-ck0i9Dnjtj0-unsplash.jpg'); background-size: cover; background-position: center;">
+                    </div>
+                    <h3>Power Oatmeal</h3>
+                    <p>High-calorie breakfast for sustained energy</p>
+                    <a href="power-oatmeal.html" class="btn btn-outline">View Recipe</a>
+                </article>
+                <article class="related-card">
+                    <div class="related-image" style="background-image: url('images/alina-fedorchenko-8YbwaNCRexI-unsplash.jpg'); background-size: cover; background-position: center;">
+                    </div>
+                    <h3>Backcountry Wraps</h3>
+                    <p>No-cook, high-protein meal option</p>
+                    <a href="backcountry-wraps.html" class="btn btn-outline">View Recipe</a>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <div class="footer-logo">
+                        <i class="fas fa-feather-alt"></i>
+                        <span>FeatherMeals</span>
+                    </div>
+                    <p>Lightweight culinary adventures for the modern explorer</p>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-facebook"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                    </div>
+                </div>
+                
+                <div class="footer-section">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="recipes.html">Recipes</a></li>
+                        <li><a href="articles.html">Articles</a></li>
+                        <li><a href="meal-planning.html">Meal Planning</a></li>
+                        <li><a href="gear.html">Gear</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h4>Resources</h4>
+                    <ul>
+                        <li><a href="#">Beginner's Guide</a></li>
+                        <li><a href="#">Nutrition Calculator</a></li>
+                        <li><a href="#">Packing Lists</a></li>
+                        <li><a href="#">FAQ</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h4>Contact</h4>
+                    <p><i class="fas fa-envelope"></i> info@feathermeals.com</p>
+                    <p><i class="fas fa-phone"></i> (555) 123-4567</p>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>&copy; 2024 FeatherMeals. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Mobile menu toggle
+        document.querySelector('.nav-toggle').addEventListener('click', function() {
+            document.querySelector('.nav-menu').classList.toggle('active');
+        });
+
+        // Share functionality
+        document.querySelectorAll('.share-btn').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.preventDefault();
+                // Add share functionality here
+                console.log('Share button clicked');
+            });
+        });
+    </script>
+</body>
+</html>
