@@ -4,12 +4,26 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FeatherMeals: Backcountry Culinary - Lightweight Recipes for Outdoor Adventures</title>
-    <meta name="description" content="Discover lightweight, nutritious recipes and meal planning tips for your backcountry adventures. From trail-tested meals to culinary outdoor experiences.">
+    <meta name="description" content="Dehydrated backpacking meals made from real ingredients, plus a daily calorie calculator and a meal planner for miles and elevation.">
     <link rel="stylesheet" href="styles.css">
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"></noscript>
+    <link rel="canonical" href="https://seorank865.github.io/FeatherMeals/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="FeatherMeals">
+    <meta property="og:title" content="FeatherMeals: Backcountry Culinary - Lightweight Recipes for Outdoor Adventures">
+    <meta property="og:description" content="Dehydrated backpacking meals made from real ingredients, plus a daily calorie calculator and a meal planner for miles and elevation.">
+    <meta property="og:url" content="https://seorank865.github.io/FeatherMeals/">
+    <meta property="og:image" content="https://seorank865.github.io/FeatherMeals/images/photo-1557786372-6523bff1f99b.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="FeatherMeals: Backcountry Culinary - Lightweight Recipes for Outdoor Adventures">
+    <meta name="twitter:description" content="Dehydrated backpacking meals made from real ingredients, plus a daily calorie calculator and a meal planner for miles and elevation.">
+    <meta name="twitter:image" content="https://seorank865.github.io/FeatherMeals/images/photo-1557786372-6523bff1f99b.jpg">
+    <link rel="preload" href="fonts/playfair-display-700.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="fonts.css">
 </head>
 <body>
+    <a class="skip-link" href="#content">Skip to content</a>
     <!-- Navigation -->
     <nav class="navbar">
         <div class="nav-container">
@@ -25,16 +39,17 @@
                 <li><a href="gear.html">Gear</a></li>
                 <li><a href="about.html">About</a></li>
             </ul>
-            <div class="nav-toggle">
+            <button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false">
                 <span></span>
                 <span></span>
                 <span></span>
-            </div>
+            </button>
         </div>
     </nav>
 
     <!-- Hero Section -->
-    <header class="hero">
+    <header id="content" class="hero">
+        <img class="hero-photo" src="images/photo-1557786372-6523bff1f99b.jpg" alt="Person cooking beside an alpine lake at dusk" width="1200" height="800" fetchpriority="high">
         <div class="hero-content">
             <div class="hero-logo">
                 <i class="fas fa-feather-alt"></i>
@@ -54,19 +69,19 @@
         <div class="container">
             <div class="featured-grid">
                 <a href="recipes.html" class="featured-card">
-                    <div class="featured-image" style="background-image: url('images/dan-edwards-KwnMOxpHLE4-unsplash.jpg'); background-size: cover; background-position: center;">
+                    <div class="featured-image"><img class="cover-photo" src="images/dan-edwards-KwnMOxpHLE4-unsplash.jpg" alt="Skillet of food cooking over a campfire" width="1600" height="1066" loading="lazy">
                     </div>
-                    <h3>Trail-Tested Recipes</h3>
-                    <p>Lightweight, nutritious meals that have been trail tested!</p>
+                    <h3>Dehydrated Recipes</h3>
+                    <p>Real-food meals you cook at home, dry, and eat on the trail.</p>
                 </a>
                 <a href="meal-planning.html" class="featured-card">
-                    <div class="featured-image" style="background-image: url('images/marissa-grootes-ck0i9Dnjtj0-unsplash.jpg'); background-size: cover; background-position: center;">
+                    <div class="featured-image"><img class="cover-photo" src="images/marissa-grootes-ck0i9Dnjtj0-unsplash.jpg" alt="Outdoor portrait photo used on FeatherMeals" width="1600" height="2416" loading="lazy">
                     </div>
                     <h3>Meal Planning</h3>
                     <p>Our comprehensive meal planning tool for trips of any length</p>
                 </a>
-                <a href="#gear" class="featured-card">
-                    <div class="featured-image" style="background-image: url('images/alina-fedorchenko-8YbwaNCRexI-unsplash.jpg'); background-size: cover; background-position: center;">
+                <a href="gear.html" class="featured-card">
+                    <div class="featured-image"><img class="cover-photo" src="images/alina-fedorchenko-8YbwaNCRexI-unsplash.jpg" alt="Outdoor landscape used as a FeatherMeals photo" width="1600" height="1067" loading="lazy">
                     </div>
                     <h3>Our Favorite Gear</h3>
                     <p>Essential cooking equipment and gear recommendations for backcountry adventures</p>
@@ -84,50 +99,51 @@
             </div>
             <div class="recipe-grid">
                 <article class="recipe-card">
-                    <div class="recipe-image" style="background-image: url('https://images.unsplash.com/photo-1546793665-743f67562631?w=400&h=300&fit=crop'); background-size: cover; background-position: center;">
+                    <div class="recipe-image">
+                        <img class="cover-photo" src="images/dan-edwards-KwnMOxpHLE4-unsplash.jpg" alt="Skillet of food cooking over a campfire" width="1600" height="1066" loading="lazy">
+                        <div class="recipe-badge">Flagship</div>
+                    </div>
+                    <div class="recipe-content">
+                        <h3>Chicken Burrito Bowl</h3>
+                        <p class="recipe-description">Dried chicken, rice, and black beans with a salsa sheet and cheddar. The olive oil rides in its own packet.</p>
+                        <div class="recipe-meta">
+                            <span><i class="fas fa-clock" aria-hidden="true"></i> 15 min</span>
+                            <span><i class="fas fa-weight" aria-hidden="true"></i> 175g</span>
+                            <span><i class="fas fa-fire" aria-hidden="true"></i> 699 cal</span>
+                        </div>
+                        <a href="chicken-burrito-bowl.html" class="btn btn-outline">View Recipe</a>
+                    </div>
+                </article>
+                <article class="recipe-card">
+                    <div class="recipe-image">
+                        <img class="cover-photo" src="images/alina-fedorchenko-8YbwaNCRexI-unsplash.jpg" alt="Outdoor landscape used as a FeatherMeals photo" width="1600" height="1067" loading="lazy">
                         <div class="recipe-badge">Vegetarian</div>
                     </div>
                     <div class="recipe-content">
                         <h3>Red Lentil Curry</h3>
-                        <p class="recipe-description">Protein-packed curry with dried lentils, spices, and coconut milk powder</p>
+                        <p class="recipe-description">Red lentils and instant rice with coconut milk dried into a spiced sheet. Hot water or a cold soak.</p>
                         <div class="recipe-meta">
-                            <span><i class="fas fa-clock"></i> 10 min</span>
-                            <span><i class="fas fa-weight"></i> 162g</span>
-                            <span><i class="fas fa-fire"></i> 700 cal</span>
+                            <span><i class="fas fa-clock" aria-hidden="true"></i> 12 min</span>
+                            <span><i class="fas fa-weight" aria-hidden="true"></i> 156g</span>
+                            <span><i class="fas fa-fire" aria-hidden="true"></i> 636 cal</span>
                         </div>
                         <a href="red-lentil-curry.html" class="btn btn-outline">View Recipe</a>
                     </div>
                 </article>
-                
                 <article class="recipe-card">
-                    <div class="recipe-image" style="background-image: url('https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=400&h=300&fit=crop'); background-size: cover; background-position: center;">
-                        <div class="recipe-badge">Gluten-Free</div>
+                    <div class="recipe-image">
+                        <img class="cover-photo" src="images/m-b-Tr-faG4v38w-unsplash.jpg" alt="Wide outdoor landscape photo" width="1600" height="800" loading="lazy">
+                        <div class="recipe-badge">Dinner</div>
                     </div>
                     <div class="recipe-content">
-                        <h3>Trailside Chicken Teriyaki</h3>
-                        <p class="recipe-description">Freeze-dried chicken with teriyaki sauce and instant rice</p>
+                        <h3>Beef &amp; Potato Hash</h3>
+                        <p class="recipe-description">93% lean beef cooked to 160°F, blotted, and dried with potatoes. Boiling water only.</p>
                         <div class="recipe-meta">
-                            <span><i class="fas fa-clock"></i> 10 min</span>
-                            <span><i class="fas fa-weight"></i> 95g</span>
-                            <span><i class="fas fa-fire"></i> 380 cal</span>
+                            <span><i class="fas fa-clock" aria-hidden="true"></i> 18 min</span>
+                            <span><i class="fas fa-weight" aria-hidden="true"></i> 109g</span>
+                            <span><i class="fas fa-fire" aria-hidden="true"></i> 466 cal</span>
                         </div>
-                        <button class="btn btn-outline">View Recipe</button>
-                    </div>
-                </article>
-                
-                <article class="recipe-card">
-                    <div class="recipe-image" style="background-image: url('https://images.unsplash.com/photo-1515442261605-6598b8a1c04b?w=400&h=300&fit=crop'); background-size: cover; background-position: center;">
-                        <div class="recipe-badge">Vegan</div>
-                    </div>
-                    <div class="recipe-content">
-                        <h3>Alpine Quinoa Bowl</h3>
-                        <p class="recipe-description">Nutritious quinoa with dried vegetables, nuts, and tahini dressing</p>
-                        <div class="recipe-meta">
-                            <span><i class="fas fa-clock"></i> 12 min</span>
-                            <span><i class="fas fa-weight"></i> 110g</span>
-                            <span><i class="fas fa-fire"></i> 420 cal</span>
-                        </div>
-                        <button class="btn btn-outline">View Recipe</button>
+                        <a href="beef-potato-hash.html" class="btn btn-outline">View Recipe</a>
                     </div>
                 </article>
             </div>
@@ -143,44 +159,45 @@
             </div>
             <div class="blog-grid">
                 <article class="blog-card">
-                    <div class="blog-image" style="background-image: url('https://images.unsplash.com/photo-1551632811-561732d1e308?w=400&h=300&fit=crop'); background-size: cover; background-position: center;">
+                    <div class="blog-image">
+                        <img class="cover-photo" src="images/alina-fedorchenko-8YbwaNCRexI-unsplash.jpg" alt="Outdoor landscape used as a FeatherMeals photo" width="1600" height="1067" loading="lazy">
                     </div>
                     <div class="blog-content">
                         <div class="blog-meta">
-                            <span class="blog-category">Trip Planning</span>
-                            <span class="blog-date">March 15, 2024</span>
+                            <span class="blog-category">Cost</span>
+                            <span class="blog-date">April 15, 2026</span>
                         </div>
-                        <h3>7-Day Meal Planning for Pacific Crest Trail</h3>
-                        <p>Complete breakdown of meals, resupply points, and weight management for a week on the PCT.</p>
-                        <a href="#" class="blog-link">Read More <i class="fas fa-arrow-right"></i></a>
+                        <h3>Is FeatherMeals Worth It?</h3>
+                        <p>A look at what homemade backpacking meals cost compared with buying the pouches.</p>
+                        <a href="article-is-feathermeals-worth-it.html" class="blog-link">Read “Is FeatherMeals Worth It?” <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
                     </div>
                 </article>
-                
                 <article class="blog-card">
-                    <div class="blog-image" style="background-image: url('https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=400&h=300&fit=crop'); background-size: cover; background-position: center;">
+                    <div class="blog-image">
+                        <img class="cover-photo" src="images/marissa-grootes-ck0i9Dnjtj0-unsplash.jpg" alt="Outdoor portrait photo used on FeatherMeals" width="1600" height="2416" loading="lazy">
                     </div>
                     <div class="blog-content">
                         <div class="blog-meta">
-                            <span class="blog-category">Techniques</span>
-                            <span class="blog-date">March 10, 2024</span>
+                            <span class="blog-category">Planning</span>
+                            <span class="blog-date">December 14, 2026</span>
                         </div>
-                        <h3>Mastering Backcountry Baking</h3>
-                        <p>Learn to bake bread, pizza, and desserts on a camp stove with minimal equipment.</p>
-                        <a href="#" class="blog-link">Read More <i class="fas fa-arrow-right"></i></a>
+                        <h3>Match the day to the food bag</h3>
+                        <p>The planner estimates calories from body size, miles, and elevation, then lines them up against the meals you add.</p>
+                        <a href="meal-planning.html" class="blog-link">Open the planner <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
                     </div>
                 </article>
-                
                 <article class="blog-card">
-                    <div class="blog-image" style="background-image: url('https://images.pexels.com/photos-618433/pexels-photo-618433.jpeg?w=400&h=300&fit=crop'); background-size: cover; background-position: center;">
+                    <div class="blog-image">
+                        <img class="cover-photo" src="images/dariusz-sankowski-3OiYMgDKJ6k-unsplash.jpg" alt="Notebook, camera, and map on a wooden table" width="1600" height="1200" loading="lazy">
                     </div>
                     <div class="blog-content">
                         <div class="blog-meta">
                             <span class="blog-category">Gear</span>
-                            <span class="blog-date">March 5, 2024</span>
+                            <span class="blog-date">December 14, 2026</span>
                         </div>
-                        <h3>Ultralight Cooking Gear Guide</h3>
-                        <p>The essential cooking equipment that won't weigh you down on long-distance hikes.</p>
-                        <a href="#" class="blog-link">Read More <i class="fas fa-arrow-right"></i></a>
+                        <h3>Gear links, clearly marked</h3>
+                        <p>Dehydrators, stoves, and the brands hikers already compare. The buttons are placeholders until affiliate ids exist.</p>
+                        <a href="gear.html" class="blog-link">See the gear page <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
                     </div>
                 </article>
             </div>
@@ -281,7 +298,8 @@
                 </div>
             </div>
             <div class="footer-bottom">
-                <p>&copy; 2024 FeatherMeals. All rights reserved.</p>
+                <p>&copy; 2026 FeatherMeals. All rights reserved.</p>
+            <p class="footer-legal"><a href="affiliate-disclosure.html">Affiliate disclosure</a> · <a href="privacy.html">Privacy</a></p>
             </div>
         </div>
     </footer>

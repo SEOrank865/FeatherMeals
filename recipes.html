@@ -6,8 +6,8 @@
     <title>Recipes - FeatherMeals: Backcountry Culinary</title>
     <meta name="description" content="Discover lightweight, nutritious recipes perfect for your backcountry adventures. From trail-tested meals to culinary outdoor experiences.">
     <link rel="stylesheet" href="styles.css">
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"></noscript>
     <style>
         .hero {
             background: linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)), url('images/m-b-Tr-faG4v38w-unsplash.jpg');
@@ -114,8 +114,21 @@
             }
         }
     </style>
+    <link rel="canonical" href="https://seorank865.github.io/FeatherMeals/recipes.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="FeatherMeals">
+    <meta property="og:title" content="Recipes - FeatherMeals: Backcountry Culinary">
+    <meta property="og:description" content="Backpacking recipes you cook and dehydrate at home: dinners, breakfasts, and snacks with weights and trail instructions.">
+    <meta property="og:url" content="https://seorank865.github.io/FeatherMeals/recipes.html">
+    <meta property="og:image" content="https://seorank865.github.io/FeatherMeals/images/photo-1557786372-6523bff1f99b.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Recipes - FeatherMeals: Backcountry Culinary">
+    <meta name="twitter:description" content="Backpacking recipes you cook and dehydrate at home: dinners, breakfasts, and snacks with weights and trail instructions.">
+    <meta name="twitter:image" content="https://seorank865.github.io/FeatherMeals/images/photo-1557786372-6523bff1f99b.jpg">
+    <link rel="stylesheet" href="fonts.css">
 </head>
 <body>
+    <a class="skip-link" href="#content">Skip to content</a>
     <!-- Navigation -->
     <nav class="navbar">
         <div class="nav-container">
@@ -131,11 +144,11 @@
                 <li><a href="gear.html">Gear</a></li>
                 <li><a href="about.html">About</a></li>
             </ul>
-            <div class="nav-toggle">
+            <button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false">
                 <span></span>
                 <span></span>
                 <span></span>
-            </div>
+            </button>
         </div>
     </nav>
 
@@ -175,18 +188,63 @@
     <section class="recipes-section">
         <div class="container">
             <div class="recipe-grid">
+                <article class="recipe-card" data-category="dinner">
+                    <div class="recipe-image"><img class="cover-photo" src="images/dan-edwards-KwnMOxpHLE4-unsplash.jpg" alt="Skillet of food cooking over a campfire" width="1600" height="1066" loading="lazy"><div class="recipe-badge">Dinner</div></div>
+                    <div class="recipe-content">
+                        <h3>Chicken Burrito Bowl</h3>
+                        <p class="recipe-description">Dried chicken, rice, beans, a salsa sheet, and cheddar. Oil stays in a separate packet.</p>
+                        <div class="recipe-meta"><span><i class="fas fa-clock" aria-hidden="true"></i> 15 min</span><span><i class="fas fa-weight" aria-hidden="true"></i> 175g</span><span><i class="fas fa-fire" aria-hidden="true"></i> 699 cal</span></div>
+                        <a href="chicken-burrito-bowl.html" class="btn btn-outline">View Recipe</a>
+                    </div>
+                </article>
+                <article class="recipe-card" data-category="dinner">
+                    <div class="recipe-image"><img class="cover-photo" src="images/m-b-Tr-faG4v38w-unsplash.jpg" alt="Wide outdoor landscape photo" width="1600" height="800" loading="lazy"><div class="recipe-badge">Dinner</div></div>
+                    <div class="recipe-content">
+                        <h3>Beef &amp; Potato Hash</h3>
+                        <p class="recipe-description">93% lean beef cooked to 160°F, blotted, and dried with potatoes.</p>
+                        <div class="recipe-meta"><span><i class="fas fa-clock" aria-hidden="true"></i> 18 min</span><span><i class="fas fa-weight" aria-hidden="true"></i> 109g</span><span><i class="fas fa-fire" aria-hidden="true"></i> 466 cal</span></div>
+                        <a href="beef-potato-hash.html" class="btn btn-outline">View Recipe</a>
+                    </div>
+                </article>
+                <article class="recipe-card" data-category="dinner vegetarian">
+                    <div class="recipe-image"><img class="cover-photo" src="images/neom-0SUho_B0nus-unsplash.jpg" alt="Outdoor landscape photo" width="1600" height="1067" loading="lazy"><div class="recipe-badge">Vegetarian</div></div>
+                    <div class="recipe-content">
+                        <h3>Creamy Mushroom Pasta</h3>
+                        <p class="recipe-description">Pasta boiled shy of done, dried with mushrooms, and finished with nonfat milk powder.</p>
+                        <div class="recipe-meta"><span><i class="fas fa-clock" aria-hidden="true"></i> 12 min</span><span><i class="fas fa-weight" aria-hidden="true"></i> 144g</span><span><i class="fas fa-fire" aria-hidden="true"></i> 543 cal</span></div>
+                        <a href="creamy-mushroom-pasta.html" class="btn btn-outline">View Recipe</a>
+                    </div>
+                </article>
+                <article class="recipe-card" data-category="dinner vegetarian">
+                    <div class="recipe-image"><img class="cover-photo" src="images/marissa-grootes-ck0i9Dnjtj0-unsplash.jpg" alt="Outdoor portrait photo used on FeatherMeals" width="1600" height="2416" loading="lazy"><div class="recipe-badge">Cold soak</div></div>
+                    <div class="recipe-content">
+                        <h3>Thai Peanut Noodles</h3>
+                        <p class="recipe-description">Rice noodles with a dried tamari-lime sheet. Stir in peanut butter after the noodles go clear.</p>
+                        <div class="recipe-meta"><span><i class="fas fa-clock" aria-hidden="true"></i> 15 min</span><span><i class="fas fa-weight" aria-hidden="true"></i> 130g</span><span><i class="fas fa-fire" aria-hidden="true"></i> 539 cal</span></div>
+                        <a href="thai-peanut-noodles.html" class="btn btn-outline">View Recipe</a>
+                    </div>
+                </article>
+                <article class="recipe-card" data-category="breakfast">
+                    <div class="recipe-image"><img class="cover-photo" src="images/dariusz-sankowski-3OiYMgDKJ6k-unsplash.jpg" alt="Notebook, camera, and map on a wooden table" width="1600" height="1200" loading="lazy"><div class="recipe-badge">Breakfast</div></div>
+                    <div class="recipe-content">
+                        <h3>Egg &amp; Potato Scramble</h3>
+                        <p class="recipe-description">Eggs scrambled firm, dried sandy, and packed with potatoes. Hot water, then eat it.</p>
+                        <div class="recipe-meta"><span><i class="fas fa-clock" aria-hidden="true"></i> 12 min</span><span><i class="fas fa-weight" aria-hidden="true"></i> 95g</span><span><i class="fas fa-fire" aria-hidden="true"></i> 436 cal</span></div>
+                        <a href="egg-potato-scramble.html" class="btn btn-outline">View Recipe</a>
+                    </div>
+                </article>
                 <!-- Recipe Card 1 -->
                 <article class="recipe-card" data-category="dinner vegetarian">
-                    <div class="recipe-image" style="background-image: url('images/dan-edwards-KwnMOxpHLE4-unsplash.jpg'); background-size: cover; background-position: center;">
+                    <div class="recipe-image"><img class="cover-photo" src="images/dan-edwards-KwnMOxpHLE4-unsplash.jpg" alt="Skillet of food cooking over a campfire" width="1600" height="1066" loading="lazy">
                         <div class="recipe-badge">Vegetarian</div>
                     </div>
                     <div class="recipe-content">
                         <h3>Red Lentil Curry</h3>
-                        <p class="recipe-description">Protein-packed curry with dried lentils, spices, and coconut milk powder</p>
+                        <p class="recipe-description">Red lentils and instant rice with coconut milk dried into a spiced sheet.</p>
                         <div class="recipe-meta">
-                            <span><i class="fas fa-clock"></i> 10 min</span>
-                            <span><i class="fas fa-weight"></i> 162g</span>
-                            <span><i class="fas fa-fire"></i> 700 cal</span>
+                            <span><i class="fas fa-clock"></i> 12 min</span>
+                            <span><i class="fas fa-weight"></i> 156g</span>
+                            <span><i class="fas fa-fire"></i> 636 cal</span>
                         </div>
                         <a href="red-lentil-curry.html" class="btn btn-outline">View Recipe</a>
                     </div>
@@ -195,7 +253,7 @@
                 
                 <!-- Recipe Card 3 -->
                 <article class="recipe-card" data-category="breakfast">
-                    <div class="recipe-image" style="background-image: url('images/marissa-grootes-ck0i9Dnjtj0-unsplash.jpg'); background-size: cover; background-position: center;">
+                    <div class="recipe-image"><img class="cover-photo" src="images/marissa-grootes-ck0i9Dnjtj0-unsplash.jpg" alt="Outdoor portrait photo used on FeatherMeals" width="1600" height="2416" loading="lazy">
                         <div class="recipe-badge">High Energy</div>
                     </div>
                     <div class="recipe-content">
@@ -212,7 +270,7 @@
 
                 <!-- Recipe Card 4 -->
                 <article class="recipe-card" data-category="breakfast dessert">
-                    <div class="recipe-image" style="background-image: url('images/marissa-grootes-ck0i9Dnjtj0-unsplash.jpg'); background-size: cover; background-position: center;">
+                    <div class="recipe-image"><img class="cover-photo" src="images/marissa-grootes-ck0i9Dnjtj0-unsplash.jpg" alt="Outdoor portrait photo used on FeatherMeals" width="1600" height="2416" loading="lazy">
                         <div class="recipe-badge">Dessert</div>
                     </div>
                     <div class="recipe-content">
@@ -229,7 +287,7 @@
 
                 <!-- Recipe Card 4 -->
                 <article class="recipe-card" data-category="lunch">
-                    <div class="recipe-image" style="background-image: url('images/alina-fedorchenko-8YbwaNCRexI-unsplash.jpg'); background-size: cover; background-position: center;">
+                    <div class="recipe-image"><img class="cover-photo" src="images/alina-fedorchenko-8YbwaNCRexI-unsplash.jpg" alt="Outdoor landscape used as a FeatherMeals photo" width="1600" height="1067" loading="lazy">
                         <div class="recipe-badge">No Cook</div>
                     </div>
                     <div class="recipe-content">
@@ -246,7 +304,7 @@
 
                 <!-- Recipe Card 4 -->
                 <article class="recipe-card" data-category="dinner">
-                    <div class="recipe-image" style="background-image: url('images/dan-edwards-KwnMOxpHLE4-unsplash.jpg'); background-size: cover; background-position: center;">
+                    <div class="recipe-image"><img class="cover-photo" src="images/dan-edwards-KwnMOxpHLE4-unsplash.jpg" alt="Skillet of food cooking over a campfire" width="1600" height="1066" loading="lazy">
                         <div class="recipe-badge">Comfort Food</div>
                     </div>
                     <div class="recipe-content">
@@ -263,7 +321,7 @@
 
                 <!-- Recipe Card 5 -->
                 <article class="recipe-card" data-category="snack">
-                    <div class="recipe-image" style="background-image: url('images/marissa-grootes-ck0i9Dnjtj0-unsplash.jpg'); background-size: cover; background-position: center;">
+                    <div class="recipe-image"><img class="cover-photo" src="images/marissa-grootes-ck0i9Dnjtj0-unsplash.jpg" alt="Outdoor portrait photo used on FeatherMeals" width="1600" height="2416" loading="lazy">
                         <div class="recipe-badge">No Bake</div>
                     </div>
                     <div class="recipe-content">
@@ -280,7 +338,7 @@
 
                 <!-- Recipe Card 6 -->
                 <article class="recipe-card" data-category="breakfast vegetarian">
-                    <div class="recipe-image" style="background-image: url('images/alina-fedorchenko-8YbwaNCRexI-unsplash.jpg'); background-size: cover; background-position: center;">
+                    <div class="recipe-image"><img class="cover-photo" src="images/alina-fedorchenko-8YbwaNCRexI-unsplash.jpg" alt="Outdoor landscape used as a FeatherMeals photo" width="1600" height="1067" loading="lazy">
                         <div class="recipe-badge">Gluten-Free</div>
                     </div>
                     <div class="recipe-content">
@@ -314,7 +372,7 @@
 
                 <!-- Recipe Card 7 -->
                 <article class="recipe-card" data-category="dinner vegetarian">
-                    <div class="recipe-image" style="background-image: url('images/m-b-Tr-faG4v38w-unsplash.jpg'); background-size: cover; background-position: center;">
+                    <div class="recipe-image"><img class="cover-photo" src="images/m-b-Tr-faG4v38w-unsplash.jpg" alt="Wide outdoor landscape photo" width="1600" height="800" loading="lazy">
                         <div class="recipe-badge">Southwest</div>
                     </div>
                     <div class="recipe-content">
@@ -330,7 +388,7 @@
                 </article>
 
                 <article class="recipe-card" data-category="snack">
-                    <div class="recipe-image" style="background-image: url('images/dariusz-sankowski-3OiYMgDKJ6k-unsplash.jpg'); background-size: cover; background-position: center;">
+                    <div class="recipe-image"><img class="cover-photo" src="images/dariusz-sankowski-3OiYMgDKJ6k-unsplash.jpg" alt="Notebook, camera, and map on a wooden table" width="1600" height="1200" loading="lazy">
                         <div class="recipe-badge">No-Cook</div>
                         <div class="recipe-badge">Lightweight</div>
                     </div>
@@ -369,7 +427,8 @@
                 </div>
             </div>
             <div class="footer-bottom">
-                <p>&copy; 2024 FeatherMeals. All rights reserved.</p>
+                <p>&copy; 2026 FeatherMeals. All rights reserved.</p>
+            <p class="footer-legal"><a href="affiliate-disclosure.html">Affiliate disclosure</a> · <a href="privacy.html">Privacy</a></p>
             </div>
         </div>
     </footer>
