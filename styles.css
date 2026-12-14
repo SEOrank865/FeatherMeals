@@ -224,12 +224,12 @@ body {
 }
 
 .btn-primary {
-    background: var(--accent-color);
-    color: white;
+    background: #6e4424;
+    color: #fff;
 }
 
 .btn-primary:hover {
-    background: #c19660;
+    background: #553318;
     transform: translateY(-2px);
     box-shadow: var(--shadow-md);
 }
@@ -1576,6 +1576,69 @@ footer {
 
 .table-wrap {
     overflow-x: auto;
+    max-width: 100%;
+}
+
+.unit-toggle {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0 0 0.5rem;
+}
+
+.unit-toggle .is-on,
+.view-toggle .is-on {
+    background: var(--primary-color);
+    color: #fff;
+    border-color: var(--primary-color);
+}
+
+.unit-note {
+    color: var(--text-light);
+    font-size: 0.92rem;
+    margin: 0 0 1rem;
+}
+
+.calc-details {
+    margin: 0.2rem 0 1rem;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 0.65rem 0.85rem;
+    background: #faf7f2;
+}
+
+.calc-details summary {
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.calc-details p {
+    margin: 0.55rem 0 0;
+    color: var(--text-light);
+}
+
+.scale-btn {
+    background: transparent;
+    color: var(--primary-color);
+    border: 2px solid var(--primary-color);
+}
+
+.scale-btn:hover,
+.scale-btn.active {
+    background: var(--primary-color);
+    color: #fff;
+}
+
+img,
+.cover-photo {
+    max-width: 100%;
+}
+
+.recipe-main,
+.recipe-content,
+.recipe-layout,
+.container {
+    min-width: 0;
 }
 
 .nutrition-table {
@@ -2051,7 +2114,25 @@ footer {
 
     .recipe-hero-image {
         position: relative;
-        min-height: 420px;
+        min-height: 0;
+    }
+
+    .recipe-hero-overlay {
+        position: relative;
+        padding: 5.5rem 0 1.25rem;
+    }
+
+    .recipe-title {
+        font-size: 2rem;
+    }
+
+    .recipe-subtitle {
+        font-size: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .recipe-stats {
+        gap: 0.65rem 1rem;
     }
 
     .nav-toggle.active span:nth-child(1) {

@@ -210,6 +210,10 @@
     font-size: 0.92rem;
 }
 
+.library-table {
+    min-width: 34rem;
+}
+
 .library-table th,
 .library-table td,
 .totals-table th,

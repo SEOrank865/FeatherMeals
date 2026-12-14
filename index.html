@@ -24,71 +24,24 @@
 </head>
 <body>
     <a class="skip-link" href="#content">Skip to content</a>
+    <script src="site-chrome.js"></script>
+
     <!-- Navigation -->
-    <nav class="navbar">
-        <div class="nav-container">
-            <div class="nav-logo">
-                <i class="fas fa-feather-alt"></i>
-                <span>FeatherMeals</span>
-            </div>
-            <ul class="nav-menu">
-                <li><a href="index.html" class="active">Home</a></li>
-                <li><a href="recipes.html">Recipes</a></li>
-                <li><a href="articles.html">Articles</a></li>
-                <li><a href="meal-planning.html">Meal Planning</a></li>
-                <li><a href="gear.html">Gear</a></li>
-                <li><a href="about.html">About</a></li>
-            </ul>
-            <button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false">
-                <span></span>
-                <span></span>
-                <span></span>
-            </button>
-        </div>
-    </nav>
+    
 
     <!-- Hero Section -->
     <header id="content" class="hero">
         <img class="hero-photo" src="images/photo-1557786372-6523bff1f99b.jpg" alt="Person cooking beside an alpine lake at dusk" width="1200" height="800" fetchpriority="high">
         <div class="hero-content">
-            <div class="hero-logo">
-                <i class="fas fa-feather-alt"></i>
-                <span>FeatherMeals</span>
-            </div>
             <h1 class="hero-title">Backcountry Culinary</h1>
             <p class="hero-subtitle">Food to fuel your adventures</p>
             <div class="hero-buttons">
-                <a href="recipes.html" class="btn btn-primary">Explore Recipes</a>
-                <a href="meal-planning.html" class="btn btn-secondary">Create a Meal Plan</a>
+                <a href="recipes.html" class="btn btn-primary">Recipes</a>
+                <a href="meal-planning.html" class="btn btn-secondary">Meal planner</a>
+                <a href="meal-builder.html" class="btn btn-secondary">Meal builder</a>
             </div>
         </div>
     </header>
-
-    <!-- Featured Section -->
-    <section class="featured">
-        <div class="container">
-            <div class="featured-grid">
-                <a href="recipes.html" class="featured-card">
-                    <div class="featured-image"><img class="cover-photo" src="images/dan-edwards-KwnMOxpHLE4-unsplash.jpg" alt="Skillet of food cooking over a campfire" width="1600" height="1066" loading="lazy">
-                    </div>
-                    <h3>Dehydrated Recipes</h3>
-                    <p>Real-food meals you cook at home, dry, and eat on the trail.</p>
-                </a>
-                <a href="meal-planning.html" class="featured-card">
-                    <div class="featured-image"><img class="cover-photo" src="images/marissa-grootes-ck0i9Dnjtj0-unsplash.jpg" alt="Outdoor portrait photo used on FeatherMeals" width="1600" height="2416" loading="lazy">
-                    </div>
-                    <h3>Meal Planning</h3>
-                    <p>Our comprehensive meal planning tool for trips of any length</p>
-                </a>
-                <a href="gear.html" class="featured-card">
-                    <div class="featured-image"><img class="cover-photo" src="images/alina-fedorchenko-8YbwaNCRexI-unsplash.jpg" alt="Outdoor landscape used as a FeatherMeals photo" width="1600" height="1067" loading="lazy">
-                    </div>
-                    <h3>Our Favorite Gear</h3>
-                    <p>Essential cooking equipment and gear recommendations for backcountry adventures</p>
-                </a>
-            </div>
-        </div>
-    </section>
 
     <!-- Recipes Section -->
     <section id="recipes" class="recipes">
@@ -108,7 +61,7 @@
                         <p class="recipe-description">Dried chicken, rice, and black beans with a salsa sheet and cheddar. The olive oil rides in its own packet.</p>
                         <div class="recipe-meta">
                             <span><i class="fas fa-clock" aria-hidden="true"></i> 15 min</span>
-                            <span><i class="fas fa-weight" aria-hidden="true"></i> 175g</span>
+                            <span><i class="fas fa-weight" aria-hidden="true"></i> <span class="measure" data-kind="weight" data-g="175">175 g</span></span>
                             <span><i class="fas fa-fire" aria-hidden="true"></i> 699 cal</span>
                         </div>
                         <a href="chicken-burrito-bowl.html" class="btn btn-outline">View Recipe</a>
@@ -116,7 +69,7 @@
                 </article>
                 <article class="recipe-card">
                     <div class="recipe-image">
-                        <img class="cover-photo" src="images/alina-fedorchenko-8YbwaNCRexI-unsplash.jpg" alt="Outdoor landscape used as a FeatherMeals photo" width="1600" height="1067" loading="lazy">
+                        <img class="cover-photo" src="images/alina-fedorchenko-8YbwaNCRexI-unsplash.jpg" alt="Green alpine slope under a bright sky" width="1600" height="1067" loading="lazy">
                         <div class="recipe-badge">Vegetarian</div>
                     </div>
                     <div class="recipe-content">
@@ -124,7 +77,7 @@
                         <p class="recipe-description">Red lentils and instant rice with coconut milk dried into a spiced sheet. Hot water or a cold soak.</p>
                         <div class="recipe-meta">
                             <span><i class="fas fa-clock" aria-hidden="true"></i> 12 min</span>
-                            <span><i class="fas fa-weight" aria-hidden="true"></i> 156g</span>
+                            <span><i class="fas fa-weight" aria-hidden="true"></i> <span class="measure" data-kind="weight" data-g="156">156 g</span></span>
                             <span><i class="fas fa-fire" aria-hidden="true"></i> 636 cal</span>
                         </div>
                         <a href="red-lentil-curry.html" class="btn btn-outline">View Recipe</a>
@@ -132,7 +85,7 @@
                 </article>
                 <article class="recipe-card">
                     <div class="recipe-image">
-                        <img class="cover-photo" src="images/m-b-Tr-faG4v38w-unsplash.jpg" alt="Wide outdoor landscape photo" width="1600" height="800" loading="lazy">
+                        <img class="cover-photo" src="images/m-b-Tr-faG4v38w-unsplash.jpg" alt="Wide view of mountains and sky" width="1600" height="800" loading="lazy">
                         <div class="recipe-badge">Dinner</div>
                     </div>
                     <div class="recipe-content">
@@ -140,7 +93,7 @@
                         <p class="recipe-description">93% lean beef cooked to 160°F, blotted, and dried with potatoes. Boiling water only.</p>
                         <div class="recipe-meta">
                             <span><i class="fas fa-clock" aria-hidden="true"></i> 18 min</span>
-                            <span><i class="fas fa-weight" aria-hidden="true"></i> 109g</span>
+                            <span><i class="fas fa-weight" aria-hidden="true"></i> <span class="measure" data-kind="weight" data-g="109">109 g</span></span>
                             <span><i class="fas fa-fire" aria-hidden="true"></i> 466 cal</span>
                         </div>
                         <a href="beef-potato-hash.html" class="btn btn-outline">View Recipe</a>
@@ -160,7 +113,7 @@
             <div class="blog-grid">
                 <article class="blog-card">
                     <div class="blog-image">
-                        <img class="cover-photo" src="images/alina-fedorchenko-8YbwaNCRexI-unsplash.jpg" alt="Outdoor landscape used as a FeatherMeals photo" width="1600" height="1067" loading="lazy">
+                        <img class="cover-photo" src="images/alina-fedorchenko-8YbwaNCRexI-unsplash.jpg" alt="Green alpine slope under a bright sky" width="1600" height="1067" loading="lazy">
                     </div>
                     <div class="blog-content">
                         <div class="blog-meta">
@@ -169,83 +122,9 @@
                         </div>
                         <h3>Is FeatherMeals Worth It?</h3>
                         <p>A look at what homemade backpacking meals cost compared with buying the pouches.</p>
-                        <a href="article-is-feathermeals-worth-it.html" class="blog-link">Read “Is FeatherMeals Worth It?” <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                        <a href="article-is-feathermeals-worth-it.html" class="blog-link">Read the article <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
                     </div>
                 </article>
-                <article class="blog-card">
-                    <div class="blog-image">
-                        <img class="cover-photo" src="images/marissa-grootes-ck0i9Dnjtj0-unsplash.jpg" alt="Outdoor portrait photo used on FeatherMeals" width="1600" height="2416" loading="lazy">
-                    </div>
-                    <div class="blog-content">
-                        <div class="blog-meta">
-                            <span class="blog-category">Planning</span>
-                            <span class="blog-date">December 14, 2026</span>
-                        </div>
-                        <h3>Match the day to the food bag</h3>
-                        <p>The planner estimates calories from body size, miles, and elevation, then lines them up against the meals you add.</p>
-                        <a href="meal-planning.html" class="blog-link">Open the planner <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
-                    </div>
-                </article>
-                <article class="blog-card">
-                    <div class="blog-image">
-                        <img class="cover-photo" src="images/dariusz-sankowski-3OiYMgDKJ6k-unsplash.jpg" alt="Notebook, camera, and map on a wooden table" width="1600" height="1200" loading="lazy">
-                    </div>
-                    <div class="blog-content">
-                        <div class="blog-meta">
-                            <span class="blog-category">Gear</span>
-                            <span class="blog-date">December 14, 2026</span>
-                        </div>
-                        <h3>Gear links, clearly marked</h3>
-                        <p>Dehydrators, stoves, and the brands hikers already compare. The buttons are placeholders until affiliate ids exist.</p>
-                        <a href="gear.html" class="blog-link">See the gear page <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
-                    </div>
-                </article>
-            </div>
-        </div>
-    </section>
-
-    <!-- Meal Planning Section -->
-    <section id="trip-planning" class="trip-planning">
-        <div class="container">
-            <div class="section-header">
-                <h2>Intelligent Meal Planning</h2>
-                <p>Our interactive tool takes the guesswork out of backcountry meal planning</p>
-            </div>
-            <div class="planning-feature">
-                <div class="planning-image" style="background-image: url('https://images.unsplash.com/photo-1760716050989-5f59b022679d?ixlib=rb-4.1.0&q=85&fm=jpg&crop=entropy&cs=srgb&w=800&h=400'); background-size: cover; background-position: center bottom; height: 250px; border-radius: 12px; margin-bottom: 2rem;">
-                </div>
-                <div class="planning-content">
-                    <h3>Smart Meal Planning Made Simple</h3>
-                    <p>Our user-friendly Meal Planning tool revolutionizes how you prepare for backcountry adventures. This interactive system factors in your daily calorie burn based on activity level, terrain, and personal metrics to ensure you have the right fuel for your journey.</p>
-                    
-                    <div class="planning-features">
-                        <div class="feature-item">
-                            <i class="fas fa-fire"></i>
-                            <div>
-                                <h4>Calorie Intelligence</h4>
-                                <p>Calculates daily calorie needs based on your trip intensity and personal profile</p>
-                            </div>
-                        </div>
-                        
-                        <div class="feature-item">
-                            <i class="fas fa-utensils"></i>
-                            <div>
-                                <h4>Recipe Selection</h4>
-                                <p>Browse our recipes to find the caloric density, weight, and flavor you want</p>
-                            </div>
-                        </div>
-                        
-                        <div class="feature-item">
-                            <i class="fas fa-shopping-cart"></i>
-                            <div>
-                                <h4>Smart Shopping Lists</h4>
-                                <p>Compiles organized shopping lists based on your selected meals and trip duration</p>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <a href="meal-planning.html" class="btn btn-primary btn-large">Access Meal Planning Tool</a>
-                </div>
             </div>
         </div>
     </section>
@@ -256,15 +135,15 @@
             <button class="popup-close" onclick="closePopup()">&times;</button>
             <div class="popup-header">
                 <i class="fas fa-envelope"></i>
-                <h2>Free Meal Planning Tool</h2>
-                <p>Get our comprehensive meal planning tool emailed to you for trips of any length</p>
+                <h2>Notes from FeatherMeals</h2>
+                <p>Occasional updates on homemade backpacking meals. The planner and builder stay on this site.</p>
             </div>
             <form id="emailForm" class="popup-form">
                 <div class="form-group">
                     <label for="email">Email Address</label>
                     <input type="email" id="email" name="email" placeholder="Enter your email" required>
                 </div>
-                <button type="submit" class="btn btn-primary btn-full">Get a FREE Meal Planning Tool</button>
+                <button type="submit" class="btn btn-primary btn-full">Send me updates</button>
                 <p class="popup-privacy">We respect your privacy. Unsubscribe at any time.</p>
             </form>
         </div>
@@ -280,30 +159,10 @@
     </div>
 
     <!-- Footer -->
-    <footer>
-        <div class="footer-container">
-            <div class="footer-content">
-                <div class="footer-section">
-                    <h3>FeatherMeals</h3>
-                    <p>Backcountry Culinary - Where trail cooking meets real food comfort.</p>
-                </div>
-                <div class="footer-section">
-                    <h3>Quick Links</h3>
-                    <ul>
-                        <li><a href="index.html">Home</a></li>
-                        <li><a href="recipes.html">Recipes</a></li>
-                        <li><a href="meal-planning.html">Meal Planning</a></li>
-                        <li><a href="gear.html">Gear</a></li>
-                    </ul>
-                </div>
-            </div>
-            <div class="footer-bottom">
-                <p>&copy; 2026 FeatherMeals. All rights reserved.</p>
-            <p class="footer-legal"><a href="affiliate-disclosure.html">Affiliate disclosure</a> · <a href="privacy.html">Privacy</a></p>
-            </div>
-        </div>
-    </footer>
+    
 
+    <script src="units.js"></script>
     <script src="script.js"></script>
+    <script src="site-chrome.js"></script>
 </body>
 </html>

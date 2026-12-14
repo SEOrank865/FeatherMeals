@@ -219,6 +219,11 @@
         };
     }
 
+    function weightText(grams) {
+        if (window.featherUnits) return window.featherUnits.formatWeight(grams);
+        return (Math.round(grams * 10) / 10) + " g";
+    }
+
     function uid() {
         return Math.random().toString(36).slice(2, 10);
     }
@@ -255,6 +260,7 @@
     }
 
     function renderReadout() {
+        if (!readout) return;
         const profile = readProfile();
         readout.replaceChildren();
         if (!profile.sex || !profile.age || !profile.weightLb || !profile.heightIn) {
@@ -306,6 +312,7 @@
     }
 
     function renderDays() {
+        if (!daysEl) return;
         const profile = readProfile();
         daysEl.replaceChildren();
         plan.days.forEach((day, index) => {
@@ -366,7 +373,7 @@
                     refreshDayMath(index);
                 });
                 row.appendChild(field("Servings", servingsInput));
-                row.appendChild(el("span", { className: "meal-stats", id: "day-" + index + "-meal-" + mealIndex + "-stats", text: Math.round(meal.kcal * meal.servings) + " kcal · " + Math.round(meal.grams * meal.servings) + " g" }));
+                row.appendChild(el("span", { className: "meal-stats", id: "day-" + index + "-meal-" + mealIndex + "-stats", text: Math.round(meal.kcal * meal.servings) + " kcal · " + weightText(meal.grams * meal.servings) }));
                 row.appendChild(el("button", {
                     className: "btn btn-outline btn-small",
                     type: "button",
@@ -383,8 +390,8 @@
             const add = el("div", { className: "meal-add" });
             const select = el("select", { "aria-label": "Meal to add on day " + (index + 1) }, mealOptions());
             const servings = el("input", { type: "number", value: "1", min: "0.25", step: "0.25", "aria-label": "Servings to add" });
-            add.appendChild(select);
-            add.appendChild(servings);
+            add.appendChild(field("Meal", select));
+            add.appendChild(field("Servings", servings));
             add.appendChild(el("button", {
                 className: "btn btn-primary btn-small",
                 type: "button",
@@ -406,7 +413,7 @@
             card.appendChild(add);
 
             const balanceText = need
-                ? "Planned " + Math.round(eaten).toLocaleString() + " kcal and " + Math.round(carried) + " g. Balance " + (gap >= 0 ? "+" : "") + Math.round(gap).toLocaleString() + " kcal."
+                ? "Planned " + Math.round(eaten).toLocaleString() + " kcal and " + weightText(carried) + ". Balance " + (gap >= 0 ? "+" : "") + Math.round(gap).toLocaleString() + " kcal."
                 : "Planned " + Math.round(eaten).toLocaleString() + " kcal. Fill in your body stats to compare.";
             const balanceClass = !need ? "balance" : gap < -100 ? "balance short" : gap > 100 ? "balance over" : "balance ok";
             card.appendChild(el("p", { className: balanceClass, id: "day-" + index + "-balance", text: balanceText }));
@@ -452,7 +459,7 @@
         }
         day.meals.forEach((meal, mealIndex) => {
             const stats = document.getElementById("day-" + index + "-meal-" + mealIndex + "-stats");
-            if (stats) stats.textContent = Math.round(meal.kcal * meal.servings) + " kcal · " + Math.round(meal.grams * meal.servings) + " g";
+            if (stats) stats.textContent = Math.round(meal.kcal * meal.servings) + " kcal · " + weightText(meal.grams * meal.servings);
         });
         const balance = document.getElementById("day-" + index + "-balance");
         if (!balance) return;
@@ -490,12 +497,13 @@
     }
 
     function renderBuilder() {
+        if (!builderLines) return;
         builderLines.replaceChildren();
         const draft = plan.draft;
-        const gramLabel = "Grams, " + viewLabel(plan.view).toLowerCase();
+        const amountName = window.featherUnits ? window.featherUnits.amountLabel() : "Amount (g)";
         draft.lines.forEach((line, index) => {
             const row = el("div", { className: "builder-line" });
-            const select = el("select", { "aria-label": "Ingredient" });
+            const select = el("select", { id: "builder-ingredient-" + index });
             ingredients.forEach((food) => {
                 const option = el("option", { value: food.id, text: food.name, title: foodDetail(food) });
                 if (food.id === line.ingredientId) option.selected = true;
@@ -506,21 +514,22 @@
                 delete line.mode;
                 render();
             });
-            const grams = numInput(line.grams, { min: "0", step: "1", "aria-label": gramLabel, id: "builder-grams-" + index });
+            const shown = window.featherUnits ? window.featherUnits.displayNumber(line.grams) : String(line.grams);
+            const grams = numInput(shown, { id: "builder-grams-" + index });
             grams.addEventListener("input", () => {
                 const next = parseLoose(grams.value);
                 if (next === null || next < 0) return;
-                line.grams = next;
+                line.grams = window.featherUnits ? window.featherUnits.toGrams(next) : next;
                 renderBuilderTotals();
             });
             grams.addEventListener("blur", () => {
                 const next = parseLoose(grams.value);
-                line.grams = next !== null && next >= 0 ? next : 0;
-                grams.value = String(line.grams);
+                line.grams = next !== null && next >= 0 ? (window.featherUnits ? window.featherUnits.toGrams(next) : next) : 0;
+                grams.value = window.featherUnits ? window.featherUnits.displayNumber(line.grams) : String(line.grams);
                 renderBuilderTotals();
             });
-            row.appendChild(select);
-            row.appendChild(grams);
+            row.appendChild(field("Ingredient", select));
+            row.appendChild(field(amountName, grams));
             row.appendChild(el("button", {
                 className: "btn btn-outline btn-small",
                 type: "button",
@@ -536,6 +545,7 @@
     }
 
     function renderBuilderTotals() {
+        if (!builderTotals) return;
         const draft = plan.draft;
         const per = recipePerServing({
             lines: draft.lines,
@@ -551,11 +561,11 @@
         const body = el("tbody");
         const rows = [
             ["Calories", Math.round(per.kcal) + " kcal"],
-            [viewLabel(plan.view) + " weight", per.formGrams.toFixed(1) + " g (" + (per.formGrams / 28.3495).toFixed(2) + " oz)"],
+            [viewLabel(plan.view) + " weight", weightText(per.formGrams)],
             ["Calories per ounce, " + viewLabel(plan.view).toLowerCase(), String(Math.round(per.kcalPerOzForm))]
         ];
         if (Math.abs(per.grams - per.formGrams) > 0.5) {
-            rows.push(["Bag weight after drying", per.grams.toFixed(1) + " g (" + (per.grams / 28.3495).toFixed(2) + " oz)"]);
+            rows.push(["Bag weight after drying", weightText(per.grams)]);
             rows.push(["Calories per ounce in the bag", String(Math.round(per.kcalPerOz))]);
         }
         rows.push(
@@ -572,6 +582,7 @@
     }
 
     function renderSaved() {
+        if (!savedList) return;
         savedList.replaceChildren();
         if (!customRecipes.length) {
             savedList.appendChild(el("p", { className: "hint", text: "No saved recipes yet. Build one above. Recipes stay in this browser until you download them." }));
@@ -581,7 +592,7 @@
             const per = recipePerServing(recipe);
             const row = el("div", { className: "meal-row" });
             row.appendChild(el("strong", { text: recipe.name }));
-            row.appendChild(el("span", { text: Math.round(per.kcal) + " kcal · " + per.grams.toFixed(0) + " g" }));
+            row.appendChild(el("span", { text: Math.round(per.kcal) + " kcal · " + weightText(per.grams) }));
             row.appendChild(el("span", { text: recipe.servings + " serving" + (recipe.servings === 1 ? "" : "s") }));
             row.appendChild(el("button", {
                 className: "btn btn-outline btn-small",
@@ -619,7 +630,8 @@
     }
 
     function renderLibrary() {
-        const query = (librarySearch.value || "").trim().toLowerCase();
+        if (!libraryBody) return;
+        const query = (librarySearch && librarySearch.value || "").trim().toLowerCase();
         libraryBody.replaceChildren();
         ingredients.filter((food) => matchesFood(food, query)).forEach((food) => {
             const info = nutrientsFor(food, plan.view);
@@ -855,11 +867,16 @@
             });
         });
         blocks.push("");
-        blocks.push("Dehydrated weights assume 5% water left unless the food is already dry. See docs/dehydrated-basis.md.");
+        blocks.push("Dehydrated weights assume 5% water left unless the food is already dry. Weigh a real dried batch before a long trip.");
         return blocks;
     }
 
-    document.getElementById("add-day").addEventListener("click", () => {
+    function on(id, event, fn) {
+        const node = document.getElementById(id);
+        if (node) node.addEventListener(event, fn);
+    }
+
+    on("add-day", "click", () => {
         const previous = plan.days[plan.days.length - 1];
         plan.days.push({
             miles: previous.miles,
@@ -872,16 +889,16 @@
         render();
     });
 
-    document.getElementById("download-plan-csv").addEventListener("click", () => {
+    on("download-plan-csv", "click", () => {
         download("feathermeals-meal-plan.csv", planCsv(), "text/csv");
     });
-    document.getElementById("download-plan-pdf").addEventListener("click", () => {
+    on("download-plan-pdf", "click", () => {
         downloadBytes("feathermeals-meal-plan.pdf", makePdf(planPdfBlocks()), "application/pdf");
     });
-    document.getElementById("download-recipes-csv").addEventListener("click", () => {
+    on("download-recipes-csv", "click", () => {
         download("feathermeals-custom-recipes.csv", recipesCsv(), "text/csv");
     });
-    document.getElementById("download-recipes-pdf").addEventListener("click", () => {
+    on("download-recipes-pdf", "click", () => {
         downloadBytes("feathermeals-custom-recipes.pdf", makePdf(recipesPdfBlocks()), "application/pdf");
     });
     document.querySelectorAll("[data-view]").forEach((button) => {
@@ -892,7 +909,7 @@
         });
     });
 
-    document.getElementById("add-ingredient").addEventListener("click", () => {
+    on("add-ingredient", "click", () => {
         const first = ingredients[0];
         if (!first || !plan.draft) return;
         plan.draft.lines.push({
@@ -902,7 +919,7 @@
         render();
     });
 
-    builderForm.addEventListener("submit", (event) => {
+    if (builderForm) builderForm.addEventListener("submit", (event) => {
         event.preventDefault();
         const name = new FormData(builderForm).get("recipe-name");
         const servings = Math.max(1, Number(new FormData(builderForm).get("recipe-servings")) || 1);
@@ -924,21 +941,22 @@
         render();
     });
 
-    builderForm.addEventListener("input", () => {
+    if (builderForm) builderForm.addEventListener("input", () => {
         plan.draft.servings = Math.max(1, Number(new FormData(builderForm).get("recipe-servings")) || 1);
         renderBuilderTotals();
     });
 
-    profileForm.addEventListener("input", () => {
+    if (profileForm) profileForm.addEventListener("input", () => {
         savePlan();
         renderReadout();
         renderDays();
     });
 
-    librarySearch.addEventListener("input", renderLibrary);
+    if (librarySearch) librarySearch.addEventListener("input", renderLibrary);
+    if (window.featherUnits) window.featherUnits.onChange(function () { render(); });
 
     function applySavedProfile() {
-        if (!plan || !plan.profile) return;
+        if (!plan || !plan.profile || !profileForm) return;
         const fields = {
             sex: plan.profile.sex,
             age: plan.profile.age,
@@ -953,20 +971,60 @@
         });
     }
 
-    Promise.all([
-        fetch("data/ingredients.json").then((response) => response.json()),
-        fetch("data/site-recipes.json").then((response) => response.json())
-    ]).then(([library, catalog]) => {
-        ingredients = library.ingredients;
-        siteRecipes = catalog.recipes;
-        if (!plan || !Array.isArray(plan.days)) {
-            plan = { days: [blankDay()], draft: { servings: 1, lines: [] }, view: "dehydrated" };
+    function setLibraryStatus(message, retry) {
+        const status = document.getElementById("library-status");
+        if (!status) return;
+        status.replaceChildren();
+        if (message) status.appendChild(document.createTextNode(message));
+        if (retry) {
+            const button = el("button", { className: "btn btn-outline btn-small", type: "button", text: "Try again" });
+            button.addEventListener("click", loadData);
+            status.appendChild(document.createTextNode(" "));
+            status.appendChild(button);
         }
-        if (!plan.draft) plan.draft = { servings: 1, lines: [] };
-        if (plan.view !== "raw" && plan.view !== "cooked" && plan.view !== "dehydrated") plan.view = "dehydrated";
-        applySavedProfile();
-        render();
-    }).catch(() => {
-        daysEl.appendChild(el("p", { text: "The ingredient library did not load. Serve this site from a folder so data/ingredients.json can be fetched." }));
-    });
+    }
+
+    function fetchJson(url) {
+        return fetch(url).then((response) => {
+            if (!response.ok) throw new Error(url);
+            return response.json();
+        });
+    }
+
+    function loadData() {
+        const jobs = [];
+        if (builderForm || daysEl) {
+            setLibraryStatus("Loading the ingredient library…");
+            jobs.push(fetchJson("data/ingredients.json").then((library) => {
+                if (!library || !Array.isArray(library.ingredients)) throw new Error("ingredients");
+                ingredients = library.ingredients;
+                setLibraryStatus("");
+            }).catch(() => {
+                ingredients = [];
+                setLibraryStatus("The ingredient library did not load. It is a separate file, data/ingredients.json, and the page can try again.", true);
+                if (daysEl && !builderForm) {
+                    daysEl.appendChild(el("p", { className: "hint", text: "Custom recipes need the ingredient library, and that file did not load. FeatherMeals recipes can still be added." }));
+                }
+            }));
+        }
+        if (daysEl) {
+            jobs.push(fetchJson("data/site-recipes.json").then((catalog) => {
+                siteRecipes = catalog.recipes || [];
+            }).catch(() => {
+                siteRecipes = [];
+                if (daysEl) daysEl.appendChild(el("p", { text: "The recipe list did not load, so meals cannot be added yet." }));
+            }));
+        }
+        Promise.all(jobs).then(() => {
+            if (!plan || !Array.isArray(plan.days)) {
+                plan = { days: [blankDay()], draft: { servings: 1, lines: [] }, view: "dehydrated" };
+            }
+            if (!plan.draft) plan.draft = { servings: 1, lines: [] };
+            if (plan.view !== "raw" && plan.view !== "cooked" && plan.view !== "dehydrated") plan.view = "dehydrated";
+            applySavedProfile();
+            render();
+        });
+    }
+
+    loadData();
 })();

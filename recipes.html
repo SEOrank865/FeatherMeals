@@ -129,37 +129,15 @@
 </head>
 <body>
     <a class="skip-link" href="#content">Skip to content</a>
+    <script src="site-chrome.js"></script>
+
     <!-- Navigation -->
-    <nav class="navbar">
-        <div class="nav-container">
-            <div class="nav-logo">
-                <i class="fas fa-feather-alt"></i>
-                <span>FeatherMeals</span>
-            </div>
-            <ul class="nav-menu">
-                <li><a href="index.html">Home</a></li>
-                <li><a href="recipes.html" class="active">Recipes</a></li>
-                <li><a href="articles.html">Articles</a></li>
-                <li><a href="meal-planning.html">Meal Planning</a></li>
-                <li><a href="gear.html">Gear</a></li>
-                <li><a href="about.html">About</a></li>
-            </ul>
-            <button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false">
-                <span></span>
-                <span></span>
-                <span></span>
-            </button>
-        </div>
-    </nav>
+    
 
     <!-- Hero Section -->
-    <section class="hero">
+    <section id="content" class="hero">
         <div class="container">
             <div class="hero-content">
-                <div class="hero-logo">
-                    <i class="fas fa-feather-alt"></i>
-                    <span>FeatherMeals: Backcountry Culinary</span>
-                </div>
                 <h1 class="hero-title">Trail-Tested Recipes</h1>
                 <p class="hero-subtitle">Lightweight meals that don't compromise on flavor</p>
                 <div class="hero-buttons">
@@ -193,34 +171,34 @@
                     <div class="recipe-content">
                         <h3>Chicken Burrito Bowl</h3>
                         <p class="recipe-description">Dried chicken, rice, beans, a salsa sheet, and cheddar. Oil stays in a separate packet.</p>
-                        <div class="recipe-meta"><span><i class="fas fa-clock" aria-hidden="true"></i> 15 min</span><span><i class="fas fa-weight" aria-hidden="true"></i> 175g</span><span><i class="fas fa-fire" aria-hidden="true"></i> 699 cal</span></div>
+                        <div class="recipe-meta"><span><i class="fas fa-clock" aria-hidden="true"></i> 15 min</span><span><i class="fas fa-weight" aria-hidden="true"></i> <span class="measure" data-kind="weight" data-g="175">175 g</span></span><span><i class="fas fa-fire" aria-hidden="true"></i> 699 cal</span></div>
                         <a href="chicken-burrito-bowl.html" class="btn btn-outline">View Recipe</a>
                     </div>
                 </article>
                 <article class="recipe-card" data-category="dinner">
-                    <div class="recipe-image"><img class="cover-photo" src="images/m-b-Tr-faG4v38w-unsplash.jpg" alt="Wide outdoor landscape photo" width="1600" height="800" loading="lazy"><div class="recipe-badge">Dinner</div></div>
+                    <div class="recipe-image"><img class="cover-photo" src="images/m-b-Tr-faG4v38w-unsplash.jpg" alt="Wide view of mountains and sky" width="1600" height="800" loading="lazy"><div class="recipe-badge">Dinner</div></div>
                     <div class="recipe-content">
                         <h3>Beef &amp; Potato Hash</h3>
                         <p class="recipe-description">93% lean beef cooked to 160°F, blotted, and dried with potatoes.</p>
-                        <div class="recipe-meta"><span><i class="fas fa-clock" aria-hidden="true"></i> 18 min</span><span><i class="fas fa-weight" aria-hidden="true"></i> 109g</span><span><i class="fas fa-fire" aria-hidden="true"></i> 466 cal</span></div>
+                        <div class="recipe-meta"><span><i class="fas fa-clock" aria-hidden="true"></i> 18 min</span><span><i class="fas fa-weight" aria-hidden="true"></i> <span class="measure" data-kind="weight" data-g="109">109 g</span></span><span><i class="fas fa-fire" aria-hidden="true"></i> 466 cal</span></div>
                         <a href="beef-potato-hash.html" class="btn btn-outline">View Recipe</a>
                     </div>
                 </article>
                 <article class="recipe-card" data-category="dinner vegetarian">
-                    <div class="recipe-image"><img class="cover-photo" src="images/neom-0SUho_B0nus-unsplash.jpg" alt="Outdoor landscape photo" width="1600" height="1067" loading="lazy"><div class="recipe-badge">Vegetarian</div></div>
+                    <div class="recipe-image"><img class="cover-photo" src="images/neom-0SUho_B0nus-unsplash.jpg" alt="Mountain landscape in daylight" width="1600" height="1067" loading="lazy"><div class="recipe-badge">Vegetarian</div></div>
                     <div class="recipe-content">
                         <h3>Creamy Mushroom Pasta</h3>
                         <p class="recipe-description">Pasta boiled shy of done, dried with mushrooms, and finished with nonfat milk powder.</p>
-                        <div class="recipe-meta"><span><i class="fas fa-clock" aria-hidden="true"></i> 12 min</span><span><i class="fas fa-weight" aria-hidden="true"></i> 144g</span><span><i class="fas fa-fire" aria-hidden="true"></i> 543 cal</span></div>
+                        <div class="recipe-meta"><span><i class="fas fa-clock" aria-hidden="true"></i> 12 min</span><span><i class="fas fa-weight" aria-hidden="true"></i> <span class="measure" data-kind="weight" data-g="144">144 g</span></span><span><i class="fas fa-fire" aria-hidden="true"></i> 543 cal</span></div>
                         <a href="creamy-mushroom-pasta.html" class="btn btn-outline">View Recipe</a>
                     </div>
                 </article>
                 <article class="recipe-card" data-category="dinner vegetarian">
-                    <div class="recipe-image"><img class="cover-photo" src="images/marissa-grootes-ck0i9Dnjtj0-unsplash.jpg" alt="Outdoor portrait photo used on FeatherMeals" width="1600" height="2416" loading="lazy"><div class="recipe-badge">Cold soak</div></div>
+                    <div class="recipe-image"><img class="cover-photo" src="images/marissa-grootes-ck0i9Dnjtj0-unsplash.jpg" alt="Person in outdoor clothing standing in daylight" width="1600" height="2416" loading="lazy"><div class="recipe-badge">Cold soak</div></div>
                     <div class="recipe-content">
                         <h3>Thai Peanut Noodles</h3>
                         <p class="recipe-description">Rice noodles with a dried tamari-lime sheet. Stir in peanut butter after the noodles go clear.</p>
-                        <div class="recipe-meta"><span><i class="fas fa-clock" aria-hidden="true"></i> 15 min</span><span><i class="fas fa-weight" aria-hidden="true"></i> 130g</span><span><i class="fas fa-fire" aria-hidden="true"></i> 539 cal</span></div>
+                        <div class="recipe-meta"><span><i class="fas fa-clock" aria-hidden="true"></i> 15 min</span><span><i class="fas fa-weight" aria-hidden="true"></i> <span class="measure" data-kind="weight" data-g="130">130 g</span></span><span><i class="fas fa-fire" aria-hidden="true"></i> 539 cal</span></div>
                         <a href="thai-peanut-noodles.html" class="btn btn-outline">View Recipe</a>
                     </div>
                 </article>
@@ -229,7 +207,7 @@
                     <div class="recipe-content">
                         <h3>Egg &amp; Potato Scramble</h3>
                         <p class="recipe-description">Eggs scrambled firm, dried sandy, and packed with potatoes. Hot water, then eat it.</p>
-                        <div class="recipe-meta"><span><i class="fas fa-clock" aria-hidden="true"></i> 12 min</span><span><i class="fas fa-weight" aria-hidden="true"></i> 95g</span><span><i class="fas fa-fire" aria-hidden="true"></i> 436 cal</span></div>
+                        <div class="recipe-meta"><span><i class="fas fa-clock" aria-hidden="true"></i> 12 min</span><span><i class="fas fa-weight" aria-hidden="true"></i> <span class="measure" data-kind="weight" data-g="95">95 g</span></span><span><i class="fas fa-fire" aria-hidden="true"></i> 436 cal</span></div>
                         <a href="egg-potato-scramble.html" class="btn btn-outline">View Recipe</a>
                     </div>
                 </article>
@@ -243,7 +221,7 @@
                         <p class="recipe-description">Red lentils and instant rice with coconut milk dried into a spiced sheet.</p>
                         <div class="recipe-meta">
                             <span><i class="fas fa-clock"></i> 12 min</span>
-                            <span><i class="fas fa-weight"></i> 156g</span>
+                            <span><i class="fas fa-weight"></i> <span class="measure" data-kind="weight" data-g="156">156 g</span></span>
                             <span><i class="fas fa-fire"></i> 636 cal</span>
                         </div>
                         <a href="red-lentil-curry.html" class="btn btn-outline">View Recipe</a>
@@ -253,7 +231,7 @@
                 
                 <!-- Recipe Card 3 -->
                 <article class="recipe-card" data-category="breakfast">
-                    <div class="recipe-image"><img class="cover-photo" src="images/marissa-grootes-ck0i9Dnjtj0-unsplash.jpg" alt="Outdoor portrait photo used on FeatherMeals" width="1600" height="2416" loading="lazy">
+                    <div class="recipe-image"><img class="cover-photo" src="images/marissa-grootes-ck0i9Dnjtj0-unsplash.jpg" alt="Person in outdoor clothing standing in daylight" width="1600" height="2416" loading="lazy">
                         <div class="recipe-badge">High Energy</div>
                     </div>
                     <div class="recipe-content">
@@ -261,16 +239,16 @@
                         <p class="recipe-description">High-calorie, ultralight backpacking breakfast with quick oats, peanut butter powder, nuts, and fruit for sustained energy.</p>
                         <div class="recipe-meta">
                             <span><i class="fas fa-clock"></i> 5 min</span>
-                            <span><i class="fas fa-weight"></i> 165g</span>
+                            <span><i class="fas fa-weight"></i> <span class="measure" data-kind="weight" data-g="165">165 g</span></span>
                             <span><i class="fas fa-fire"></i> 720 cal</span>
                         </div>
-                        <a href="power-oatmeal.html" class="btn btn-outline">View Recipe</a>
+                        <a href="quinoa-breakfast-bowl.html" class="btn btn-outline">View Recipe</a>
                     </div>
                 </article>
 
                 <!-- Recipe Card 4 -->
                 <article class="recipe-card" data-category="breakfast dessert">
-                    <div class="recipe-image"><img class="cover-photo" src="images/marissa-grootes-ck0i9Dnjtj0-unsplash.jpg" alt="Outdoor portrait photo used on FeatherMeals" width="1600" height="2416" loading="lazy">
+                    <div class="recipe-image"><img class="cover-photo" src="images/marissa-grootes-ck0i9Dnjtj0-unsplash.jpg" alt="Person in outdoor clothing standing in daylight" width="1600" height="2416" loading="lazy">
                         <div class="recipe-badge">Dessert</div>
                     </div>
                     <div class="recipe-content">
@@ -278,16 +256,25 @@
                         <p class="recipe-description">Fresh-baked single-serving trail cake with cinnamon crumble topping to complement your morning coffee.</p>
                         <div class="recipe-meta">
                             <span><i class="fas fa-clock"></i> 8-10 min</span>
-                            <span><i class="fas fa-weight"></i> 90g</span>
+                            <span><i class="fas fa-weight"></i> <span class="measure" data-kind="weight" data-g="90">90 g</span></span>
                             <span><i class="fas fa-fire"></i> 430 cal</span>
                         </div>
                         <a href="coffee-cake.html" class="btn btn-outline">View Recipe</a>
                     </div>
                 </article>
 
-                <!-- Recipe Card 4 -->
+                
                 <article class="recipe-card" data-category="lunch">
-                    <div class="recipe-image"><img class="cover-photo" src="images/alina-fedorchenko-8YbwaNCRexI-unsplash.jpg" alt="Outdoor landscape used as a FeatherMeals photo" width="1600" height="1067" loading="lazy">
+                    <div class="recipe-image"><img class="cover-photo" src="images/marissa-grootes-ck0i9Dnjtj0-unsplash.jpg" alt="Person in outdoor clothing standing in daylight" width="1600" height="2416" loading="lazy"><div class="recipe-badge">Lunch</div></div>
+                    <div class="recipe-content">
+                        <h3>Backcountry Egg Salad Wrap</h3>
+                        <p class="recipe-description">Dehydrated eggs and seasonings, with mayo added on the trail.</p>
+                        <div class="recipe-meta"><span><i class="fas fa-clock" aria-hidden="true"></i> 10 min</span><span><i class="fas fa-weight" aria-hidden="true"></i> <span class="measure" data-kind="weight" data-g="113.4">113 g</span></span><span><i class="fas fa-fire" aria-hidden="true"></i> 560–900 cal</span></div>
+                        <a href="backcountry-egg-salad-wrap.html" class="btn btn-outline">View Recipe</a>
+                    </div>
+                </article>
+                <article class="recipe-card" data-category="lunch">
+                    <div class="recipe-image"><img class="cover-photo" src="images/alina-fedorchenko-8YbwaNCRexI-unsplash.jpg" alt="Green alpine slope under a bright sky" width="1600" height="1067" loading="lazy">
                         <div class="recipe-badge">No Cook</div>
                     </div>
                     <div class="recipe-content">
@@ -295,7 +282,7 @@
                         <p class="recipe-description">No-cook, high-protein backpacking meal with jerky, aged cheese, and rehydrated vegetables for excellent calories per ounce.</p>
                         <div class="recipe-meta">
                             <span><i class="fas fa-clock"></i> 5 min</span>
-                            <span><i class="fas fa-weight"></i> 170g</span>
+                            <span><i class="fas fa-weight"></i> <span class="measure" data-kind="weight" data-g="170">170 g</span></span>
                             <span><i class="fas fa-fire"></i> 710 cal</span>
                         </div>
                         <a href="backcountry-wraps.html" class="btn btn-outline">View Recipe</a>
@@ -312,7 +299,7 @@
                         <p class="recipe-description">Rich, high-calorie backpacking comfort meal with dehydrated macaroni, cheddar cheese powder, and milk powder for creamy classic flavor.</p>
                         <div class="recipe-meta">
                             <span><i class="fas fa-clock"></i> 8-10 min</span>
-                            <span><i class="fas fa-weight"></i> 178g</span>
+                            <span><i class="fas fa-weight"></i> <span class="measure" data-kind="weight" data-g="178">178 g</span></span>
                             <span><i class="fas fa-fire"></i> 720 cal</span>
                         </div>
                         <a href="trail-mac-cheese.html" class="btn btn-outline">View Recipe</a>
@@ -321,7 +308,7 @@
 
                 <!-- Recipe Card 5 -->
                 <article class="recipe-card" data-category="snack">
-                    <div class="recipe-image"><img class="cover-photo" src="images/marissa-grootes-ck0i9Dnjtj0-unsplash.jpg" alt="Outdoor portrait photo used on FeatherMeals" width="1600" height="2416" loading="lazy">
+                    <div class="recipe-image"><img class="cover-photo" src="images/marissa-grootes-ck0i9Dnjtj0-unsplash.jpg" alt="Person in outdoor clothing standing in daylight" width="1600" height="2416" loading="lazy">
                         <div class="recipe-badge">No Bake</div>
                     </div>
                     <div class="recipe-content">
@@ -329,7 +316,7 @@
                         <p class="recipe-description">No-bake, high-energy backpacking bites packed with nuts, seeds, and dried fruit for sustained trail fuel. These calorie-dense balls deliver balanced nutrition and require no cooking.</p>
                         <div class="recipe-meta">
                             <span><i class="fas fa-clock"></i> 15 min</span>
-                            <span><i class="fas fa-weight"></i> 32g</span>
+                            <span><i class="fas fa-weight"></i> <span class="measure" data-kind="weight" data-g="32">32 g</span></span>
                             <span><i class="fas fa-fire"></i> 165 cal</span>
                         </div>
                         <a href="trail-mix-energy-bites.html" class="btn btn-outline">View Recipe</a>
@@ -338,7 +325,7 @@
 
                 <!-- Recipe Card 6 -->
                 <article class="recipe-card" data-category="breakfast vegetarian">
-                    <div class="recipe-image"><img class="cover-photo" src="images/alina-fedorchenko-8YbwaNCRexI-unsplash.jpg" alt="Outdoor landscape used as a FeatherMeals photo" width="1600" height="1067" loading="lazy">
+                    <div class="recipe-image"><img class="cover-photo" src="images/alina-fedorchenko-8YbwaNCRexI-unsplash.jpg" alt="Green alpine slope under a bright sky" width="1600" height="1067" loading="lazy">
                         <div class="recipe-badge">Gluten-Free</div>
                     </div>
                     <div class="recipe-content">
@@ -346,7 +333,7 @@
                         <p class="recipe-description">Lightweight, protein-rich backpacking breakfast with dehydrated quinoa, naturally sweet dried fruits, and creamy almond powder for sustained morning energy.</p>
                         <div class="recipe-meta">
                             <span><i class="fas fa-clock"></i> 5-7 min</span>
-                            <span><i class="fas fa-weight"></i> 120g</span>
+                            <span><i class="fas fa-weight"></i> <span class="measure" data-kind="weight" data-g="120">120 g</span></span>
                             <span><i class="fas fa-fire"></i> 485 cal</span>
                         </div>
                         <a href="quinoa-breakfast-bowl.html" class="btn btn-outline">View Recipe</a>
@@ -355,7 +342,7 @@
 
                 <!-- Recipe Card 7 -->
                 <article class="recipe-card" data-category="breakfast dinner">
-                    <div class="recipe-image" style="background-image: url('images/biscuits-gravy-hero.jpg'); background-size: cover; background-position: center;">
+                    <div class="recipe-image" style="background-image: url('images/alina-fedorchenko-8YbwaNCRexI-unsplash.jpg'); background-size: cover; background-position: center;">
                         <div class="recipe-badge">Comfort Food</div>
                     </div>
                     <div class="recipe-content">
@@ -363,7 +350,7 @@
                         <p class="recipe-description">A hearty trail version of classic comfort food. Fluffy pan-fried biscuits with creamy pepper sausage gravy made from dehydrated ingredients.</p>
                         <div class="recipe-meta">
                             <span><i class="fas fa-clock"></i> 8-10 min</span>
-                            <span><i class="fas fa-weight"></i> 142g</span>
+                            <span><i class="fas fa-weight"></i> <span class="measure" data-kind="weight" data-g="142">142 g</span></span>
                             <span><i class="fas fa-fire"></i> 650 cal</span>
                         </div>
                         <a href="recipe-biscuits-gravy.html" class="btn btn-outline">View Recipe</a>
@@ -372,7 +359,7 @@
 
                 <!-- Recipe Card 7 -->
                 <article class="recipe-card" data-category="dinner vegetarian">
-                    <div class="recipe-image"><img class="cover-photo" src="images/m-b-Tr-faG4v38w-unsplash.jpg" alt="Wide outdoor landscape photo" width="1600" height="800" loading="lazy">
+                    <div class="recipe-image"><img class="cover-photo" src="images/m-b-Tr-faG4v38w-unsplash.jpg" alt="Wide view of mountains and sky" width="1600" height="800" loading="lazy">
                         <div class="recipe-badge">Southwest</div>
                     </div>
                     <div class="recipe-content">
@@ -380,7 +367,7 @@
                         <p class="recipe-description">A hearty, flavor-packed backpacking meal featuring seasoned rice, dehydrated zucchini, black beans, and sweet corn with classic southwest spices.</p>
                         <div class="recipe-meta">
                             <span><i class="fas fa-clock"></i> 8 min</span>
-                            <span><i class="fas fa-weight"></i> 5.5 oz</span>
+                            <span><i class="fas fa-weight"></i> <span class="measure" data-kind="weight" data-g="155.9224">156 g</span></span>
                             <span><i class="fas fa-fire"></i> 720 cal</span>
                         </div>
                         <a href="southwest-zucchini-rice-bowl.html" class="btn btn-outline">View Recipe</a>
@@ -397,7 +384,7 @@
                         <p class="recipe-description">A lightweight, just-add-water barbecue sauce powder with sweet, tangy, smoky flavor perfect for wraps, rice bowls, and dehydrated meals.</p>
                         <div class="recipe-meta">
                             <span><i class="fas fa-clock"></i> 3-5 min trail</span>
-                            <span><i class="fas fa-weight"></i> 0.9 oz</span>
+                            <span><i class="fas fa-weight"></i> <span class="measure" data-kind="weight" data-g="25.5146">25.5 g</span></span>
                             <span><i class="fas fa-fire"></i> 95 cal</span>
                         </div>
                         <a href="ridgeline-smoky-bbq-trail-sauce.html" class="btn btn-outline">View Recipe</a>
@@ -409,30 +396,9 @@
 
     
     <!-- Footer -->
-    <footer>
-        <div class="footer-container">
-            <div class="footer-content">
-                <div class="footer-section">
-                    <h3>FeatherMeals</h3>
-                    <p>Backcountry Culinary - Where trail cooking meets real food comfort.</p>
-                </div>
-                <div class="footer-section">
-                    <h3>Quick Links</h3>
-                    <ul>
-                        <li><a href="index.html">Home</a></li>
-                        <li><a href="recipes.html">Recipes</a></li>
-                        <li><a href="meal-planning.html">Meal Planning</a></li>
-                        <li><a href="gear.html">Gear</a></li>
-                    </ul>
-                </div>
-            </div>
-            <div class="footer-bottom">
-                <p>&copy; 2026 FeatherMeals. All rights reserved.</p>
-            <p class="footer-legal"><a href="affiliate-disclosure.html">Affiliate disclosure</a> · <a href="privacy.html">Privacy</a></p>
-            </div>
-        </div>
-    </footer>
+    
 
+    <script src="units.js"></script>
     <script src="script.js"></script>
     <script>
         // Recipe Filter Functionality
@@ -468,5 +434,6 @@
             });
         });
     </script>
+    <script src="site-chrome.js"></script>
 </body>
 </html>

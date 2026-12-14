@@ -17,7 +17,7 @@
         }
         
         .scale-btn {
-            background: #3182ce;
+            background: #2c5530;
             color: white;
             border: none;
             border-radius: 4px;
@@ -29,12 +29,12 @@
         }
         
         .scale-btn:hover {
-            background: #2c5282;
+            background: #1e3d24;
             transform: translateY(-1px);
         }
         
         .scale-btn.active {
-            background: #2c5282;
+            background: #1e3d24;
             box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
         }
         
@@ -48,7 +48,7 @@
         }
         
         .ingredient-amount {
-            color: #3182ce;
+            color: #2c5530;
             font-weight: 600;
         }
         
@@ -73,8 +73,7 @@
     <meta name="twitter:title" content="Power Oatmeal - FeatherMeals: Backcountry Culinary">
     <meta name="twitter:description" content="A sweet, high-calorie backpacking oatmeal of quick oats, milk powder, nuts, and fruit that cold-soaks or takes hot water.">
     <meta name="twitter:image" content="https://seorank865.github.io/FeatherMeals/images/photo-1557786372-6523bff1f99b.jpg">
-    <script type="application/ld+json">
-{
+    <script type="application/ld+json">{
   "@context": "https://schema.org",
   "@type": "Recipe",
   "name": "Power Oatmeal",
@@ -89,16 +88,16 @@
   "description": "High-calorie, ultralight backpacking breakfast with quick oats, peanut butter powder, nuts, and fruit for sustained energy on long hiking days.",
   "recipeYield": "1 serving",
   "recipeIngredient": [
-    "\u00bd cup Quick oats",
-    "2 tbsp Peanut butter powder",
-    "2 tbsp Whole milk powder",
-    "2 tbsp Chopped walnuts",
-    "2 tbsp Raisins or dried cranberries",
-    "1 tbsp Brown sugar",
-    "1 tbsp Chia seeds",
-    "\u00bd tsp Cinnamon",
+    "120 ml Quick oats",
+    "30 ml Peanut butter powder",
+    "30 ml Whole milk powder",
+    "30 ml Chopped walnuts",
+    "30 ml Raisins or dried cranberries",
+    "15 ml Brown sugar",
+    "15 ml Chia seeds",
+    "2.5 ml Cinnamon",
     "pinch Salt",
-    "1 tbsp Butter powder for additional calories"
+    "15 ml Butter powder for additional calories"
   ],
   "recipeInstructions": [
     {
@@ -147,38 +146,19 @@
     "@type": "NutritionInformation",
     "calories": "720 calories"
   }
-}
-    </script>
+}</script>
     <link rel="stylesheet" href="fonts.css">
 </head>
 <body>
     <a class="skip-link" href="#content">Skip to content</a>
+    <script src="site-chrome.js"></script>
+
     <!-- Navigation -->
-    <nav class="navbar">
-        <div class="nav-container">
-            <div class="nav-logo">
-                <i class="fas fa-feather-alt"></i>
-                <span>FeatherMeals</span>
-            </div>
-            <ul class="nav-menu">
-                <li><a href="index.html">Home</a></li>
-                <li><a href="recipes.html">Recipes</a></li>
-                <li><a href="meal-planning.html">Meal Planning</a></li>
-                <li><a href="gear.html">Gear</a></li>
-                <li><a href="articles.html">Articles</a></li>
-                <li><a href="about.html">About</a></li>
-            </ul>
-            <button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false">
-                <span></span>
-                <span></span>
-                <span></span>
-            </button>
-        </div>
-    </nav>
+    
 
     <!-- Recipe Hero -->
     <header class="recipe-hero">
-        <div class="recipe-hero-image"><img class="cover-photo" src="images/marissa-grootes-ck0i9Dnjtj0-unsplash.jpg" alt="Outdoor portrait photo used on FeatherMeals" width="1600" height="2416" loading="eager" fetchpriority="high">
+        <div class="recipe-hero-image"><img class="cover-photo" src="images/marissa-grootes-ck0i9Dnjtj0-unsplash.jpg" alt="Person in outdoor clothing standing in daylight" width="1600" height="2416" loading="eager" fetchpriority="high">
             <div class="recipe-hero-overlay">
                 <div class="container">
                     <div class="recipe-hero-content">
@@ -191,7 +171,7 @@
                         <p class="recipe-subtitle">Power Oatmeal is a high-calorie, ultralight backpacking breakfast designed to fuel long hiking days. It combines quick oats, peanut butter powder, milk powder, nuts, and fruit for a balanced mix of protein, complex carbohydrates, and fats.</p>
                         <div class="recipe-stats">
                             <span><i class="fas fa-clock"></i> 5 min</span>
-                            <span><i class="fas fa-weight"></i> 165g</span>
+                            <span><i class="fas fa-weight"></i> <span class="measure" data-kind="weight" data-g="165">165 g</span></span>
                             <span><i class="fas fa-fire"></i> 720 cal</span>
                             <span><i class="fas fa-signal"></i> Easy</span>
                         </div>
@@ -220,7 +200,7 @@
                                     <button class="scale-btn" onclick="scaleRecipe(2)">2x</button>
                                     <button class="scale-btn" onclick="scaleRecipe(3)">3x</button>
                                     <button class="scale-btn" onclick="scaleRecipe(4)">4x</button>
-                                    <input type="number" id="custom-scale" min="0.5" max="10" step="0.5" placeholder="Custom" onchange="scaleRecipe(this.value)">
+                                    <label>Custom servings <input type="number" id="custom-scale" min="0.5" max="10" step="0.5" onchange="scaleRecipe(this.value)"></label>
                                 </div>
                             </div>
                         </div>
@@ -288,9 +268,7 @@
 
                 <!-- Recipe Content -->
                 <div class="recipe-content">
-                    <section class="recipe-section">
-                        <h2>About This Recipe</h2>
-                        <p>Power Oatmeal is a high-calorie, ultralight backpacking breakfast designed to fuel long hiking days. It combines quick oats, peanut butter powder, milk powder, nuts, and fruit for a balanced mix of protein, complex carbohydrates, and fats. This meal provides sustained energy without feeling heavy and packs small for easy backcountry travel.</p>
+                    <section class="recipe-section"><h2>About</h2><p>Power Oatmeal is a high-calorie, ultralight backpacking breakfast designed to fuel long hiking days. It combines quick oats, peanut butter powder, milk powder, nuts, and fruit for a balanced mix of protein, complex carbohydrates, and fats. This meal provides sustained energy without feeling heavy and packs small for easy backcountry travel.</p>
                         
                         <div class="recipe-highlights">
                             <div class="highlight-item">
@@ -335,38 +313,30 @@
                                     <p>Perfect for cold mornings</p>
                                 </div>
                             </div>
-                        </div>
-                    </section>
-
-                    <section class="recipe-section">
-                        <h2>Ingredients</h2>
-                        <div class="ingredients-grid">
+                        </div></section>
+<section class="recipe-section"><h2>Ingredients</h2><div class="ingredients-grid">
                             <div class="ingredient-category">
                                 <h3>Main Ingredients</h3>
                                 <ul class="ingredients-list">
-                                    <li><strong>½ cup</strong> Quick oats</li>
-                                    <li><strong>2 tbsp</strong> Peanut butter powder</li>
-                                    <li><strong>2 tbsp</strong> Whole milk powder</li>
-                                    <li><strong>2 tbsp</strong> Chopped walnuts</li>
-                                    <li><strong>2 tbsp</strong> Raisins or dried cranberries</li>
-                                    <li><strong>1 tbsp</strong> Brown sugar</li>
-                                    <li><strong>1 tbsp</strong> Chia seeds</li>
-                                    <li><strong>½ tsp</strong> Cinnamon</li>
+                                    <li><strong><span class="measure" data-kind="volume" data-ml="120">120 ml</span></strong> Quick oats</li>
+                                    <li><strong><span class="measure" data-kind="volume" data-ml="30">30 ml</span></strong> Peanut butter powder</li>
+                                    <li><strong><span class="measure" data-kind="volume" data-ml="30">30 ml</span></strong> Whole milk powder</li>
+                                    <li><strong><span class="measure" data-kind="volume" data-ml="30">30 ml</span></strong> Chopped walnuts</li>
+                                    <li><strong><span class="measure" data-kind="volume" data-ml="30">30 ml</span></strong> Raisins or dried cranberries</li>
+                                    <li><strong><span class="measure" data-kind="volume" data-ml="15">15 ml</span></strong> Brown sugar</li>
+                                    <li><strong><span class="measure" data-kind="volume" data-ml="15">15 ml</span></strong> Chia seeds</li>
+                                    <li><strong><span class="measure" data-kind="volume" data-ml="2.5">2.5 ml</span></strong> Cinnamon</li>
                                     <li><strong>pinch</strong> Salt</li>
                                 </ul>
                             </div>
                             <div class="ingredient-category">
                                 <h3>Optional Luxury Ingredient</h3>
                                 <ul class="ingredients-list">
-                                    <li><strong>1 tbsp</strong> Butter powder for additional calories</li>
+                                    <li><strong><span class="measure" data-kind="volume" data-ml="15">15 ml</span></strong> Butter powder for additional calories</li>
                                 </ul>
                             </div>
-                        </div>
-                    </section>
-
-                    <section class="recipe-section">
-                        <h2>Prep Instructions (at home)</h2>
-                        <div class="instructions">
+                        </div></section>
+<section class="recipe-section"><h2>Prep at home</h2><div class="instructions">
                             <div class="instruction-step">
                                 <div class="step-number">1</div>
                                 <div class="step-content">
@@ -395,12 +365,8 @@
                                     <p>Label the bag with the meal name and cooking instructions.</p>
                                 </div>
                             </div>
-                        </div>
-                    </section>
-
-                    <section class="recipe-section">
-                        <h2>Cooking Instructions (on trail)</h2>
-                        <div class="instructions">
+                        </div></section>
+<section class="recipe-section"><h2>On the trail</h2><div class="instructions">
                             <div class="instruction-step">
                                 <div class="step-number">1</div>
                                 <div class="step-content">
@@ -432,12 +398,8 @@
                         </div>
                         <div class="recipe-note">
                             <p><strong>Adjust water depending on desired consistency.</strong></p>
-                        </div>
-                    </section>
-
-                    <section class="recipe-section">
-                        <h2>Tips & Variations</h2>
-                        <div class="tips-grid">
+                        </div></section>
+<section class="recipe-section"><h2>Tips</h2><div class="tips-grid">
                             <div class="tip-card">
                                 <i class="fas fa-seedling"></i>
                                 <h3>Use Quick Oats</h3>
@@ -468,12 +430,8 @@
                                 <h3>Soak Time</h3>
                                 <p>20-30 minutes for cold water preparation.</p>
                             </div>
-                        </div>
-                    </section>
-
-                    <section class="recipe-section">
-                        <h2>Storage & Shelf Life</h2>
-                        <div class="storage-info">
+                        </div></section>
+<section class="recipe-section"><h2>Storage</h2><div class="storage-info">
                             <div class="storage-item">
                                 <i class="fas fa-box"></i>
                                 <div>
@@ -500,49 +458,7 @@
                         </div>
                         <div class="recipe-note">
                             <p><strong>Because this recipe contains nuts and milk powder, long-term storage should be done with minimal oxygen exposure.</strong></p>
-                        </div>
-                    </section>
-
-                    <section class="recipe-section">
-                        <h2>Final Trail Summary</h2>
-                        <div class="recipe-highlights">
-                            <div class="highlight-item">
-                                <i class="fas fa-utensils"></i>
-                                <div>
-                                    <strong>Meal</strong>
-                                    <p>Power Oatmeal</p>
-                                </div>
-                            </div>
-                            <div class="highlight-item">
-                                <i class="fas fa-fire"></i>
-                                <div>
-                                    <strong>Calories</strong>
-                                    <p>~720 kcal</p>
-                                </div>
-                            </div>
-                            <div class="highlight-item">
-                                <i class="fas fa-weight"></i>
-                                <div>
-                                    <strong>Weight</strong>
-                                    <p>~5.8 oz</p>
-                                </div>
-                            </div>
-                            <div class="highlight-item">
-                                <i class="fas fa-list-ol"></i>
-                                <div>
-                                    <strong>Water Needed</strong>
-                                    <p>1 cup</p>
-                                </div>
-                            </div>
-                            <div class="highlight-item">
-                                <i class="fas fa-clock"></i>
-                                <div>
-                                    <strong>Ready In</strong>
-                                    <p>5 minutes</p>
-                                </div>
-                            </div>
-                        </div>
-                    </section>
+                        </div></section>
                 </div>
             </div>
         </div>
@@ -563,9 +479,9 @@
                 <article class="related-card">
                     <div class="related-image" style="background-image: url('images/marissa-grootes-ck0i9Dnjtj0-unsplash.jpg'); background-size: cover; background-position: center;">
                     </div>
-                    <h3>Power Oatmeal</h3>
-                    <p>High-energy breakfast option</p>
-                    <a href="power-oatmeal.html" class="btn btn-outline">View Recipe</a>
+                    <h3>Quinoa Breakfast Bowl</h3>
+                    <p>A lightweight breakfast built on dehydrated quinoa.</p>
+                    <a href="quinoa-breakfast-bowl.html" class="btn btn-outline">View Recipe</a>
                 </article>
                 <article class="related-card">
                     <div class="related-image" style="background-image: url('images/alina-fedorchenko-8YbwaNCRexI-unsplash.jpg'); background-size: cover; background-position: center;">
@@ -580,43 +496,7 @@
 
     
     <!-- Footer -->
-    <footer class="footer">
-        <div class="container">
-            <div class="footer-content">
-                <div class="footer-section">
-                    <div class="footer-logo">
-                        <i class="fas fa-feather-alt"></i>
-                        <span>FeatherMeals</span>
-                    </div>
-                    <p>Lightweight culinary adventures for the modern explorer</p>
-                </div>
-                
-                <div class="footer-section">
-                    <h4>Quick Links</h4>
-                    <ul>
-                        <li><a href="recipes.html">All Recipes</a></li>
-                        <li><a href="meal-planning.html">Meal Planning</a></li>
-                        <li><a href="gear.html">Gear Guide</a></li>
-                        <li><a href="about.html">About Us</a></li>
-                    </ul>
-                </div>
-                
-                <div class="footer-section">
-                    <h4>Newsletter</h4>
-                    <p>Stay in the loop!</p>
-                    <form class="newsletter-form">
-                        <input type="email" placeholder="Your email">
-                        <button type="submit" class="btn btn-primary">Subscribe</button>
-                    </form>
-                </div>
-            </div>
-            
-            <div class="footer-bottom">
-                <p>&copy; 2026 FeatherMeals. All rights reserved.</p>
-            <p class="footer-legal"><a href="affiliate-disclosure.html">Affiliate disclosure</a> · <a href="privacy.html">Privacy</a></p>
-            </div>
-        </div>
-    </footer>
+    
 
     <script>
         // Base recipe data for scaling
@@ -634,15 +514,15 @@
                 calorieDensity: 124
             },
             ingredients: [
-                { amount: 0.5, unit: "cup", name: "Quick oats" },
-                { amount: 2, unit: "tbsp", name: "Peanut butter powder" },
-                { amount: 2, unit: "tbsp", name: "Whole milk powder" },
-                { amount: 2, unit: "tbsp", name: "Chopped walnuts" },
-                { amount: 2, unit: "tbsp", name: "Dried cranberries" },
-                { amount: 1, unit: "tbsp", name: "Chopped almonds" },
-                { amount: 1, unit: "tsp", name: "Cinnamon" },
-                { amount: 1, unit: "tsp", name: "Vanilla powder" },
-                { amount: 1, unit: "cup", name: "Water (for rehydration)" }
+                { amount: 120.0, kind: "volume", name: "Quick oats" },
+                { amount: 30.0, kind: "volume", name: "Peanut butter powder" },
+                { amount: 30.0, kind: "volume", name: "Whole milk powder" },
+                { amount: 30.0, kind: "volume", name: "Chopped walnuts" },
+                { amount: 30.0, kind: "volume", name: "Dried cranberries" },
+                { amount: 15.0, kind: "volume", name: "Chopped almonds" },
+                { amount: 5.0, kind: "volume", name: "Cinnamon" },
+                { amount: 5.0, kind: "volume", name: "Vanilla powder" },
+                { amount: 240.0, kind: "volume", name: "Water (for rehydration)" }
             ],
             instructions: [
                 "At home: Combine all dry ingredients (except water) in a ziplock bag.",
@@ -681,28 +561,34 @@
         }
 
         function updateRecipeInfo() {
-            // Update weight
             const scaledWeight = Math.round(baseRecipe.weight * currentScale);
-            const weightOz = (scaledWeight / 28.35).toFixed(1);
-            document.querySelector('.recipe-stats span:nth-child(2)').innerHTML = 
-                `<i class="fas fa-weight"></i> ${scaledWeight}g`;
-            
-            // Update calories
             const scaledCalories = Math.round(baseRecipe.calories * currentScale);
-            document.querySelector('.recipe-stats span:nth-child(3)').innerHTML = 
-                `<i class="fas fa-fire"></i> ${scaledCalories} cal`;
-            
-            // Update trail weight
-            const trailWeightElement = document.querySelector('.info-item:nth-child(4) p');
-            trailWeightElement.textContent = `${weightOz} oz (${scaledWeight}g)`;
-            
-            // Update calories in nutrition
-            document.querySelector('.info-item:nth-child(5) p').textContent = `~${scaledCalories} kcal`;
-            
-            // Update nutrition values
-            document.querySelector('.nutrition-item:nth-child(1) p').textContent = `~${Math.round(baseRecipe.nutrition.protein * currentScale)}g`;
-            document.querySelector('.nutrition-item:nth-child(2) p').textContent = `~${Math.round(baseRecipe.nutrition.carbs * currentScale)}g`;
-            document.querySelector('.nutrition-item:nth-child(3) p').textContent = `~${Math.round(baseRecipe.nutrition.fat * currentScale)}g`;
+            document.querySelectorAll('.info-item').forEach(function (item) {
+                var label = item.querySelector('strong');
+                var p = item.querySelector('p');
+                if (!label || !p) return;
+                var name = label.textContent.toLowerCase();
+                if (name.indexOf('weight') !== -1) {
+                    p.innerHTML = '<span class="measure" data-kind="weight" data-g="' + scaledWeight + '">' + scaledWeight + ' g</span>';
+                } else if (name.indexOf('calorie') !== -1) {
+                    p.textContent = '~' + scaledCalories + ' kcal';
+                }
+            });
+            var stats = document.querySelectorAll('.recipe-stats span');
+            if (stats[1]) stats[1].innerHTML = '<i class="fas fa-weight" aria-hidden="true"></i> <span class="measure" data-kind="weight" data-g="' + scaledWeight + '">' + scaledWeight + ' g</span>';
+            if (stats[2]) stats[2].innerHTML = '<i class="fas fa-fire" aria-hidden="true"></i> ' + scaledCalories + ' cal';
+            document.querySelectorAll('.nutrition-item').forEach(function (item) {
+                var label = item.querySelector('strong');
+                var p = item.querySelector('p');
+                if (!label || !p) return;
+                var name = label.textContent.toLowerCase();
+                var value = null;
+                if (name.indexOf('protein') !== -1) value = baseRecipe.nutrition.protein;
+                else if (name.indexOf('carb') !== -1) value = baseRecipe.nutrition.carbs;
+                else if (name.indexOf('fat') !== -1) value = baseRecipe.nutrition.fat;
+                if (value !== null) p.textContent = '~' + Math.round(value * currentScale) + ' g';
+            });
+            if (window.featherUnits) window.featherUnits.refresh();
         }
 
         function updateIngredients() {
@@ -714,8 +600,15 @@
                     const scaledAmount = ingredient.amount * currentScale;
                     const formattedAmount = formatAmount(scaledAmount);
                     
-                    ingredients[index].innerHTML = 
-                        `<strong>${formattedAmount}</strong> ${ingredient.unit} ${ingredient.name}`;
+                    var scaled = ingredient.amount * currentScale;
+                    var amountHtml = String(scaled);
+                    if (ingredient.kind === "weight") {
+                        amountHtml = '<span class="measure" data-kind="weight" data-g="' + scaled + '">' + scaled + ' g</span>';
+                    } else if (ingredient.kind === "volume") {
+                        amountHtml = '<span class="measure" data-kind="volume" data-ml="' + scaled + '">' + scaled + ' ml</span>';
+                    }
+                    ingredients[index].innerHTML = '<strong>' + amountHtml + '</strong> ' + ingredient.name;
+                    if (window.featherUnits) window.featherUnits.refresh();
                     
                     // Add visual feedback
                     ingredients[index].classList.add('scaled-ingredient', 'updated');
@@ -765,27 +658,9 @@
     </script>
 
     <!-- Footer -->
-    <footer>
-        <div class="footer-container">
-            <div class="footer-content">
-                <div class="footer-section">
-                    <h3>FeatherMeals</h3>
-                    <p>Backcountry Culinary - Where trail cooking meets real food comfort.</p>
-                </div>
-                <div class="footer-section">
-                    <h3>Quick Links</h3>
-                    <ul>
-                        <li><a href="index.html">Home</a></li>
-                        <li><a href="recipes.html">Recipes</a></li>
-                        <li><a href="meal-planning.html">Meal Planning</a></li>
-                        <li><a href="gear.html">Gear</a></li>
-                    </ul>
-                </div>
-            </div>
-            <div class="footer-bottom">
-                <p>&copy; 2026 FeatherMeals. All rights reserved.</p>
-            </div>
-        </div>
-    </footer>
+    
+    <script src="site-chrome.js"></script>
+    <script src="units.js"></script>
+    <script src="script.js"></script>
 </body>
 </html>
