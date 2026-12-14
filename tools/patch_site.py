@@ -207,8 +207,21 @@ def add_schema(name: str, text: str) -> str:
     title = strip_tags(title_m.group(1)) if title_m else Path(name).stem
     desc_m = re.search(r'<meta name="description" content="([^"]*)"', text)
     desc = desc_m.group(1) if desc_m else title
-    ingredients = [strip_tags(li) for li in re.findall(r'<ul class="ingredients-list">(.*?)</ul>', text, re.S) for li in re.findall(r"<li[^>]*>(.*?)</li>", li, re.S)]
-    ingredients = [item for item in ingredients if item][:40]
+    ingredient_block = ""
+    section = re.search(r"<h2>\s*Ingredients\s*</h2>(.*?)(?:<h2>|$)", text, re.S | re.I)
+    if section:
+        ingredient_block = section.group(1)
+    else:
+        first = re.search(r'<ul class="ingredients-list">(.*?)</ul>', text, re.S)
+        ingredient_block = first.group(1) if first else ""
+    skip_notes = ("storage tip", "suitable jerky", "best cheeses", "optional serving items")
+    ingredients = []
+    for li in re.findall(r"<li[^>]*>(.*?)</li>", ingredient_block, re.S):
+        item = strip_tags(li)
+        if not item or item.lower().startswith(skip_notes):
+            continue
+        ingredients.append(item)
+    ingredients = ingredients[:40]
     steps = []
     for block in re.findall(r'class="step-content"[^>]*>\s*<h3>(.*?)</h3>\s*<p>(.*?)</p>', text, re.S):
         steps.append({

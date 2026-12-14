@@ -1825,6 +1825,16 @@ footer {
     border-bottom: none;
 }
 
+.notes-list {
+    list-style: disc;
+    padding-left: 1.25rem;
+    margin: 0.5rem 0 1rem;
+}
+
+.notes-list li {
+    margin-bottom: 0.65rem;
+}
+
 .ingredients-list strong {
     color: var(--primary-color);
     min-width: 80px;

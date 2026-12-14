@@ -155,7 +155,7 @@ RECIPES = [
         "dry_label": "7–9 hr drying",
         "trail_label": "15 min on trail",
         "difficulty": "Moderate",
-        "diet": "https://schema.org/GlutenFreeDiet",
+        "diet": "",
         "water_ml": 240,
         "water_text": "1 cup (240 ml) boiling water per serving",
         "cold_soak": "Cold soak is a backup, not the best bowl. Use the same 1 cup of cool water, tuck the bag somewhere warm, and wait 45–60 minutes. Eat it as soon as the rice gives. Do not let a meat meal sit in the sun.",
@@ -284,7 +284,7 @@ RECIPES = [
             "If you are packing for a week, an oxygen absorber in a mylar bag beats a thin sandwich bag. Coconut fat is the ingredient that ages first.",
         ],
         "trail_steps": [
-            ("Pour and stir", "Add 1 cup (240 ml) of boiling water per serving. Stir so the coconut chips are not stuck to the bottom in a lump."),
+            ("Pour and stir", "Add 1¼ cups (300 ml) of boiling water per serving. Stir so the coconut chips are not stuck to the bottom in a lump."),
             ("Rest", "Cover 10–12 minutes. Stir once halfway. The curry should look thick, not like soup and not like damp gravel."),
             ("Fix the texture", "Too thick: a spoon of water. Too thin: wait three more minutes with the lid off. Salt only after that. Cold-soak directions are in the note under the steps."),
         ],
@@ -357,7 +357,7 @@ RECIPES = [
             ("Cook the potato just through", "Dice the potato into pieces no bigger than a fingernail, skin on if you like the fiber. Boil until a piece is tender but not falling into mash, then drain and pat dry. Mashed potato dries into a horn that never rehydrates evenly."),
             ("Dry the meat at the meat setting", "Spread the blotted beef in a layer one crumble deep. Dry at 145°F (63°C). At 7 hours, cool a spoonful. The pieces should snap and a broken crumble should be the same color through the middle. Plan on 8–10 hours. Any bead of fat on the tray goes back to the towel, not into the bag."),
             ("Dry the vegetables milder", "Potatoes, onion, and pepper go on their own trays at 135°F (57°C) until a cooled potato cube snaps or, if it is a little leathery, shows no moist line when you break it. Often 7–9 hours."),
-            ("Bag without the oil", "Mix beef, potatoes, onion, pepper, paprika, garlic, pepper, and salt. The olive oil goes in a separate packet taped to the bag. Label it: scant 1 cup boiling water, 18 minutes, add oil."),
+            ("Bag without the oil", "Mix beef, potatoes, onion, pepper, paprika, garlic, pepper, and salt. The olive oil goes in a separate packet taped to the bag. Label it: 1 cup plus 1 tablespoon (260 ml) boiling water, 18 minutes, add oil."),
         ],
         "pack_steps": [
             "One bag per serving, oil packet on the outside.",
@@ -519,7 +519,7 @@ RECIPES = [
             ("Bag the dry half", "Noodles, vegetable matchsticks, tamari-lime chips, and the pinch of salt go in the meal bag. The peanut butter does not. Break the rice noodles so they fit the bag; long ribbons poke holes."),
         ],
         "pack_steps": [
-            "Noodle bag plus a dab of peanut butter you can measure. If several dinners share one tube, mark 1½ tablespoons on a piece of tape so you do not spend the whole tube on night one.",
+            "Noodle bag plus a dab of peanut butter you can measure. If several dinners share one tube, mark 2 tablespoons (32 g) on a piece of tape so you do not spend the whole tube on night one.",
             "Tamari in this recipe is the wheat-style soy sauce in the USDA row we used (tamari). If your bottle lists wheat and that matters for you, read the label. The grams stay the same.",
         ],
         "trail_steps": [
@@ -564,7 +564,7 @@ RECIPES = [
         "water_ml": 240,
         "water_text": "1 cup (240 ml) boiling water per serving",
         "cold_soak": "Do not cold-soak the eggs. They turn rubbery and they sit too long in a cool bag. This breakfast wants boiling water and a prompt spoon.",
-        "shelf": "Home-dried eggs are a short-keep food: two to four weeks in mylar, cool and dry, and less if the pack is hot. If you need a breakfast that waits in a resupply box for months, use commercial dried whole egg in the same 24 g neighborhood per serving and redo the calorie line from that jar. The potato and vegetables outlast the eggs.",
+        "shelf": "Home-dried eggs are a short-keep food: two to four weeks in mylar, cool and dry, and less if the pack is hot. If you need a breakfast that waits in a resupply box for months, use about 38 g of commercial dried whole egg per serving in place of the three fresh eggs and redo the calorie line from that jar. The potato and vegetables outlast the eggs.",
         "keywords": "dehydrated egg potato scramble, backpacking breakfast eggs, dried scrambled eggs",
         "related": [
             ("beef-potato-hash.html", "Beef & Potato Hash"),
@@ -600,7 +600,7 @@ RECIPES = [
         ],
         "pack_steps": [
             "One serving per bag. Keep it in the part of the pack that is not against your back on the hottest day, if you have a choice.",
-            "If you swap commercial dried egg, match the weight of your dried crumble from a test batch, or use about 36 g of dried whole egg in place of the three fresh eggs and recompute. The potato side of the recipe does not change.",
+            "If you swap commercial dried egg, match the weight of your dried crumble from a test batch, or use about 38 g of dried whole egg in place of the three fresh eggs and recompute. The potato side of the recipe does not change.",
         ],
         "trail_steps": [
             ("Boiling water over the crumble", "Add 1 cup (240 ml) of boiling water per serving. Stir. The egg should look like a soft scramble within a few minutes, and the potato needs the rest of the time."),
@@ -790,9 +790,7 @@ def head(recipe: dict, stats: dict) -> str:
     <meta name="twitter:title" content="{e(title)}">
     <meta name="twitter:description" content="{e(desc)}">
     <meta name="twitter:image" content="{SITE}/{recipe['image']}">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="fonts.css">
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" media="print" onload="this.media='all'">
     <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"></noscript>
@@ -919,7 +917,7 @@ def page(recipe: dict, stats: dict) -> str:
                     </section>
                     <section class="recipe-section">
                         <h2>Packing</h2>
-                        <ul class="ingredients-list">{packing}</ul>
+                        <ul class="notes-list">{packing}</ul>
                     </section>
                     <section class="recipe-section">
                         <h2>Trail Rehydration</h2>
@@ -929,7 +927,7 @@ def page(recipe: dict, stats: dict) -> str:
                     </section>
                     <section class="recipe-section">
                         <h2>Food Safety</h2>
-                        <ul class="ingredients-list">{safety}</ul>
+                        <ul class="notes-list">{safety}</ul>
                     </section>
                     <section class="recipe-section">
                         <h2>Tips</h2>
