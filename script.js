@@ -24,13 +24,17 @@ document.addEventListener('DOMContentLoaded', function() {
 // Setup all event listeners
 function setupEventListeners() {
     // Navigation toggle
-    navToggle.addEventListener('click', toggleMobileMenu);
+    if (navToggle) {
+        navToggle.addEventListener('click', toggleMobileMenu);
+    }
     
     // Close mobile menu when clicking on a link
     document.querySelectorAll('.nav-menu a').forEach(link => {
         link.addEventListener('click', () => {
+            if (!navMenu || !navToggle) return;
             navMenu.classList.remove('active');
             navToggle.classList.remove('active');
+            navToggle.setAttribute('aria-expanded', 'false');
         });
     });
     
@@ -40,11 +44,13 @@ function setupEventListeners() {
     }
     
     // Close popup when clicking outside
-    emailPopup.addEventListener('click', function(e) {
-        if (e.target === emailPopup) {
-            closePopup();
-        }
-    });
+    if (emailPopup) {
+        emailPopup.addEventListener('click', function(e) {
+            if (e.target === emailPopup) {
+                closePopup();
+            }
+        });
+    }
     
     // Newsletter form in footer
     const newsletterForm = document.querySelector('.newsletter-form');
@@ -54,7 +60,7 @@ function setupEventListeners() {
     
     // Escape key to close popup
     document.addEventListener('keydown', function(e) {
-        if (e.key === 'Escape' && emailPopup.classList.contains('active')) {
+        if (e.key === 'Escape' && emailPopup && emailPopup.classList.contains('active')) {
             closePopup();
         }
     });
@@ -270,8 +276,10 @@ function showNotification(message, type = 'info') {
 
 // Toggle mobile menu
 function toggleMobileMenu() {
-    navMenu.classList.toggle('active');
-    navToggle.classList.toggle('active');
+    if (!navMenu || !navToggle) return;
+    const open = navMenu.classList.toggle('active');
+    navToggle.classList.toggle('active', open);
+    navToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
 }
 
 // Setup smooth scrolling for anchor links
@@ -482,16 +490,20 @@ function trackEvent(eventName, properties = {}) {
 }
 
 // Track popup views
-emailPopup.addEventListener('click', function() {
-    if (this.classList.contains('active')) {
-        trackEvent('popup_viewed');
-    }
-});
+if (emailPopup) {
+    emailPopup.addEventListener('click', function() {
+        if (this.classList.contains('active')) {
+            trackEvent('popup_viewed');
+        }
+    });
+}
 
 // Track form submissions
-emailForm.addEventListener('submit', function() {
-    trackEvent('email_form_submitted');
-});
+if (emailForm) {
+    emailForm.addEventListener('submit', function() {
+        trackEvent('email_form_submitted');
+    });
+}
 
 // Performance monitoring
 window.addEventListener('load', function() {

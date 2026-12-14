@@ -1,0 +1,62 @@
+{
+  "chicken-burrito-bowl": {
+    "kcal": 699,
+    "packed_g": 175,
+    "ounces": 6.16,
+    "kcal_per_oz": 113,
+    "protein": 53.5,
+    "fat": 15.3,
+    "carb": 88.6,
+    "fiber": 14.5
+  },
+  "red-lentil-curry": {
+    "kcal": 636,
+    "packed_g": 156,
+    "ounces": 5.51,
+    "kcal_per_oz": 115,
+    "protein": 25.3,
+    "fat": 17.7,
+    "carb": 98.3,
+    "fiber": 12.5
+  },
+  "beef-potato-hash": {
+    "kcal": 466,
+    "packed_g": 109,
+    "ounces": 3.85,
+    "kcal_per_oz": 121,
+    "protein": 38.2,
+    "fat": 14.7,
+    "carb": 45.3,
+    "fiber": 6.5
+  },
+  "creamy-mushroom-pasta": {
+    "kcal": 543,
+    "packed_g": 144,
+    "ounces": 5.08,
+    "kcal_per_oz": 107,
+    "protein": 28.6,
+    "fat": 5.4,
+    "carb": 95.0,
+    "fiber": 4.8
+  },
+  "thai-peanut-noodles": {
+    "kcal": 539,
+    "packed_g": 130,
+    "ounces": 4.59,
+    "kcal_per_oz": 117,
+    "protein": 13.6,
+    "fat": 17.1,
+    "carb": 84.3,
+    "fiber": 4.9
+  },
+  "egg-potato-scramble": {
+    "kcal": 436,
+    "packed_g": 95,
+    "ounces": 3.35,
+    "kcal_per_oz": 130,
+    "protein": 26.8,
+    "fat": 19.7,
+    "carb": 37.9,
+    "fiber": 5.1
+  }
+}

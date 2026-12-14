@@ -6,8 +6,8 @@
     <title>Meal Planning Tool - FeatherMeals: Backcountry Culinary</title>
     <meta name="description" content="Interactive backpacking meal planning calculator. Calculate daily calorie needs based on your body metrics, trip details, and hiking conditions.">
     <link rel="stylesheet" href="styles.css">
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"></noscript>
     <style>
         body {
             background: linear-gradient(135deg, #1e3a8a 0%, #2d3748 25%, #4a5568 50%, #667eea 75%, #764ba2 100%);
@@ -1895,8 +1895,21 @@
             }
         }
     </style>
+    <link rel="canonical" href="https://seorank865.github.io/FeatherMeals/meal-planning.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="FeatherMeals">
+    <meta property="og:title" content="Meal Planning Tool - FeatherMeals: Backcountry Culinary">
+    <meta property="og:description" content="Estimate hiking calories with Mifflin-St Jeor, miles, and elevation, then compare them with the meals you plan to carry.">
+    <meta property="og:url" content="https://seorank865.github.io/FeatherMeals/meal-planning.html">
+    <meta property="og:image" content="https://seorank865.github.io/FeatherMeals/images/photo-1557786372-6523bff1f99b.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Meal Planning Tool - FeatherMeals: Backcountry Culinary">
+    <meta name="twitter:description" content="Estimate hiking calories with Mifflin-St Jeor, miles, and elevation, then compare them with the meals you plan to carry.">
+    <meta name="twitter:image" content="https://seorank865.github.io/FeatherMeals/images/photo-1557786372-6523bff1f99b.jpg">
+    <link rel="stylesheet" href="fonts.css">
 </head>
 <body>
+    <a class="skip-link" href="#content">Skip to content</a>
     <!-- Navigation -->
     <nav class="navbar">
         <div class="nav-container">
@@ -1912,11 +1925,11 @@
                 <li><a href="gear.html">Gear</a></li>
                 <li><a href="about.html">About</a></li>
             </ul>
-            <div class="nav-toggle">
+            <button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false">
                 <span></span>
                 <span></span>
                 <span></span>
-            </div>
+            </button>
         </div>
     </nav>
 
@@ -1939,7 +1952,7 @@
     </section>
 
     <!-- Main Content -->
-    <main class="meal-planning-container">
+    <main id="content" class="meal-planning-container">
         <!-- Information Section -->
         <section class="planning-section">
             <h2><i class="fas fa-calculator"></i> Meal Planning Calculator</h2>
@@ -2171,7 +2184,8 @@
                 </div>
             </div>
             <div class="footer-bottom">
-                <p>&copy; 2024 FeatherMeals. All rights reserved.</p>
+                <p>&copy; 2026 FeatherMeals. All rights reserved.</p>
+            <p class="footer-legal"><a href="affiliate-disclosure.html">Affiliate disclosure</a> · <a href="privacy.html">Privacy</a></p>
             </div>
         </div>
     </footer>
@@ -2440,7 +2454,12 @@
             'backcountry-wraps': { name: 'Backcountry Wraps', calories: 710 },
             'energy-bites': { name: 'Energy Bites', calories: 165 },
             'mac-cheese': { name: 'Trail Mac & Cheese', calories: 720 },
-            'lentil-curry': { name: 'Red Lentil Curry', calories: 700 },
+            'lentil-curry': { name: 'Red Lentil Curry', calories: 636 },
+            'chicken-burrito': { name: 'Chicken Burrito Bowl', calories: 699 },
+            'beef-hash': { name: 'Beef & Potato Hash', calories: 466 },
+            'mushroom-pasta': { name: 'Creamy Mushroom Pasta', calories: 543 },
+            'thai-noodles': { name: 'Thai Peanut Noodles', calories: 539 },
+            'egg-scramble': { name: 'Egg & Potato Scramble', calories: 436 },
             'coffee-cake': { name: 'Trail Coffee Cake', calories: 430 },
             'trail-mix': { name: 'Trail Mix', calories: 200 },
             'bbq-trail-sauce': { name: 'BBQ Trail Sauce', calories: 95 }
@@ -2869,6 +2888,11 @@
                 'energy-bites': 'snack',
                 'mac-cheese': 'dinner',
                 'lentil-curry': 'dinner',
+                'chicken-burrito': 'dinner',
+                'beef-hash': 'dinner',
+                'mushroom-pasta': 'dinner',
+                'thai-noodles': 'dinner',
+                'egg-scramble': 'breakfast',
                 'coffee-cake': 'breakfast',
                 'trail-mix': 'snack',
                 'bbq-trail-sauce': 'snack'
@@ -2883,7 +2907,12 @@
                 'backcountry-wraps': '5.5 oz',
                 'energy-bites': '2.8 oz',
                 'mac-cheese': '4.5 oz',
-                'lentil-curry': '4.2 oz',
+                'lentil-curry': '5.5 oz',
+                'chicken-burrito': '6.2 oz',
+                'beef-hash': '3.8 oz',
+                'mushroom-pasta': '5.1 oz',
+                'thai-noodles': '4.6 oz',
+                'egg-scramble': '3.4 oz',
                 'coffee-cake': '3.2 oz',
                 'trail-mix': '3.5 oz',
                 'bbq-trail-sauce': '0.9 oz'
@@ -3002,6 +3031,11 @@
                 'energy-bites': 'images/marissa-grootes-ck0i9Dnjtj0-unsplash.jpg',
                 'mac-cheese': 'images/dan-edwards-KwnMOxpHLE4-unsplash.jpg',
                 'lentil-curry': 'images/dan-edwards-KwnMOxpHLE4-unsplash.jpg',
+                'chicken-burrito': 'images/dan-edwards-KwnMOxpHLE4-unsplash.jpg',
+                'beef-hash': 'images/m-b-Tr-faG4v38w-unsplash.jpg',
+                'mushroom-pasta': 'images/neom-0SUho_B0nus-unsplash.jpg',
+                'thai-noodles': 'images/marissa-grootes-ck0i9Dnjtj0-unsplash.jpg',
+                'egg-scramble': 'images/dariusz-sankowski-3OiYMgDKJ6k-unsplash.jpg',
                 'coffee-cake': 'images/marissa-grootes-ck0i9Dnjtj0-unsplash.jpg',
                 'trail-mix': 'images/m-b-Tr-faG4v38w-unsplash.jpg',
                 'bbq-trail-sauce': 'images/dariusz-sankowski-3OiYMgDKJ6k-unsplash.jpg'
@@ -3016,7 +3050,12 @@
                 'backcountry-wraps': '8 oz',
                 'energy-bites': '2 oz',
                 'mac-cheese': '5.5 oz',
-                'lentil-curry': '6 oz',
+                'lentil-curry': '5.5 oz',
+                'chicken-burrito': '6.2 oz',
+                'beef-hash': '3.8 oz',
+                'mushroom-pasta': '5.1 oz',
+                'thai-noodles': '4.6 oz',
+                'egg-scramble': '3.4 oz',
                 'coffee-cake': '3 oz',
                 'trail-mix': '1 oz',
                 'bbq-trail-sauce': '0.9 oz'
@@ -3031,7 +3070,12 @@
                 'backcountry-wraps': '<span class="feature">No-Cook</span> <span class="feature">Versatile</span>',
                 'energy-bites': '<span class="feature">Compact</span> <span class="feature">Snack</span>',
                 'mac-cheese': '<span class="feature">Comfort Food</span> <span class="feature">Hearty</span>',
-                'lentil-curry': '<span class="feature">Warming</span> <span class="feature">Protein-Rich</span>',
+                'lentil-curry': '<span class="feature">Warming</span> <span class="feature">Vegetarian</span>',
+                'chicken-burrito': '<span class="feature">High Protein</span> <span class="feature">Dinner</span>',
+                'beef-hash': '<span class="feature">Hot water</span> <span class="feature">Lean beef</span>',
+                'mushroom-pasta': '<span class="feature">Vegetarian</span> <span class="feature">Comfort</span>',
+                'thai-noodles': '<span class="feature">Cold soak</span> <span class="feature">Vegetarian</span>',
+                'egg-scramble': '<span class="feature">Breakfast</span> <span class="feature">Savory</span>',
                 'coffee-cake': '<span class="feature">Treat</span> <span class="feature">Special</span>',
                 'trail-mix': '<span class="feature">Customizable</span> <span class="feature">Energy Boost</span>',
                 'bbq-trail-sauce': '<span class="feature">No-Cook</span> <span class="feature">Lightweight</span>'
@@ -3053,7 +3097,12 @@
                 'backcountry-wraps': 'Easy-to-prepare wraps with tortillas, beans, and cheese for quick trail meals.',
                 'energy-bites': 'Compact energy bites made from dates, nuts, and seeds for quick snacks.',
                 'mac-cheese': 'Comforting mac and cheese with real bacon bits for satisfying dinner after long days.',
-                'lentil-curry': 'Spicy red lentil curry with rice for warming meal in cold weather.',
+                'lentil-curry': 'Red lentils and rice with coconut milk dried into a spiced sheet. About 636 kcal and 156 g.',
+                'chicken-burrito': 'Chicken, rice, and black beans with a dried salsa sheet. About 699 kcal and 175 g.',
+                'beef-hash': 'Lean beef and potatoes, hot water only. About 466 kcal and 109 g.',
+                'mushroom-pasta': 'Short pasta, mushrooms, and nonfat milk powder. About 543 kcal and 144 g.',
+                'thai-noodles': 'Rice noodles with peanut butter stirred in after they soften. About 539 kcal and 130 g.',
+                'egg-scramble': 'Firm scrambled eggs dried with potato. About 436 kcal and 95 g. Hot water only.',
                 'coffee-cake': 'Sweet coffee cake for dessert or special breakfast treat.',
                 'trail-mix': 'Customizable trail mix with nuts, dried fruits, and chocolate for energy boosts.'
             };
@@ -3465,7 +3514,12 @@
                 'backcountry-wraps': 710,
                 'energy-bites': 165,
                 'mac-cheese': 720,
-                'lentil-curry': 700,
+                'lentil-curry': 636,
+                'chicken-burrito': 699,
+                'beef-hash': 466,
+                'mushroom-pasta': 543,
+                'thai-noodles': 539,
+                'egg-scramble': 436,
                 'coffee-cake': 430,
                 'trail-mix': 200
             };
@@ -4050,6 +4104,34 @@
                     { name: 'Dill Weed', quantity: 0.5, unit: 'tsp' },
                     { name: 'Salt/Pepper Blend', quantity: 1, unit: 'tbsp' },
                     { name: 'Smoked Paprika', quantity: 0.5, unit: 'tsp' }
+                ],
+                'chicken-burrito': [
+                    { name: 'Chicken Breast', quantity: 5, unit: 'oz' },
+                    { name: 'Instant Rice', quantity: 0.33, unit: 'cup' },
+                    { name: 'Black Beans', quantity: 0.5, unit: 'cup' },
+                    { name: 'Cheddar', quantity: 1, unit: 'tbsp' },
+                    { name: 'Salsa', quantity: 0.25, unit: 'cup' }
+                ],
+                'beef-hash': [
+                    { name: '93% Lean Ground Beef', quantity: 6, unit: 'oz' },
+                    { name: 'Potato', quantity: 1, unit: 'medium' },
+                    { name: 'Onion', quantity: 0.25, unit: 'onion' }
+                ],
+                'mushroom-pasta': [
+                    { name: 'Small Pasta', quantity: 1, unit: 'cup' },
+                    { name: 'Mushrooms', quantity: 1, unit: 'handful' },
+                    { name: 'Nonfat Dry Milk', quantity: 3, unit: 'tbsp' },
+                    { name: 'Parmesan', quantity: 2, unit: 'tbsp' }
+                ],
+                'thai-noodles': [
+                    { name: 'Rice Noodles', quantity: 3, unit: 'oz' },
+                    { name: 'Peanut Butter', quantity: 2, unit: 'tbsp' },
+                    { name: 'Tamari', quantity: 1.5, unit: 'tsp' }
+                ],
+                'egg-scramble': [
+                    { name: 'Eggs', quantity: 3, unit: 'count' },
+                    { name: 'Potato', quantity: 1, unit: 'medium' },
+                    { name: 'Cheddar', quantity: 1, unit: 'tbsp' }
                 ],
                 'custom': [
                     { name: 'Custom Ingredients', quantity: 1, unit: 'portion' }
