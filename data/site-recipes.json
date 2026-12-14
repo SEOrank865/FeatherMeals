@@ -1,0 +1,130 @@
+{
+  "recipes": [
+    {
+      "id": "chicken-burrito-bowl",
+      "name": "Chicken Burrito Bowl",
+      "category": "dinner",
+      "kcal": 699,
+      "grams": 175,
+      "protein": 53.5,
+      "fat": 15.3,
+      "carb": 88.6,
+      "href": "chicken-burrito-bowl.html",
+      "source": "USDA per-serving totals in docs/nutrition-calculations.md"
+    },
+    {
+      "id": "red-lentil-curry",
+      "name": "Red Lentil Curry",
+      "category": "dinner",
+      "kcal": 636,
+      "grams": 156,
+      "protein": 25.3,
+      "fat": 17.7,
+      "carb": 98.3,
+      "href": "red-lentil-curry.html",
+      "source": "USDA per-serving totals in docs/nutrition-calculations.md"
+    },
+    {
+      "id": "beef-potato-hash",
+      "name": "Beef & Potato Hash",
+      "category": "dinner",
+      "kcal": 466,
+      "grams": 109,
+      "protein": 38.2,
+      "fat": 14.7,
+      "carb": 45.3,
+      "href": "beef-potato-hash.html",
+      "source": "USDA per-serving totals in docs/nutrition-calculations.md"
+    },
+    {
+      "id": "creamy-mushroom-pasta",
+      "name": "Creamy Mushroom Pasta",
+      "category": "dinner",
+      "kcal": 543,
+      "grams": 144,
+      "protein": 28.6,
+      "fat": 5.4,
+      "carb": 95.0,
+      "href": "creamy-mushroom-pasta.html",
+      "source": "USDA per-serving totals in docs/nutrition-calculations.md"
+    },
+    {
+      "id": "thai-peanut-noodles",
+      "name": "Thai Peanut Noodles",
+      "category": "dinner",
+      "kcal": 539,
+      "grams": 130,
+      "protein": 13.6,
+      "fat": 17.1,
+      "carb": 84.3,
+      "href": "thai-peanut-noodles.html",
+      "source": "USDA per-serving totals in docs/nutrition-calculations.md"
+    },
+    {
+      "id": "egg-potato-scramble",
+      "name": "Egg & Potato Scramble",
+      "category": "breakfast",
+      "kcal": 436,
+      "grams": 95,
+      "protein": 26.8,
+      "fat": 19.7,
+      "carb": 37.9,
+      "href": "egg-potato-scramble.html",
+      "source": "USDA per-serving totals in docs/nutrition-calculations.md"
+    },
+    {
+      "id": "power-oatmeal",
+      "name": "Power Oatmeal",
+      "category": "breakfast",
+      "kcal": 720,
+      "grams": 165,
+      "href": "power-oatmeal.html",
+      "source": "Calories and weight as published on the Power Oatmeal page. Not recomputed from the ingredient library."
+    },
+    {
+      "id": "backcountry-wraps",
+      "name": "Backcountry Wraps",
+      "category": "lunch",
+      "kcal": 710,
+      "grams": 227,
+      "href": "backcountry-wraps.html",
+      "source": "Calories from the existing meal planner. Weight is the 8 oz figure that planner showed."
+    },
+    {
+      "id": "trail-mac-cheese",
+      "name": "Trail Mac & Cheese",
+      "category": "dinner",
+      "kcal": 720,
+      "grams": 156,
+      "href": "trail-mac-cheese.html",
+      "source": "Calories from the existing meal planner. Weight is the 5.5 oz figure that planner showed."
+    },
+    {
+      "id": "quinoa-breakfast-bowl",
+      "name": "Quinoa Breakfast Bowl",
+      "category": "breakfast",
+      "kcal": 485,
+      "grams": 170,
+      "href": "quinoa-breakfast-bowl.html",
+      "source": "Calories from the existing meal planner. Weight is the 6 oz figure that planner showed."
+    },
+    {
+      "id": "coffee-cake",
+      "name": "Trail Coffee Cake",
+      "category": "breakfast",
+      "kcal": 430,
+      "grams": 85,
+      "href": "coffee-cake.html",
+      "source": "Calories from the existing meal planner. Weight is the 3 oz figure that planner showed."
+    },
+    {
+      "id": "trail-mix-energy-bites",
+      "name": "Trail Mix Energy Bites",
+      "category": "snack",
+      "kcal": 165,
+      "grams": 57,
+      "href": "trail-mix-energy-bites.html",
+      "source": "Calories from the existing meal planner. Weight is the 2 oz figure that planner showed."
+    }
+  ]
+}

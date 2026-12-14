@@ -1,0 +1,223 @@
+.planner-page {
+    padding: 6.5rem 0 4rem;
+    background: var(--bg-light);
+}
+
+.planner-page h1 {
+    font-family: var(--font-heading);
+    font-size: 2.6rem;
+    line-height: 1.15;
+    margin-bottom: 0.5rem;
+}
+
+.planner-lead {
+    max-width: 42rem;
+    color: var(--text-light);
+    margin-bottom: 1.5rem;
+}
+
+.planner-grid {
+    display: grid;
+    gap: 1.25rem;
+}
+
+.planner-card {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: var(--shadow-sm);
+    padding: 1.25rem 1.35rem 1.4rem;
+}
+
+.planner-card h2 {
+    font-family: var(--font-heading);
+    font-size: 1.55rem;
+    margin-bottom: 0.35rem;
+}
+
+.planner-card .hint {
+    color: var(--text-light);
+    font-size: 0.95rem;
+    margin-bottom: 1rem;
+}
+
+.field-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 0.75rem;
+}
+
+.field-row label,
+.builder-line label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.field-row input,
+.field-row select,
+.builder-line input,
+.builder-line select,
+.meal-add select,
+.meal-add input {
+    font: inherit;
+    font-weight: 400;
+    padding: 0.45rem 0.55rem;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--text-dark);
+}
+
+.readout {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 0.75rem;
+    margin-top: 1rem;
+}
+
+.readout div {
+    background: #f4efe4;
+    border-radius: 8px;
+    padding: 0.7rem 0.8rem;
+}
+
+.readout strong {
+    display: block;
+    font-family: var(--font-heading);
+    font-size: 1.35rem;
+}
+
+.readout span {
+    color: var(--text-light);
+    font-size: 0.8rem;
+}
+
+.day-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+}
+
+.meal-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0.65rem 0;
+    padding-top: 0.65rem;
+    border-top: 1px solid var(--border-color);
+}
+
+.meal-row label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.meal-row label input {
+    width: 5.5rem;
+    font: inherit;
+    font-weight: 400;
+    padding: 0.4rem 0.5rem;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+}
+
+.meal-row .meal-stats {
+    margin-left: auto;
+    white-space: nowrap;
+}
+
+.builder-line {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) 100px 150px auto;
+    gap: 0.6rem;
+    align-items: end;
+    margin-bottom: 0.5rem;
+}
+
+.meal-add {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: end;
+    margin-top: 0.75rem;
+}
+
+.balance {
+    margin-top: 0.75rem;
+    font-weight: 600;
+}
+
+.balance.short { color: #9b2c2c; }
+.balance.ok { color: #276749; }
+.balance.over { color: #975a16; }
+
+.btn-small {
+    padding: 0.4rem 0.7rem;
+    font-size: 0.85rem;
+}
+
+.planner-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 0.5rem;
+}
+
+.library-table,
+.totals-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+}
+
+.library-table th,
+.library-table td,
+.totals-table th,
+.totals-table td {
+    text-align: left;
+    padding: 0.4rem 0.35rem;
+    border-bottom: 1px solid var(--border-color);
+    vertical-align: top;
+}
+
+.library-table th {
+    font-size: 0.78rem;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--text-light);
+}
+
+.search-line {
+    margin-bottom: 0.75rem;
+}
+
+.search-line input {
+    width: 100%;
+    font: inherit;
+    padding: 0.55rem 0.7rem;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+}
+
+.ingredient-note {
+    color: var(--text-light);
+    font-weight: 400;
+}
+
+@media (max-width: 720px) {
+    .builder-line {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .meal-row .meal-stats {
+        margin-left: 0;
+    }
+}

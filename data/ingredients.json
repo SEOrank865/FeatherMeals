@@ -1,0 +1,502 @@
+{
+  "residualMoisture": 0.05,
+  "basis": "Values are per 100 g from USDA FoodData Central. Kilojoule energy from SR Legacy was converted with 1 kcal = 4.184 kJ. Dried packed weight = start grams \u00d7 (1 \u2212 water%) / 0.95. Pack-as-is foods keep the gram weight you enter.",
+  "ingredients": [
+    {
+      "id": "chicken_raw",
+      "name": "Chicken, breast, boneless, skinless, raw",
+      "fdcId": 2646170,
+      "category": "Meat",
+      "defaultMode": "dry",
+      "per100g": {
+        "kcal": 106.03,
+        "protein": 22.52,
+        "fat": 1.93,
+        "carbohydrate": 0.0,
+        "fiber": 0.0,
+        "water": 74.78
+      },
+      "note": "Cook to 165\u00b0F before drying. Calories follow the raw breast; drying removes water."
+    },
+    {
+      "id": "rice_instant",
+      "name": "Rice, white, long-grain, precooked or instant, enriched, dry",
+      "fdcId": 169709,
+      "category": "Grains",
+      "defaultMode": "pack",
+      "per100g": {
+        "kcal": 380.26,
+        "protein": 7.82,
+        "fat": 0.94,
+        "carbohydrate": 82.32,
+        "fiber": 1.9,
+        "water": 8.38
+      },
+      "note": ""
+    },
+    {
+      "id": "beans",
+      "name": "Beans, black, mature seeds, cooked, boiled, without salt",
+      "fdcId": 173735,
+      "category": "Legumes",
+      "defaultMode": "dry",
+      "per100g": {
+        "kcal": 131.93,
+        "protein": 8.86,
+        "fat": 0.54,
+        "carbohydrate": 23.71,
+        "fiber": 8.7,
+        "water": 65.74
+      },
+      "note": ""
+    },
+    {
+      "id": "cheddar",
+      "name": "Cheese, cheddar",
+      "fdcId": 328637,
+      "category": "Dairy and eggs",
+      "defaultMode": "dry",
+      "per100g": {
+        "kcal": 408.7,
+        "protein": 23.3,
+        "fat": 34.0,
+        "carbohydrate": 2.44,
+        "fiber": 0.0,
+        "water": 36.6
+      },
+      "note": "Fat shortens shelf life. Freeze-dried cheddar keeps longer."
+    },
+    {
+      "id": "salsa",
+      "name": "Sauce, salsa, ready-to-serve",
+      "fdcId": 746777,
+      "category": "Sauces",
+      "defaultMode": "dry",
+      "per100g": {
+        "kcal": 29.16,
+        "protein": 1.44,
+        "fat": 0.19,
+        "carbohydrate": 6.74,
+        "fiber": 1.8,
+        "water": 89.3
+      },
+      "note": ""
+    },
+    {
+      "id": "pepper",
+      "name": "Peppers, sweet, green, raw",
+      "fdcId": 170427,
+      "category": "Vegetables",
+      "defaultMode": "dry",
+      "per100g": {
+        "kcal": 20.08,
+        "protein": 0.86,
+        "fat": 0.17,
+        "carbohydrate": 4.64,
+        "fiber": 1.7,
+        "water": 93.89
+      },
+      "note": ""
+    },
+    {
+      "id": "onion",
+      "name": "Onions, raw",
+      "fdcId": 170000,
+      "category": "Vegetables",
+      "defaultMode": "dry",
+      "per100g": {
+        "kcal": 39.67,
+        "protein": 1.1,
+        "fat": 0.1,
+        "carbohydrate": 9.34,
+        "fiber": 1.7,
+        "water": 89.11
+      },
+      "note": ""
+    },
+    {
+      "id": "chili",
+      "name": "Spices, chili powder",
+      "fdcId": 171319,
+      "category": "Spices",
+      "defaultMode": "pack",
+      "per100g": {
+        "kcal": 281.79,
+        "protein": 13.46,
+        "fat": 14.28,
+        "carbohydrate": 49.7,
+        "fiber": 34.8,
+        "water": 10.75
+      },
+      "note": ""
+    },
+    {
+      "id": "cumin",
+      "name": "Spices, cumin seed",
+      "fdcId": 170923,
+      "category": "Spices",
+      "defaultMode": "pack",
+      "per100g": {
+        "kcal": 374.52,
+        "protein": 17.81,
+        "fat": 22.27,
+        "carbohydrate": 44.24,
+        "fiber": 10.5,
+        "water": 8.06
+      },
+      "note": ""
+    },
+    {
+      "id": "garlic",
+      "name": "Spices, garlic powder",
+      "fdcId": 171325,
+      "category": "Spices",
+      "defaultMode": "pack",
+      "per100g": {
+        "kcal": 331.26,
+        "protein": 16.55,
+        "fat": 0.73,
+        "carbohydrate": 72.73,
+        "fiber": 9.0,
+        "water": 6.45
+      },
+      "note": ""
+    },
+    {
+      "id": "oil",
+      "name": "Oil, olive, salad or cooking",
+      "fdcId": 171413,
+      "category": "Fats",
+      "defaultMode": "pack",
+      "per100g": {
+        "kcal": 884.08,
+        "protein": 0.0,
+        "fat": 100.0,
+        "carbohydrate": 0.0,
+        "fiber": 0.0,
+        "water": 0.0
+      },
+      "note": "Packed as oil, not dried."
+    },
+    {
+      "id": "lentils",
+      "name": "Lentils, pink or red, raw",
+      "fdcId": 174284,
+      "category": "Legumes",
+      "defaultMode": "dry",
+      "per100g": {
+        "kcal": 358.03,
+        "protein": 23.91,
+        "fat": 2.17,
+        "carbohydrate": 63.1,
+        "fiber": 10.8,
+        "water": 7.82
+      },
+      "note": "Cook, then dry. The bag weight is a bit under the dry-lentil weight because the target is about 5% water left."
+    },
+    {
+      "id": "coconut",
+      "name": "Nuts, coconut milk, canned (liquid expressed from grated meat and water)",
+      "fdcId": 170173,
+      "category": "Sauces",
+      "defaultMode": "dry",
+      "per100g": {
+        "kcal": 197.0,
+        "protein": 2.02,
+        "fat": 21.33,
+        "carbohydrate": 2.81,
+        "fiber": 0.0,
+        "water": 72.88
+      },
+      "note": "Unsweetened canned coconut milk, dried into a sheet. Not sweetened cream of coconut."
+    },
+    {
+      "id": "curry",
+      "name": "Spices, curry powder",
+      "fdcId": 170924,
+      "category": "Spices",
+      "defaultMode": "pack",
+      "per100g": {
+        "kcal": 324.81,
+        "protein": 14.29,
+        "fat": 14.01,
+        "carbohydrate": 55.83,
+        "fiber": 53.2,
+        "water": 8.8
+      },
+      "note": ""
+    },
+    {
+      "id": "beef_raw",
+      "name": "Beef, ground, 93% lean meat / 7% fat, raw",
+      "fdcId": 173110,
+      "category": "Meat",
+      "defaultMode": "dry",
+      "per100g": {
+        "kcal": 152.25,
+        "protein": 20.85,
+        "fat": 7.0,
+        "carbohydrate": 0.0,
+        "fiber": 0.0,
+        "water": 71.72
+      },
+      "note": "Use this only if you count the raw meat, including fat you might pour off."
+    },
+    {
+      "id": "beef_cooked",
+      "name": "Beef, ground, 93% lean meat / 7% fat, patty, cooked, pan-broiled",
+      "fdcId": 174753,
+      "category": "Meat",
+      "defaultMode": "dry",
+      "per100g": {
+        "kcal": 181.64,
+        "protein": 25.56,
+        "fat": 8.01,
+        "carbohydrate": 0.06,
+        "fiber": 0.0,
+        "water": 65.29
+      },
+      "note": "Pan-broiled 93% lean. Cook to 160\u00b0F, blot, then dry. This is the row the hash recipe uses."
+    },
+    {
+      "id": "potato",
+      "name": "Potatoes, flesh and skin, raw",
+      "fdcId": 170026,
+      "category": "Vegetables",
+      "defaultMode": "dry",
+      "per100g": {
+        "kcal": 76.96,
+        "protein": 2.05,
+        "fat": 0.09,
+        "carbohydrate": 17.49,
+        "fiber": 2.1,
+        "water": 79.25
+      },
+      "note": ""
+    },
+    {
+      "id": "paprika",
+      "name": "Spices, paprika",
+      "fdcId": 171329,
+      "category": "Spices",
+      "defaultMode": "pack",
+      "per100g": {
+        "kcal": 282.27,
+        "protein": 14.14,
+        "fat": 12.89,
+        "carbohydrate": 53.99,
+        "fiber": 34.9,
+        "water": 11.24
+      },
+      "note": ""
+    },
+    {
+      "id": "peppercorn",
+      "name": "Spices, pepper, black",
+      "fdcId": 170931,
+      "category": "Spices",
+      "defaultMode": "pack",
+      "per100g": {
+        "kcal": 251.0,
+        "protein": 10.39,
+        "fat": 3.26,
+        "carbohydrate": 63.95,
+        "fiber": 25.3,
+        "water": 12.46
+      },
+      "note": ""
+    },
+    {
+      "id": "pasta",
+      "name": "Pasta, dry, enriched",
+      "fdcId": 169736,
+      "category": "Grains",
+      "defaultMode": "dry",
+      "per100g": {
+        "kcal": 371.18,
+        "protein": 13.04,
+        "fat": 1.51,
+        "carbohydrate": 74.67,
+        "fiber": 3.2,
+        "water": 9.9
+      },
+      "note": "Boil shy of tender, then dry. Calories follow the dry pasta."
+    },
+    {
+      "id": "mushroom",
+      "name": "Mushrooms, white, raw",
+      "fdcId": 169251,
+      "category": "Vegetables",
+      "defaultMode": "dry",
+      "per100g": {
+        "kcal": 22.23,
+        "protein": 3.09,
+        "fat": 0.34,
+        "carbohydrate": 3.26,
+        "fiber": 1.0,
+        "water": 92.45
+      },
+      "note": ""
+    },
+    {
+      "id": "milk",
+      "name": "Milk, dry, nonfat, instant, with added vitamin A and vitamin D",
+      "fdcId": 171272,
+      "category": "Dairy and eggs",
+      "defaultMode": "pack",
+      "per100g": {
+        "kcal": 358.27,
+        "protein": 35.1,
+        "fat": 0.72,
+        "carbohydrate": 52.19,
+        "fiber": 0.0,
+        "water": 3.96
+      },
+      "note": ""
+    },
+    {
+      "id": "parmesan",
+      "name": "Cheese, parmesan, grated",
+      "fdcId": 171247,
+      "category": "Dairy and eggs",
+      "defaultMode": "pack",
+      "per100g": {
+        "kcal": 419.93,
+        "protein": 28.42,
+        "fat": 27.84,
+        "carbohydrate": 13.91,
+        "fiber": 0.0,
+        "water": 22.65
+      },
+      "note": ""
+    },
+    {
+      "id": "noodles",
+      "name": "Rice noodles, dry",
+      "fdcId": 169742,
+      "category": "Grains",
+      "defaultMode": "pack",
+      "per100g": {
+        "kcal": 364.01,
+        "protein": 5.95,
+        "fat": 0.56,
+        "carbohydrate": 80.18,
+        "fiber": 1.6,
+        "water": 11.91
+      },
+      "note": ""
+    },
+    {
+      "id": "pb",
+      "name": "Peanut butter, smooth style, with salt",
+      "fdcId": 174266,
+      "category": "Fats",
+      "defaultMode": "pack",
+      "per100g": {
+        "kcal": 598.0,
+        "protein": 22.21,
+        "fat": 51.36,
+        "carbohydrate": 22.31,
+        "fiber": 5.0,
+        "water": 1.23
+      },
+      "note": "Packed as paste, not dried."
+    },
+    {
+      "id": "tamari",
+      "name": "Soy sauce made from soy (tamari)",
+      "fdcId": 174278,
+      "category": "Sauces",
+      "defaultMode": "dry",
+      "per100g": {
+        "kcal": 59.99,
+        "protein": 10.51,
+        "fat": 0.1,
+        "carbohydrate": 5.57,
+        "fiber": 0.8,
+        "water": 66.0
+      },
+      "note": ""
+    },
+    {
+      "id": "lime",
+      "name": "Lime juice, raw",
+      "fdcId": 168156,
+      "category": "Sauces",
+      "defaultMode": "dry",
+      "per100g": {
+        "kcal": 24.86,
+        "protein": 0.42,
+        "fat": 0.07,
+        "carbohydrate": 8.42,
+        "fiber": 0.4,
+        "water": 90.79
+      },
+      "note": ""
+    },
+    {
+      "id": "sugar",
+      "name": "Sugars, brown",
+      "fdcId": 168833,
+      "category": "Sweeteners",
+      "defaultMode": "pack",
+      "per100g": {
+        "kcal": 380.02,
+        "protein": 0.12,
+        "fat": 0.0,
+        "carbohydrate": 98.09,
+        "fiber": 0.0,
+        "water": 1.34
+      },
+      "note": ""
+    },
+    {
+      "id": "egg",
+      "name": "Egg, whole, raw, fresh",
+      "fdcId": 171287,
+      "category": "Dairy and eggs",
+      "defaultMode": "dry",
+      "per100g": {
+        "kcal": 143.0,
+        "protein": 12.56,
+        "fat": 9.51,
+        "carbohydrate": 0.72,
+        "fiber": 0.0,
+        "water": 76.15
+      },
+      "note": "Cook until firm (160\u00b0F) before drying. About 38 g dried from 150 g raw."
+    },
+    {
+      "id": "carrot",
+      "name": "Carrots, raw",
+      "fdcId": 170393,
+      "category": "Vegetables",
+      "defaultMode": "dry",
+      "per100g": {
+        "kcal": 41.0,
+        "protein": 0.93,
+        "fat": 0.24,
+        "carbohydrate": 9.58,
+        "fiber": 2.8,
+        "water": 88.29
+      },
+      "note": ""
+    },
+    {
+      "id": "salt",
+      "name": "Salt, table (no energy; counted for pack weight only)",
+      "fdcId": null,
+      "category": "Spices",
+      "defaultMode": "pack",
+      "per100g": {
+        "kcal": 0.0,
+        "protein": 0.0,
+        "fat": 0.0,
+        "carbohydrate": 0.0,
+        "fiber": 0.0,
+        "water": 0.0
+      },
+      "note": "Pack weight only. No calories in this table."
+    }
+  ]
+}
