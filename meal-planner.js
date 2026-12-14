@@ -30,6 +30,10 @@
     let siteRecipes = [];
     let customRecipes = loadJson(STORAGE_RECIPES, []);
     let plan = loadJson(STORAGE_PLAN, null);
+    if (!plan || !Array.isArray(plan.days) || !plan.days.length) {
+        plan = { days: [{ miles: 12, elevation: 1500, pack: 30, temp: 70, meals: [] }], draft: { servings: 1, lines: [] } };
+    }
+    if (!plan.draft) plan.draft = { servings: 1, lines: [] };
 
     function loadJson(key, fallback) {
         try {
@@ -171,25 +175,31 @@
         return label;
     }
 
-    function numInput(value, onChange, attrs) {
-        const input = el("input", Object.assign({ type: "number", value: String(value) }, attrs || {}));
-        input.addEventListener("input", () => onChange(input.value));
-        return input;
+    function parseLoose(raw) {
+        const text = String(raw);
+        if (text === "" || text === "-" || text === "." || text === "-." || text.endsWith(".")) return null;
+        const number = Number(text);
+        return Number.isFinite(number) ? number : null;
+    }
+
+    function numInput(value, attrs) {
+        return el("input", Object.assign({ type: "text", inputmode: "decimal", value: String(value) }, attrs || {}));
     }
 
     function renderReadout() {
         const profile = readProfile();
-        const sample = dayNeed(profile, plan.days[0] || { miles: 0, elevation: 0, pack: 30, temp: 70 });
         readout.replaceChildren();
-        if (!sample) {
+        if (!profile.sex || !profile.age || !profile.weightLb || !profile.heightIn) {
             readout.appendChild(el("p", { text: "Add sex, age, weight, and height to see a calorie estimate." }));
             return;
         }
+        const base = bmr(profile.weightLb, profile.heightIn, profile.age, profile.sex);
+        const maintenance = Math.round(base * (ACTIVITY[profile.activity] || 1.2));
+        const peopleLabel = profile.people === 1 ? "1 person" : profile.people + " people";
         [
-            ["BMR", sample.bmr + " kcal", "Mifflin-St Jeor"],
-            ["Daily base", sample.maintenance + " kcal", "BMR × activity"],
-            ["This day, one person", sample.one + " kcal", "Base plus hiking"],
-            ["This day, group", sample.group + " kcal", profile.people + (profile.people === 1 ? " person" : " people") + ", same profile"]
+            ["BMR", base + " kcal", "Mifflin-St Jeor, before activity or miles"],
+            ["Daily base", maintenance + " kcal", "BMR × activity. Hiking is added on each day."],
+            ["People", peopleLabel, "Each day multiplies that person's total by this count."]
         ].forEach(([title, value, note]) => {
             readout.appendChild(el("div", {}, [
                 el("span", { text: title }),
@@ -254,16 +264,17 @@
             card.appendChild(el("div", { className: "day-head" }, [title, remove]));
 
             const inputs = el("div", { className: "field-row" });
-            inputs.appendChild(field("Miles", numInput(day.miles, (value) => updateDay(index, "miles", Number(value) || 0), { id: "day-" + index + "-miles", min: "0", step: "0.1" })));
-            inputs.appendChild(field("Elevation gain (ft)", numInput(day.elevation, (value) => updateDay(index, "elevation", Number(value) || 0), { id: "day-" + index + "-elevation", min: "0", step: "100" })));
-            inputs.appendChild(field("Pack weight (lb)", numInput(day.pack, (value) => updateDay(index, "pack", Number(value) || 0), { id: "day-" + index + "-pack", min: "0", step: "1" })));
-            inputs.appendChild(field("Temperature (°F)", numInput(day.temp, (value) => updateDay(index, "temp", Number(value) || 0), { id: "day-" + index + "-temp", step: "1" })));
+            inputs.appendChild(field("Miles", dayField(index, "miles", day.miles, { min: "0", step: "0.1" })));
+            inputs.appendChild(field("Elevation gain (ft)", dayField(index, "elevation", day.elevation, { min: "0", step: "100" })));
+            inputs.appendChild(field("Pack weight (lb)", dayField(index, "pack", day.pack, { min: "0", step: "1" })));
+            inputs.appendChild(field("Temperature (°F)", dayField(index, "temp", day.temp, { step: "1" })));
             card.appendChild(inputs);
 
-            if (need) {
-                const peopleLabel = profile.people === 1 ? "1 person" : profile.people + " people";
-                card.appendChild(el("p", { className: "hint", text: "One person needs about " + need.one.toLocaleString() + " kcal (" + need.maintenance.toLocaleString() + " base + " + need.hike.toLocaleString() + " hiking). For " + peopleLabel + " with this profile: " + need.group.toLocaleString() + " kcal." }));
-            }
+            const peopleLabel = profile.people === 1 ? "1 person" : profile.people + " people";
+            const needText = need
+                ? "One person needs about " + need.one.toLocaleString() + " kcal (" + need.maintenance.toLocaleString() + " base + " + need.hike.toLocaleString() + " hiking). For " + peopleLabel + " with this profile: " + need.group.toLocaleString() + " kcal."
+                : "Add sex, age, weight, and height to compare this day.";
+            card.appendChild(el("p", { className: "hint", id: "day-" + index + "-need", text: needText }));
 
             day.meals.forEach((meal, mealIndex) => {
                 const row = el("div", { className: "meal-row" });
@@ -271,12 +282,23 @@
                     ? el("a", { href: meal.href, text: meal.name })
                     : el("span", { text: meal.name });
                 row.appendChild(name);
-                row.appendChild(field("Servings", numInput(meal.servings, (value) => {
-                    day.meals[mealIndex].servings = Math.max(0.25, Number(value) || 1);
+                const servingsInput = numInput(meal.servings, { id: "day-" + index + "-meal-" + mealIndex + "-servings", min: "0.25", step: "0.25" });
+                servingsInput.addEventListener("input", () => {
+                    const next = parseLoose(servingsInput.value);
+                    if (next === null || next < 0.25) return;
+                    day.meals[mealIndex].servings = next;
                     savePlan();
-                    render();
-                }, { min: "0.25", step: "0.25" })));
-                row.appendChild(el("span", { className: "meal-stats", text: Math.round(meal.kcal * meal.servings) + " kcal · " + Math.round(meal.grams * meal.servings) + " g" }));
+                    refreshDayMath(index);
+                });
+                servingsInput.addEventListener("blur", () => {
+                    const next = parseLoose(servingsInput.value);
+                    day.meals[mealIndex].servings = next !== null && next >= 0.25 ? next : 1;
+                    servingsInput.value = String(day.meals[mealIndex].servings);
+                    savePlan();
+                    refreshDayMath(index);
+                });
+                row.appendChild(field("Servings", servingsInput));
+                row.appendChild(el("span", { className: "meal-stats", id: "day-" + index + "-meal-" + mealIndex + "-stats", text: Math.round(meal.kcal * meal.servings) + " kcal · " + Math.round(meal.grams * meal.servings) + " g" }));
                 row.appendChild(el("button", {
                     className: "btn btn-outline btn-small",
                     type: "button",
@@ -319,15 +341,57 @@
                 ? "Planned " + Math.round(eaten).toLocaleString() + " kcal and " + Math.round(carried) + " g. Balance " + (gap >= 0 ? "+" : "") + Math.round(gap).toLocaleString() + " kcal."
                 : "Planned " + Math.round(eaten).toLocaleString() + " kcal. Fill in your body stats to compare.";
             const balanceClass = !need ? "balance" : gap < -100 ? "balance short" : gap > 100 ? "balance over" : "balance ok";
-            card.appendChild(el("p", { className: balanceClass, text: balanceText }));
+            card.appendChild(el("p", { className: balanceClass, id: "day-" + index + "-balance", text: balanceText }));
             daysEl.appendChild(card);
         });
     }
 
-    function updateDay(index, key, value) {
-        plan.days[index][key] = value;
-        savePlan();
-        render();
+    function dayField(index, key, value, attrs) {
+        const input = numInput(value, Object.assign({ id: "day-" + index + "-" + key }, attrs));
+        input.addEventListener("input", () => {
+            const next = parseLoose(input.value);
+            if (next === null) return;
+            plan.days[index][key] = next;
+            savePlan();
+            refreshDayMath(index);
+        });
+        input.addEventListener("blur", () => {
+            const next = parseLoose(input.value);
+            const fallback = key === "temp" ? 70 : 0;
+            plan.days[index][key] = next === null ? fallback : next;
+            input.value = String(plan.days[index][key]);
+            savePlan();
+            refreshDayMath(index);
+        });
+        return input;
+    }
+
+    function refreshDayMath(index) {
+        const profile = readProfile();
+        const day = plan.days[index];
+        if (!day) return;
+        const need = dayNeed(profile, day);
+        const eaten = day.meals.reduce((sum, meal) => sum + meal.kcal * meal.servings, 0);
+        const carried = day.meals.reduce((sum, meal) => sum + meal.grams * meal.servings, 0);
+        const target = need ? need.group : 0;
+        const gap = eaten - target;
+        const peopleLabel = profile.people === 1 ? "1 person" : profile.people + " people";
+        const needEl = document.getElementById("day-" + index + "-need");
+        if (needEl) {
+            needEl.textContent = need
+                ? "One person needs about " + need.one.toLocaleString() + " kcal (" + need.maintenance.toLocaleString() + " base + " + need.hike.toLocaleString() + " hiking). For " + peopleLabel + " with this profile: " + need.group.toLocaleString() + " kcal."
+                : "Add sex, age, weight, and height to compare this day.";
+        }
+        day.meals.forEach((meal, mealIndex) => {
+            const stats = document.getElementById("day-" + index + "-meal-" + mealIndex + "-stats");
+            if (stats) stats.textContent = Math.round(meal.kcal * meal.servings) + " kcal · " + Math.round(meal.grams * meal.servings) + " g";
+        });
+        const balance = document.getElementById("day-" + index + "-balance");
+        if (!balance) return;
+        balance.textContent = need
+            ? "Planned " + Math.round(eaten).toLocaleString() + " kcal and " + Math.round(carried) + " g. Balance " + (gap >= 0 ? "+" : "") + Math.round(gap).toLocaleString() + " kcal."
+            : "Planned " + Math.round(eaten).toLocaleString() + " kcal. Fill in your body stats to compare.";
+        balance.className = !need ? "balance" : gap < -100 ? "balance short" : gap > 100 ? "balance over" : "balance ok";
     }
 
     function blankDay() {
@@ -351,10 +415,19 @@
                 line.mode = food ? food.defaultMode : "pack";
                 render();
             });
-            const grams = numInput(line.grams, (value) => {
-                line.grams = Number(value) || 0;
+            const grams = numInput(line.grams, { min: "0", step: "1", "aria-label": "Grams", id: "builder-grams-" + index });
+            grams.addEventListener("input", () => {
+                const next = parseLoose(grams.value);
+                if (next === null || next < 0) return;
+                line.grams = next;
                 renderBuilderTotals();
-            }, { min: "0", step: "1", "aria-label": "Grams" });
+            });
+            grams.addEventListener("blur", () => {
+                const next = parseLoose(grams.value);
+                line.grams = next !== null && next >= 0 ? next : 0;
+                grams.value = String(line.grams);
+                renderBuilderTotals();
+            });
             const mode = el("select", { "aria-label": "How it is packed" }, [
                 el("option", { value: "dry", text: "Cook and dry" }),
                 el("option", { value: "pack", text: "Pack as-is" })
@@ -553,6 +626,7 @@
 
     document.getElementById("add-ingredient").addEventListener("click", () => {
         const first = ingredients[0];
+        if (!first || !plan.draft) return;
         plan.draft.lines.push({
             ingredientId: first ? first.id : "",
             grams: 50,

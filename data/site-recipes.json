@@ -86,45 +86,45 @@
       "name": "Backcountry Wraps",
       "category": "lunch",
       "kcal": 710,
-      "grams": 227,
+      "grams": 170,
       "href": "backcountry-wraps.html",
-      "source": "Calories from the existing meal planner. Weight is the 8 oz figure that planner showed."
+      "source": "710 kcal and 6.0 oz (170 g) as printed on the Backcountry Wraps page."
     },
     {
       "id": "trail-mac-cheese",
       "name": "Trail Mac & Cheese",
       "category": "dinner",
       "kcal": 720,
-      "grams": 156,
+      "grams": 178,
       "href": "trail-mac-cheese.html",
-      "source": "Calories from the existing meal planner. Weight is the 5.5 oz figure that planner showed."
+      "source": "720 kcal and 6.3 oz (178 g) as printed on the Trail Mac & Cheese page."
     },
     {
       "id": "quinoa-breakfast-bowl",
       "name": "Quinoa Breakfast Bowl",
       "category": "breakfast",
       "kcal": 485,
-      "grams": 170,
+      "grams": 120,
       "href": "quinoa-breakfast-bowl.html",
-      "source": "Calories from the existing meal planner. Weight is the 6 oz figure that planner showed."
+      "source": "485 kcal and 4.2 oz (120 g) as printed on the Quinoa Breakfast Bowl page."
     },
     {
       "id": "coffee-cake",
       "name": "Trail Coffee Cake",
       "category": "breakfast",
       "kcal": 430,
-      "grams": 85,
+      "grams": 90,
       "href": "coffee-cake.html",
-      "source": "Calories from the existing meal planner. Weight is the 3 oz figure that planner showed."
+      "source": "430 kcal and 3.2 oz (90 g) as printed on the Trail Coffee Cake page."
     },
     {
       "id": "trail-mix-energy-bites",
       "name": "Trail Mix Energy Bites",
       "category": "snack",
       "kcal": 165,
-      "grams": 57,
+      "grams": 32,
       "href": "trail-mix-energy-bites.html",
-      "source": "Calories from the existing meal planner. Weight is the 2 oz figure that planner showed."
+      "source": "165 kcal and 1.1 oz (32 g) as printed on the Trail Mix Energy Bites page."
     }
   ]
 }
