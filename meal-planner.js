@@ -35,6 +35,7 @@
     }
     if (!plan.draft) plan.draft = { servings: 1, lines: [] };
     if (plan.view !== "raw" && plan.view !== "cooked" && plan.view !== "dehydrated") plan.view = "dehydrated";
+    migrateBeefIds();
 
     function loadJson(key, fallback) {
         try {
@@ -48,7 +49,9 @@
     function savePlan() {
         const data = {
             profile: readProfile(),
-            days: plan.days
+            days: plan.days,
+            draft: plan.draft,
+            view: plan.view
         };
         localStorage.setItem(STORAGE_PLAN, JSON.stringify(data));
     }
@@ -77,6 +80,9 @@
     }
 
     function readProfile() {
+        if (!profileForm) {
+            return plan.profile || { sex: "female", age: 0, weightLb: 0, heightIn: 0, activity: "moderate", people: 1 };
+        }
         const data = new FormData(profileForm);
         return {
             sex: data.get("sex") || "female",
@@ -187,10 +193,57 @@
         };
     }
 
+    function migrateLine(line) {
+        if (!line) return false;
+        if (line.ingredientId !== "beef_raw" && line.ingredientId !== "beef_cooked") return false;
+        line.legacyBasis = line.ingredientId === "beef_raw" ? "raw" : "cooked";
+        line.ingredientId = "beef";
+        return true;
+    }
+
+    function migrateBeefIds() {
+        let recipesChanged = false;
+        customRecipes.forEach((recipe) => {
+            (recipe.lines || []).forEach((line) => {
+                if (migrateLine(line)) recipesChanged = true;
+            });
+        });
+        if (recipesChanged) saveRecipes();
+        let planChanged = false;
+        (plan.draft.lines || []).forEach((line) => {
+            if (migrateLine(line)) planChanged = true;
+        });
+        if (planChanged) savePlan();
+    }
+
+    function findFood(line) {
+        const id = line && line.ingredientId;
+        const legacy = line && line.legacyBasis;
+        const food = ingredients.find((item) => item.id === id);
+        if (!food) return null;
+        if (legacy === "raw" && food.raw) {
+            return Object.assign({}, food, {
+                per100g: food.raw.per100g,
+                usdaName: food.raw.usdaName,
+                fdcId: food.raw.fdcId,
+                basis: "raw"
+            });
+        }
+        return food;
+    }
+
+    function identity(food, view) {
+        if (view === "raw" && food.raw) return { usdaName: food.raw.usdaName, fdcId: food.raw.fdcId };
+        if ((view === "cooked" || view === "dehydrated") && food.cooked) {
+            return { usdaName: food.cooked.usdaName, fdcId: food.cooked.fdcId };
+        }
+        return { usdaName: food.usdaName, fdcId: food.fdcId };
+    }
+
     function sumLines(lines, view) {
         const total = { kcal: 0, protein: 0, fat: 0, carb: 0, fiber: 0, packed: 0, formGrams: 0 };
         (lines || []).forEach((line) => {
-            const food = ingredients.find((item) => item.id === line.ingredientId);
+            const food = findFood(line);
             if (!food || !(line.grams > 0)) return;
             const part = lineTotals(food, line.grams, line, view);
             Object.keys(total).forEach((key) => {
@@ -505,7 +558,7 @@
             const row = el("div", { className: "builder-line" });
             const select = el("select", { id: "builder-ingredient-" + index });
             ingredients.forEach((food) => {
-                const option = el("option", { value: food.id, text: food.name, title: foodDetail(food) });
+                const option = el("option", { value: food.id, text: food.name, title: foodDetail(food, plan.view) });
                 if (food.id === line.ingredientId) option.selected = true;
                 select.appendChild(option);
             });
@@ -608,10 +661,12 @@
         });
     }
 
-    function foodDetail(food) {
-        const bits = [food.usdaName || food.name];
-        if (food.fdcId) bits.push("FDC " + food.fdcId);
-        if (food.raw && food.raw.fdcId && food.raw.fdcId !== food.fdcId) bits.push("raw FDC " + food.raw.fdcId);
+    function foodDetail(food, view) {
+        const current = identity(food, view || (plan && plan.view) || "dehydrated");
+        const bits = [current.usdaName || food.name];
+        if (current.fdcId) bits.push("FDC " + current.fdcId);
+        if (food.raw && food.raw.fdcId && food.raw.fdcId !== current.fdcId) bits.push("raw FDC " + food.raw.fdcId);
+        if (food.cooked && food.cooked.fdcId && food.cooked.fdcId !== current.fdcId) bits.push("cooked FDC " + food.cooked.fdcId);
         if (food.note) bits.push(food.note);
         return bits.join(". ");
     }
@@ -635,11 +690,12 @@
         libraryBody.replaceChildren();
         ingredients.filter((food) => matchesFood(food, query)).forEach((food) => {
             const info = nutrientsFor(food, plan.view);
+            const who = identity(food, plan.view);
             const p = info.per100g;
             const nameCell = el("td");
             nameCell.appendChild(el("div", { text: food.name }));
-            const detail = el("div", { className: "usda-name", text: food.usdaName || "" });
-            detail.title = foodDetail(food);
+            const detail = el("div", { className: "usda-name", text: (who.usdaName || "") + (who.fdcId ? " · FDC " + who.fdcId : "") });
+            detail.title = foodDetail(food, plan.view);
             nameCell.appendChild(detail);
             if (info.note) nameCell.appendChild(el("div", { className: "usda-name", text: info.note }));
             libraryBody.appendChild(el("tr", {}, [
@@ -822,11 +878,12 @@
     function recipeRows(recipe) {
         const view = recipe.view || "dehydrated";
         return (recipe.lines || []).map((line) => {
-            const food = ingredients.find((item) => item.id === line.ingredientId);
+            const food = findFood(line);
             if (!food) return null;
             const part = lineTotals(food, line.grams, line, view);
-            const form = line.mode === "pack" ? "as packed" : line.mode === "dry" ? "cook and dry" : viewLabel(view);
-            return { food, part, form };
+            const form = line.mode === "pack" ? "as packed" : line.mode === "dry" ? "cook and dry" : viewLabel(line.legacyBasis || view);
+            const cited = identity(food, line.legacyBasis || view);
+            return { food, part, form, usdaName: cited.usdaName, fdcId: cited.fdcId };
         }).filter(Boolean);
     }
 
@@ -839,8 +896,8 @@
                     recipe.servings,
                     row.form,
                     row.food.name,
-                    row.food.usdaName || "",
-                    row.food.fdcId || "",
+                    row.usdaName || "",
+                    row.fdcId || "",
                     row.part.formGrams,
                     Math.round(row.part.kcal * 10) / 10,
                     Math.round(row.part.protein * 10) / 10,
@@ -863,7 +920,7 @@
             blocks.push(recipe.name);
             blocks.push(recipe.servings + " serving" + (recipe.servings === 1 ? "" : "s") + ". Per serving: " + Math.round(per.kcal) + " kcal, " + per.grams.toFixed(1) + " g packed, " + per.protein.toFixed(1) + " g protein, " + per.fat.toFixed(1) + " g fat, " + per.carb.toFixed(1) + " g carbohydrate, " + per.fiber.toFixed(1) + " g fiber.");
             recipeRows(recipe).forEach((row) => {
-                blocks.push(row.food.name + " (" + row.form + "): " + row.part.formGrams + " g, " + Math.round(row.part.kcal) + " kcal, bag " + row.part.packed.toFixed(1) + " g. " + (row.food.usdaName || "") + (row.food.fdcId ? ", FDC " + row.food.fdcId : ""));
+                blocks.push(row.food.name + " (" + row.form + "): " + row.part.formGrams + " g, " + Math.round(row.part.kcal) + " kcal, bag " + row.part.packed.toFixed(1) + " g. " + (row.usdaName || "") + (row.fdcId ? ", FDC " + row.fdcId : ""));
             });
         });
         blocks.push("");
