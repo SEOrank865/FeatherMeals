@@ -31,9 +31,10 @@
     let customRecipes = loadJson(STORAGE_RECIPES, []);
     let plan = loadJson(STORAGE_PLAN, null);
     if (!plan || !Array.isArray(plan.days) || !plan.days.length) {
-        plan = { days: [{ miles: 12, elevation: 1500, pack: 30, temp: 70, meals: [] }], draft: { servings: 1, lines: [] } };
+        plan = { days: [{ miles: 12, elevation: 1500, pack: 30, temp: 70, meals: [] }], draft: { servings: 1, lines: [] }, view: "dehydrated" };
     }
     if (!plan.draft) plan.draft = { servings: 1, lines: [] };
+    if (plan.view !== "raw" && plan.view !== "cooked" && plan.view !== "dehydrated") plan.view = "dehydrated";
 
     function loadJson(key, fallback) {
         try {
@@ -104,30 +105,94 @@
     }
 
     function packedGrams(food, grams, mode) {
-        if (mode === "pack") return grams;
+        if (mode === "pack" || food.asIs) return grams;
         const water = food.per100g.water;
         return grams * (1 - water / 100) / (1 - RESIDUAL);
     }
 
-    function lineTotals(food, grams, mode) {
+    function toDry(per100) {
+        const solids = 1 - per100.water / 100;
+        if (solids <= 0.001) return Object.assign({}, per100);
+        const factor = (1 - RESIDUAL) / solids;
+        const round = (n) => Math.round(n * 100) / 100;
+        return {
+            kcal: round(per100.kcal * factor),
+            protein: round(per100.protein * factor),
+            fat: round(per100.fat * factor),
+            carbohydrate: round(per100.carbohydrate * factor),
+            fiber: round(per100.fiber * factor),
+            water: RESIDUAL * 100
+        };
+    }
+
+    function nutrientsFor(food, view) {
+        if (food.asIs) {
+            return { per100g: food.per100g, note: "Already dry. Packed as you buy it." };
+        }
+        if (view === "dehydrated") {
+            const wet = (food.cooked && food.cooked.per100g) || food.per100g;
+            const from = food.cooked ? "cooked" : (food.basis || "listed");
+            return { per100g: toDry(wet), note: "Estimated at 5% water left, from the " + from + " USDA row." };
+        }
+        if (view === "raw" && food.raw) {
+            return { per100g: food.raw.per100g, note: "USDA raw, FDC " + food.raw.fdcId + "." };
+        }
+        if (view === "raw" && food.basis === "raw") {
+            return { per100g: food.per100g, note: "USDA raw, FDC " + (food.fdcId || "—") + "." };
+        }
+        if (view === "cooked" && food.cooked) {
+            return { per100g: food.cooked.per100g, note: "USDA cooked, FDC " + food.cooked.fdcId + "." };
+        }
+        if (view === "cooked" && food.basis === "cooked") {
+            return { per100g: food.per100g, note: "USDA cooked, FDC " + (food.fdcId || "—") + "." };
+        }
+        const shown = food.basis === "cooked" ? "cooked" : "raw";
+        return {
+            per100g: food.per100g,
+            note: "No separate USDA " + view + " row. Showing the " + shown + " record per 100 g."
+        };
+    }
+
+    function lineTotals(food, grams, line, view) {
+        if (line && (line.mode === "pack" || line.mode === "dry")) {
+            const factor = grams / 100;
+            const p = food.per100g;
+            return {
+                kcal: p.kcal * factor,
+                protein: p.protein * factor,
+                fat: p.fat * factor,
+                carb: p.carbohydrate * factor,
+                fiber: p.fiber * factor,
+                packed: packedGrams(food, grams, line.mode),
+                formGrams: grams
+            };
+        }
+        const chosen = view || (line && line.view) || plan.view || "dehydrated";
+        const info = nutrientsFor(food, chosen);
         const factor = grams / 100;
-        const p = food.per100g;
+        const p = info.per100g;
+        let packed = grams;
+        if (!food.asIs && chosen !== "dehydrated") {
+            const solids = 1 - p.water / 100;
+            if (solids > 0.001) packed = grams * solids / (1 - RESIDUAL);
+        }
         return {
             kcal: p.kcal * factor,
             protein: p.protein * factor,
             fat: p.fat * factor,
             carb: p.carbohydrate * factor,
             fiber: p.fiber * factor,
-            packed: packedGrams(food, grams, mode)
+            packed: packed,
+            formGrams: grams
         };
     }
 
-    function sumLines(lines) {
-        const total = { kcal: 0, protein: 0, fat: 0, carb: 0, fiber: 0, packed: 0 };
-        lines.forEach((line) => {
+    function sumLines(lines, view) {
+        const total = { kcal: 0, protein: 0, fat: 0, carb: 0, fiber: 0, packed: 0, formGrams: 0 };
+        (lines || []).forEach((line) => {
             const food = ingredients.find((item) => item.id === line.ingredientId);
             if (!food || !(line.grams > 0)) return;
-            const part = lineTotals(food, line.grams, line.mode || food.defaultMode);
+            const part = lineTotals(food, line.grams, line, view);
             Object.keys(total).forEach((key) => {
                 total[key] += part[key];
             });
@@ -136,18 +201,21 @@
     }
 
     function recipePerServing(recipe) {
-        const batch = sumLines(recipe.lines);
+        const batch = sumLines(recipe.lines, recipe.view || "dehydrated");
         const servings = Math.max(1, recipe.servings || 1);
         const packed = batch.packed / servings;
         const kcal = batch.kcal / servings;
+        const formGrams = batch.formGrams / servings;
         return {
             kcal,
             grams: packed,
+            formGrams,
             protein: batch.protein / servings,
             fat: batch.fat / servings,
             carb: batch.carb / servings,
             fiber: batch.fiber / servings,
-            kcalPerOz: packed > 0 ? kcal / (packed / 28.3495) : 0
+            kcalPerOz: packed > 0 ? kcal / (packed / 28.3495) : 0,
+            kcalPerOzForm: formGrams > 0 ? kcal / (formGrams / 28.3495) : 0
         };
     }
 
@@ -398,24 +466,47 @@
         return { miles: 12, elevation: 1500, pack: 30, temp: 70, meals: [] };
     }
 
+    function viewLabel(view) {
+        if (view === "raw") return "Raw";
+        if (view === "cooked") return "Cooked";
+        return "Dehydrated";
+    }
+
+    function renderView() {
+        document.querySelectorAll("[data-view]").forEach((button) => {
+            const on = button.getAttribute("data-view") === plan.view;
+            button.classList.toggle("is-on", on);
+            button.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+        const note = document.getElementById("view-note");
+        if (!note) return;
+        if (plan.view === "dehydrated") {
+            note.textContent = "Grams are the dried weight, with about 5% water left. Oils, nut butters, powders, spices, and foods that are already dry stay at the weight you type.";
+        } else if (plan.view === "raw") {
+            note.textContent = "Grams are raw weight. The bag weight below is the dried estimate of that amount. Foods with no raw USDA row keep their listed record and say so in the table.";
+        } else {
+            note.textContent = "Grams are cooked weight. The bag weight below is the dried estimate of that amount. Foods with no cooked USDA row keep their listed record and say so in the table.";
+        }
+    }
+
     function renderBuilder() {
         builderLines.replaceChildren();
         const draft = plan.draft;
+        const gramLabel = "Grams, " + viewLabel(plan.view).toLowerCase();
         draft.lines.forEach((line, index) => {
             const row = el("div", { className: "builder-line" });
             const select = el("select", { "aria-label": "Ingredient" });
             ingredients.forEach((food) => {
-                const option = el("option", { value: food.id, text: food.name });
+                const option = el("option", { value: food.id, text: food.name, title: foodDetail(food) });
                 if (food.id === line.ingredientId) option.selected = true;
                 select.appendChild(option);
             });
             select.addEventListener("change", () => {
                 line.ingredientId = select.value;
-                const food = ingredients.find((item) => item.id === line.ingredientId);
-                line.mode = food ? food.defaultMode : "pack";
+                delete line.mode;
                 render();
             });
-            const grams = numInput(line.grams, { min: "0", step: "1", "aria-label": "Grams", id: "builder-grams-" + index });
+            const grams = numInput(line.grams, { min: "0", step: "1", "aria-label": gramLabel, id: "builder-grams-" + index });
             grams.addEventListener("input", () => {
                 const next = parseLoose(grams.value);
                 if (next === null || next < 0) return;
@@ -428,18 +519,8 @@
                 grams.value = String(line.grams);
                 renderBuilderTotals();
             });
-            const mode = el("select", { "aria-label": "How it is packed" }, [
-                el("option", { value: "dry", text: "Cook and dry" }),
-                el("option", { value: "pack", text: "Pack as-is" })
-            ]);
-            mode.value = line.mode;
-            mode.addEventListener("change", () => {
-                line.mode = mode.value;
-                renderBuilderTotals();
-            });
             row.appendChild(select);
             row.appendChild(grams);
-            row.appendChild(mode);
             row.appendChild(el("button", {
                 className: "btn btn-outline btn-small",
                 type: "button",
@@ -456,24 +537,34 @@
 
     function renderBuilderTotals() {
         const draft = plan.draft;
-        const per = recipePerServing({ lines: draft.lines, servings: Math.max(1, draft.servings || 1) });
+        const per = recipePerServing({
+            lines: draft.lines,
+            servings: Math.max(1, draft.servings || 1),
+            view: plan.view
+        });
         builderTotals.replaceChildren();
         const table = el("table", { className: "totals-table" });
-        const headRow = el("tr", {}, [
+        table.appendChild(el("thead", {}, [el("tr", {}, [
             el("th", { text: "Per serving" }),
             el("th", { text: "Amount" })
-        ]);
-        table.appendChild(el("thead", {}, [headRow]));
+        ])]));
         const body = el("tbody");
-        [
+        const rows = [
             ["Calories", Math.round(per.kcal) + " kcal"],
-            ["Dry or packed weight", per.grams.toFixed(1) + " g (" + (per.grams / 28.3495).toFixed(2) + " oz)"],
-            ["Calories per ounce", Math.round(per.kcalPerOz)],
+            [viewLabel(plan.view) + " weight", per.formGrams.toFixed(1) + " g (" + (per.formGrams / 28.3495).toFixed(2) + " oz)"],
+            ["Calories per ounce, " + viewLabel(plan.view).toLowerCase(), String(Math.round(per.kcalPerOzForm))]
+        ];
+        if (Math.abs(per.grams - per.formGrams) > 0.5) {
+            rows.push(["Bag weight after drying", per.grams.toFixed(1) + " g (" + (per.grams / 28.3495).toFixed(2) + " oz)"]);
+            rows.push(["Calories per ounce in the bag", String(Math.round(per.kcalPerOz))]);
+        }
+        rows.push(
             ["Protein", per.protein.toFixed(1) + " g"],
             ["Fat", per.fat.toFixed(1) + " g"],
             ["Carbohydrate", per.carb.toFixed(1) + " g"],
             ["Fiber", per.fiber.toFixed(1) + " g"]
-        ].forEach(([name, value]) => {
+        );
+        rows.forEach(([name, value]) => {
             body.appendChild(el("tr", {}, [el("td", { text: name }), el("td", { text: String(value) })]));
         });
         table.appendChild(body);
@@ -506,21 +597,47 @@
         });
     }
 
+    function foodDetail(food) {
+        const bits = [food.usdaName || food.name];
+        if (food.fdcId) bits.push("FDC " + food.fdcId);
+        if (food.raw && food.raw.fdcId && food.raw.fdcId !== food.fdcId) bits.push("raw FDC " + food.raw.fdcId);
+        if (food.note) bits.push(food.note);
+        return bits.join(". ");
+    }
+
+    function matchesFood(food, query) {
+        if (!query) return true;
+        const hay = [
+            food.name,
+            food.usdaName,
+            food.category,
+            food.note,
+            food.raw && food.raw.usdaName,
+            food.cooked && food.cooked.usdaName
+        ].filter(Boolean).join(" ").toLowerCase();
+        return hay.includes(query);
+    }
+
     function renderLibrary() {
         const query = (librarySearch.value || "").trim().toLowerCase();
         libraryBody.replaceChildren();
-        ingredients.filter((food) => !query || food.name.toLowerCase().includes(query) || food.category.toLowerCase().includes(query)).forEach((food) => {
-            const p = food.per100g;
+        ingredients.filter((food) => matchesFood(food, query)).forEach((food) => {
+            const info = nutrientsFor(food, plan.view);
+            const p = info.per100g;
+            const nameCell = el("td");
+            nameCell.appendChild(el("div", { text: food.name }));
+            const detail = el("div", { className: "usda-name", text: food.usdaName || "" });
+            detail.title = foodDetail(food);
+            nameCell.appendChild(detail);
+            if (info.note) nameCell.appendChild(el("div", { className: "usda-name", text: info.note }));
             libraryBody.appendChild(el("tr", {}, [
-                el("td", { text: food.name }),
-                el("td", { text: food.fdcId ? String(food.fdcId) : "—" }),
+                nameCell,
                 el("td", { text: food.category }),
-                el("td", { text: food.defaultMode === "dry" ? "Dry" : "As-is" }),
-                el("td", { text: String(p.kcal) }),
-                el("td", { text: String(p.protein) }),
-                el("td", { text: String(p.fat) }),
-                el("td", { text: String(p.carbohydrate) }),
-                el("td", { text: String(p.water) })
+                el("td", { text: String(Math.round(p.kcal)) }),
+                el("td", { text: Number(p.protein).toFixed(1) }),
+                el("td", { text: Number(p.fat).toFixed(1) }),
+                el("td", { text: Number(p.carbohydrate).toFixed(1) }),
+                el("td", { text: Number(p.water).toFixed(1) })
             ]));
         });
     }
@@ -531,6 +648,7 @@
         const caret = active && typeof active.selectionStart === "number" ? active.selectionStart : null;
         renderReadout();
         renderDays();
+        renderView();
         renderBuilder();
         renderSaved();
         renderLibrary();
@@ -553,26 +671,86 @@
         URL.revokeObjectURL(url);
     }
 
-    function planExport() {
-        const profile = readProfile();
-        return {
-            exportedAt: new Date().toISOString(),
-            profile,
-            formula: "Mifflin-St Jeor BMR × activity, plus hiking calories on body weight + pack weight.",
-            days: plan.days.map((day, index) => {
-                const need = dayNeed(profile, day);
-                return {
-                    day: index + 1,
-                    miles: day.miles,
-                    elevationGainFt: day.elevation,
-                    packLb: day.pack,
-                    tempF: day.temp,
-                    caloriesOnePerson: need ? need.one : null,
-                    caloriesGroup: need ? need.group : null,
-                    meals: day.meals
-                };
-            })
-        };
+    function csvCell(value) {
+        const text = String(value == null ? "" : value);
+        if (/[",\n]/.test(text)) return '"' + text.replaceAll('"', '""') + '"';
+        return text;
+    }
+
+    function ascii(text) {
+        return String(text == null ? "" : text).replace(/[^\x20-\x7E]/g, " ").replace(/\s+/g, " ").trim();
+    }
+
+    function pdfEscape(text) {
+        return ascii(text).replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
+    }
+
+    function wrapText(text, width) {
+        const words = ascii(text).split(" ").filter(Boolean);
+        if (!words.length) return [""];
+        const lines = [];
+        let cur = "";
+        words.forEach((word) => {
+            const next = cur ? cur + " " + word : word;
+            if (next.length > width && cur) {
+                lines.push(cur);
+                cur = word;
+            } else cur = next;
+        });
+        if (cur) lines.push(cur);
+        return lines;
+    }
+
+    function makePdf(blocks) {
+        const pages = [[]];
+        blocks.forEach((block) => {
+            wrapText(block, 90).forEach((line) => {
+                if (pages[pages.length - 1].length >= 46) pages.push([]);
+                pages[pages.length - 1].push(line);
+            });
+        });
+        const objs = [];
+        objs[1] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>";
+        const pageIds = [];
+        pages.forEach((lines, index) => {
+            const commands = ["BT", "/F1 11 Tf", "14 TL", "48 750 Td"];
+            lines.forEach((line, i) => {
+                if (i) commands.push("T*");
+                commands.push("(" + pdfEscape(line) + ") Tj");
+            });
+            commands.push("ET");
+            const stream = commands.join("\n");
+            const contentId = 4 + index * 2;
+            const pageId = contentId + 1;
+            objs[contentId] = "<< /Length " + stream.length + " >>\nstream\n" + stream + "\nendstream";
+            objs[pageId] = "<< /Type /Page /Parent 3 0 R /MediaBox [0 0 612 792] /Contents " + contentId + " 0 R /Resources << /Font << /F1 1 0 R >> >> >>";
+            pageIds.push(pageId);
+        });
+        objs[3] = "<< /Type /Pages /Kids [" + pageIds.map((id) => id + " 0 R").join(" ") + "] /Count " + pages.length + " >>";
+        objs[2] = "<< /Type /Catalog /Pages 3 0 R >>";
+        let body = "%PDF-1.4\n";
+        const offsets = [0];
+        for (let i = 1; i < objs.length; i += 1) {
+            offsets[i] = body.length;
+            body += i + " 0 obj\n" + objs[i] + "\nendobj\n";
+        }
+        const xref = body.length;
+        body += "xref\n0 " + objs.length + "\n0000000000 65535 f \n";
+        for (let i = 1; i < objs.length; i += 1) {
+            body += String(offsets[i]).padStart(10, "0") + " 00000 n \n";
+        }
+        body += "trailer\n<< /Size " + objs.length + " /Root 2 0 R >>\nstartxref\n" + xref + "\n%%EOF";
+        return new TextEncoder().encode(body);
+    }
+
+    function downloadBytes(filename, bytes, type) {
+        const blob = new Blob([bytes], { type: type });
+        const url = URL.createObjectURL(blob);
+        const link = el("a", { href: url, download: filename });
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
     }
 
     function planCsv() {
@@ -601,6 +779,86 @@
         return rows.join("\n");
     }
 
+    function planPdfBlocks() {
+        const profile = readProfile();
+        const blocks = [
+            "FeatherMeals meal plan",
+            "Exported " + new Date().toLocaleString(),
+            ""
+        ];
+        if (profile && profile.age && profile.weightLb && profile.heightIn) {
+            blocks.push("Profile: " + profile.sex + ", age " + profile.age + ", " + profile.weightLb + " lb, " + profile.heightIn + " in, " + profile.activity + ", " + profile.people + " people");
+            const sample = dayNeed(profile, plan.days[0] || blankDay());
+            if (sample) blocks.push("BMR " + Math.round(sample.bmr) + " kcal. Daily base before hiking " + Math.round(sample.maintenance) + " kcal.");
+        }
+        plan.days.forEach((day, index) => {
+            const need = dayNeed(profile, day);
+            blocks.push("");
+            blocks.push("Day " + (index + 1));
+            blocks.push(day.miles + " miles, " + day.elevation + " ft gain, pack " + day.pack + " lb, " + day.temp + " F");
+            if (need) blocks.push("Needed for the group: " + Math.round(need.group) + " kcal");
+            if (!day.meals.length) blocks.push("No meals added.");
+            day.meals.forEach((meal) => {
+                blocks.push(meal.name + ": " + meal.servings + " serving" + (meal.servings === 1 ? "" : "s") + ", " + Math.round(meal.kcal * meal.servings) + " kcal, " + Math.round(meal.grams * meal.servings) + " g packed");
+            });
+        });
+        blocks.push("");
+        blocks.push("Hiking calories use Mifflin-St Jeor, then miles and elevation on body weight plus pack weight. Weigh a real dried batch before a long trip.");
+        return blocks;
+    }
+
+    function recipeRows(recipe) {
+        const view = recipe.view || "dehydrated";
+        return (recipe.lines || []).map((line) => {
+            const food = ingredients.find((item) => item.id === line.ingredientId);
+            if (!food) return null;
+            const part = lineTotals(food, line.grams, line, view);
+            const form = line.mode === "pack" ? "as packed" : line.mode === "dry" ? "cook and dry" : viewLabel(view);
+            return { food, part, form };
+        }).filter(Boolean);
+    }
+
+    function recipesCsv() {
+        const rows = ["recipe,servings,form,ingredient,usda_name,fdc_id,grams,kcal,protein_g,fat_g,carb_g,fiber_g,bag_g"];
+        customRecipes.forEach((recipe) => {
+            recipeRows(recipe).forEach((row) => {
+                rows.push([
+                    recipe.name,
+                    recipe.servings,
+                    row.form,
+                    row.food.name,
+                    row.food.usdaName || "",
+                    row.food.fdcId || "",
+                    row.part.formGrams,
+                    Math.round(row.part.kcal * 10) / 10,
+                    Math.round(row.part.protein * 10) / 10,
+                    Math.round(row.part.fat * 10) / 10,
+                    Math.round(row.part.carb * 10) / 10,
+                    Math.round(row.part.fiber * 10) / 10,
+                    Math.round(row.part.packed * 10) / 10
+                ].map(csvCell).join(","));
+            });
+        });
+        return rows.join("\n");
+    }
+
+    function recipesPdfBlocks() {
+        if (!customRecipes.length) return ["FeatherMeals recipes", "No saved recipes yet."];
+        const blocks = ["FeatherMeals recipes", "Exported " + new Date().toLocaleString()];
+        customRecipes.forEach((recipe) => {
+            const per = recipePerServing(recipe);
+            blocks.push("");
+            blocks.push(recipe.name);
+            blocks.push(recipe.servings + " serving" + (recipe.servings === 1 ? "" : "s") + ". Per serving: " + Math.round(per.kcal) + " kcal, " + per.grams.toFixed(1) + " g packed, " + per.protein.toFixed(1) + " g protein, " + per.fat.toFixed(1) + " g fat, " + per.carb.toFixed(1) + " g carbohydrate, " + per.fiber.toFixed(1) + " g fiber.");
+            recipeRows(recipe).forEach((row) => {
+                blocks.push(row.food.name + " (" + row.form + "): " + row.part.formGrams + " g, " + Math.round(row.part.kcal) + " kcal, bag " + row.part.packed.toFixed(1) + " g. " + (row.food.usdaName || "") + (row.food.fdcId ? ", FDC " + row.food.fdcId : ""));
+            });
+        });
+        blocks.push("");
+        blocks.push("Dehydrated weights assume 5% water left unless the food is already dry. See docs/dehydrated-basis.md.");
+        return blocks;
+    }
+
     document.getElementById("add-day").addEventListener("click", () => {
         const previous = plan.days[plan.days.length - 1];
         plan.days.push({
@@ -614,23 +872,32 @@
         render();
     });
 
-    document.getElementById("download-plan-json").addEventListener("click", () => {
-        download("feathermeals-meal-plan.json", JSON.stringify(planExport(), null, 2), "application/json");
-    });
     document.getElementById("download-plan-csv").addEventListener("click", () => {
         download("feathermeals-meal-plan.csv", planCsv(), "text/csv");
     });
-    document.getElementById("download-recipes").addEventListener("click", () => {
-        download("feathermeals-custom-recipes.json", JSON.stringify(customRecipes, null, 2), "application/json");
+    document.getElementById("download-plan-pdf").addEventListener("click", () => {
+        downloadBytes("feathermeals-meal-plan.pdf", makePdf(planPdfBlocks()), "application/pdf");
+    });
+    document.getElementById("download-recipes-csv").addEventListener("click", () => {
+        download("feathermeals-custom-recipes.csv", recipesCsv(), "text/csv");
+    });
+    document.getElementById("download-recipes-pdf").addEventListener("click", () => {
+        downloadBytes("feathermeals-custom-recipes.pdf", makePdf(recipesPdfBlocks()), "application/pdf");
+    });
+    document.querySelectorAll("[data-view]").forEach((button) => {
+        button.addEventListener("click", () => {
+            plan.view = button.getAttribute("data-view");
+            savePlan();
+            render();
+        });
     });
 
     document.getElementById("add-ingredient").addEventListener("click", () => {
         const first = ingredients[0];
         if (!first || !plan.draft) return;
         plan.draft.lines.push({
-            ingredientId: first ? first.id : "",
-            grams: 50,
-            mode: first ? first.defaultMode : "pack"
+            ingredientId: first.id,
+            grams: 50
         });
         render();
     });
@@ -644,10 +911,10 @@
             id: uid(),
             name: String(name),
             servings,
+            view: plan.view || "dehydrated",
             lines: plan.draft.lines.map((line) => ({
                 ingredientId: line.ingredientId,
-                grams: line.grams,
-                mode: line.mode
+                grams: line.grams
             })),
             createdAt: new Date().toISOString()
         });
@@ -693,9 +960,10 @@
         ingredients = library.ingredients;
         siteRecipes = catalog.recipes;
         if (!plan || !Array.isArray(plan.days)) {
-            plan = { days: [blankDay()], draft: { servings: 1, lines: [] } };
+            plan = { days: [blankDay()], draft: { servings: 1, lines: [] }, view: "dehydrated" };
         }
         if (!plan.draft) plan.draft = { servings: 1, lines: [] };
+        if (plan.view !== "raw" && plan.view !== "cooked" && plan.view !== "dehydrated") plan.view = "dehydrated";
         applySavedProfile();
         render();
     }).catch(() => {

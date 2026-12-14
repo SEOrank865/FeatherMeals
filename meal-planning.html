@@ -92,14 +92,20 @@
                 </div>
                 <div id="days" class="planner-grid"></div>
                 <div class="planner-actions">
-                    <button id="download-plan-json" class="btn btn-primary" type="button">Download meal plan (JSON)</button>
-                    <button id="download-plan-csv" class="btn btn-outline" type="button">Download meal plan (CSV)</button>
+                    <button id="download-plan-csv" class="btn btn-primary" type="button">Download meal plan (CSV)</button>
+                    <button id="download-plan-pdf" class="btn btn-outline" type="button">Download meal plan (PDF)</button>
                 </div>
             </section>
 
             <section class="planner-card" aria-labelledby="builder-heading">
                 <h2 id="builder-heading">Build a recipe</h2>
-                <p class="hint">Amounts are grams of the food as listed in the USDA table. “Cook and dry” estimates the bag weight at about 5% water left. “Pack as-is” keeps the grams you type. Weigh a real dried batch before you trust the number on a long trip.</p>
+                <p class="hint">Grams follow the form you pick. Dehydrated is the default and is what goes in the bag. Raw and cooked show USDA values where a real row exists. Oils, nut butters, powders, spices, and foods that are already dry are not concentrated further. Weigh a real dried batch before a long trip. The method is in <a href="docs/dehydrated-basis.md">docs/dehydrated-basis.md</a>.</p>
+                <div class="view-toggle" role="group" aria-label="Ingredient form">
+                    <button id="view-dehydrated" class="btn btn-outline btn-small" type="button" data-view="dehydrated" aria-pressed="true">Dehydrated</button>
+                    <button id="view-raw" class="btn btn-outline btn-small" type="button" data-view="raw" aria-pressed="false">Raw</button>
+                    <button id="view-cooked" class="btn btn-outline btn-small" type="button" data-view="cooked" aria-pressed="false">Cooked</button>
+                </div>
+                <p id="view-note" class="hint"></p>
                 <form id="builder-form">
                     <div class="field-row">
                         <label>Recipe name
@@ -122,13 +128,14 @@
                 <h2 id="saved-heading">Your recipes</h2>
                 <div id="saved-recipes"></div>
                 <div class="planner-actions">
-                    <button id="download-recipes" class="btn btn-outline" type="button">Download custom recipes (JSON)</button>
+                    <button id="download-recipes-csv" class="btn btn-outline" type="button">Download custom recipes (CSV)</button>
+                    <button id="download-recipes-pdf" class="btn btn-outline" type="button">Download custom recipes (PDF)</button>
                 </div>
             </section>
 
             <section class="planner-card" aria-labelledby="library-heading">
                 <h2 id="library-heading">Ingredient library</h2>
-                <p class="hint">This table is the source of truth for the builder. Figures are per 100 g from USDA FoodData Central. SR Legacy energy that arrived in kilojoules was converted with 1 kcal = 4.184 kJ. The same file is <a href="data/ingredients.json">data/ingredients.json</a>.</p>
+                <p class="hint">Figures are per 100 g in the form selected above. The short name is what you pick. The USDA description and FDC id sit underneath. Search matches both. The file is <a href="data/ingredients.json">data/ingredients.json</a>.</p>
                 <div class="search-line">
                     <label>Search the library
                         <input id="library-search" type="search" placeholder="lentil, cheese, rice">
@@ -139,9 +146,7 @@
                         <thead>
                             <tr>
                                 <th>Food</th>
-                                <th>FDC id</th>
                                 <th>Category</th>
-                                <th>Default</th>
                                 <th>kcal</th>
                                 <th>Protein g</th>
                                 <th>Fat g</th>
