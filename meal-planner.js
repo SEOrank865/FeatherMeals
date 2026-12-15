@@ -209,11 +209,9 @@
             });
         });
         if (recipesChanged) saveRecipes();
-        let planChanged = false;
         (plan.draft.lines || []).forEach((line) => {
-            if (migrateLine(line)) planChanged = true;
+            migrateLine(line);
         });
-        if (planChanged) savePlan();
     }
 
     function findFood(line) {
@@ -517,7 +515,7 @@
         const balance = document.getElementById("day-" + index + "-balance");
         if (!balance) return;
         balance.textContent = need
-            ? "Planned " + Math.round(eaten).toLocaleString() + " kcal and " + Math.round(carried) + " g. Balance " + (gap >= 0 ? "+" : "") + Math.round(gap).toLocaleString() + " kcal."
+            ? "Planned " + Math.round(eaten).toLocaleString() + " kcal and " + weightText(carried) + ". Balance " + (gap >= 0 ? "+" : "") + Math.round(gap).toLocaleString() + " kcal."
             : "Planned " + Math.round(eaten).toLocaleString() + " kcal. Fill in your body stats to compare.";
         balance.className = !need ? "balance" : gap < -100 ? "balance short" : gap > 100 ? "balance over" : "balance ok";
     }
