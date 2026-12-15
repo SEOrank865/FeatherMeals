@@ -547,39 +547,67 @@
         }
     }
 
+    function fillLineFacts(node, food, grams, line) {
+        node.replaceChildren();
+        if (!food || !(grams > 0)) {
+            node.appendChild(el("p", { className: "hint", text: "Enter an amount to see calories and macros." }));
+            return;
+        }
+        const part = lineTotals(food, grams, line, plan.view);
+        const rows = [
+            ["Calories", Math.round(part.kcal) + " kcal"],
+            ["Protein", part.protein.toFixed(1) + " g"],
+            ["Fat", part.fat.toFixed(1) + " g"],
+            ["Carbs", part.carb.toFixed(1) + " g"],
+            ["Fiber", part.fiber.toFixed(1) + " g"]
+        ];
+        if (Math.abs(part.packed - part.formGrams) > 0.5) rows.push(["Bag weight", weightText(part.packed)]);
+        const table = el("table", { className: "line-facts-table" });
+        rows.forEach(([name, value]) => {
+            table.appendChild(el("tr", {}, [el("th", { text: name }), el("td", { text: value })]));
+        });
+        node.appendChild(table);
+    }
+
     function renderBuilder() {
         if (!builderLines) return;
         builderLines.replaceChildren();
         const draft = plan.draft;
         const amountName = window.featherUnits ? window.featherUnits.amountLabel() : "Amount (g)";
+        const newAmountLabel = document.getElementById("new-amount-label");
+        if (newAmountLabel && newAmountLabel.firstChild) newAmountLabel.firstChild.textContent = amountName + " ";
         draft.lines.forEach((line, index) => {
+            const food = findFood(line);
             const row = el("div", { className: "builder-line" });
-            const select = el("select", { id: "builder-ingredient-" + index });
-            ingredients.forEach((food) => {
-                const option = el("option", { value: food.id, text: food.name, title: foodDetail(food, plan.view) });
-                if (food.id === line.ingredientId) option.selected = true;
-                select.appendChild(option);
-            });
-            select.addEventListener("change", () => {
-                line.ingredientId = select.value;
-                delete line.mode;
-                render();
-            });
+            const name = el("div", { className: "line-name" });
+            name.appendChild(el("strong", { text: food ? food.name : "Missing ingredient" }));
+            if (food) {
+                const who = identity(food, line.legacyBasis || plan.view);
+                name.appendChild(el("div", {
+                    className: "usda-name",
+                    text: (who.usdaName || "") + (who.fdcId ? " · FDC " + who.fdcId : ""),
+                    title: foodDetail(food, line.legacyBasis || plan.view)
+                }));
+            }
             const shown = window.featherUnits ? window.featherUnits.displayNumber(line.grams) : String(line.grams);
             const grams = numInput(shown, { id: "builder-grams-" + index });
+            const facts = el("div", { className: "line-facts", id: "line-facts-" + index });
+            const paint = () => fillLineFacts(facts, food, line.grams, line);
             grams.addEventListener("input", () => {
                 const next = parseLoose(grams.value);
                 if (next === null || next < 0) return;
                 line.grams = window.featherUnits ? window.featherUnits.toGrams(next) : next;
+                paint();
                 renderBuilderTotals();
             });
             grams.addEventListener("blur", () => {
                 const next = parseLoose(grams.value);
                 line.grams = next !== null && next >= 0 ? (window.featherUnits ? window.featherUnits.toGrams(next) : next) : 0;
                 grams.value = window.featherUnits ? window.featherUnits.displayNumber(line.grams) : String(line.grams);
+                paint();
                 renderBuilderTotals();
             });
-            row.appendChild(field("Ingredient", select));
+            row.appendChild(name);
             row.appendChild(field(amountName, grams));
             row.appendChild(el("button", {
                 className: "btn btn-outline btn-small",
@@ -590,9 +618,86 @@
                     render();
                 }
             }));
+            row.appendChild(facts);
+            paint();
             builderLines.appendChild(row);
         });
         renderBuilderTotals();
+        renderGuides();
+    }
+
+    let pickedId = "";
+    let guideArticles = [];
+
+    function foodMatches(food, query) {
+        if (!query) return false;
+        return matchesFood(food, query);
+    }
+
+    function renderSuggest() {
+        const box = document.getElementById("ingredient-search");
+        const list = document.getElementById("ingredient-suggest");
+        if (!box || !list) return;
+        const query = box.value.trim().toLowerCase();
+        list.replaceChildren();
+        if (!query) {
+            list.hidden = true;
+            box.setAttribute("aria-expanded", "false");
+            return;
+        }
+        const hits = ingredients.filter((food) => foodMatches(food, query)).slice(0, 8);
+        if (!hits.length) {
+            list.hidden = false;
+            box.setAttribute("aria-expanded", "true");
+            list.appendChild(el("li", { className: "suggest-empty", text: "No ingredient matches that." }));
+            return;
+        }
+        hits.forEach((food) => {
+            const item = el("li", { role: "option" });
+            const button = el("button", { type: "button", className: "suggest-hit" });
+            button.appendChild(el("strong", { text: food.name }));
+            button.appendChild(el("span", { className: "usda-name", text: food.usdaName || "" }));
+            button.addEventListener("click", () => {
+                pickedId = food.id;
+                box.value = food.name;
+                list.hidden = true;
+                box.setAttribute("aria-expanded", "false");
+                const amount = document.getElementById("new-amount");
+                if (amount) amount.focus();
+            });
+            item.appendChild(button);
+            list.appendChild(item);
+        });
+        list.hidden = false;
+        box.setAttribute("aria-expanded", "true");
+    }
+
+    function renderGuides() {
+        const host = document.getElementById("recipe-guides");
+        if (!host) return;
+        host.replaceChildren();
+        const lines = (plan.draft && plan.draft.lines) || [];
+        if (!lines.length || !guideArticles.length) return;
+        const tags = new Set();
+        lines.forEach((line) => {
+            const food = findFood(line);
+            (food && food.tags || []).forEach((tag) => tags.add(tag));
+        });
+        const picks = guideArticles.filter((article) => {
+            const need = article.tags || [];
+            if (need.indexOf("always") !== -1) return true;
+            return need.some((tag) => tags.has(tag));
+        });
+        if (!picks.length) return;
+        host.appendChild(el("h2", { id: "guides-heading", text: "Helpful guides for this recipe" }));
+        const list = el("ul", { className: "guide-list" });
+        picks.forEach((article) => {
+            const item = el("li");
+            item.appendChild(el("a", { href: article.href, text: article.title }));
+            if (article.blurb) item.appendChild(el("p", { className: "hint", text: article.blurb }));
+            list.appendChild(item);
+        });
+        host.appendChild(list);
     }
 
     function renderBuilderTotals() {
@@ -965,12 +1070,26 @@
     });
 
     on("add-ingredient", "click", () => {
-        const first = ingredients[0];
-        if (!first || !plan.draft) return;
-        plan.draft.lines.push({
-            ingredientId: first.id,
-            grams: 50
-        });
+        if (!plan.draft) return;
+        const box = document.getElementById("ingredient-search");
+        const typed = box ? box.value.trim().toLowerCase() : "";
+        let food = ingredients.find((item) => item.id === pickedId);
+        if (!food && typed) {
+            food = ingredients.find((item) => item.name.toLowerCase() === typed) || ingredients.find((item) => foodMatches(item, typed));
+        }
+        if (!food) {
+            setLibraryStatus("Pick an ingredient from the search list first.");
+            return;
+        }
+        const amount = document.getElementById("new-amount");
+        const shown = amount ? parseLoose(amount.value) : 50;
+        const grams = shown !== null && shown >= 0 ? (window.featherUnits ? window.featherUnits.toGrams(shown) : shown) : 50;
+        plan.draft.lines.push({ ingredientId: food.id, grams: grams });
+        pickedId = "";
+        if (box) box.value = "";
+        const list = document.getElementById("ingredient-suggest");
+        if (list) list.hidden = true;
+        setLibraryStatus("");
         render();
     });
 
@@ -1008,6 +1127,11 @@
     });
 
     if (librarySearch) librarySearch.addEventListener("input", renderLibrary);
+    const ingredientSearch = document.getElementById("ingredient-search");
+    if (ingredientSearch) ingredientSearch.addEventListener("input", () => {
+        pickedId = "";
+        renderSuggest();
+    });
     if (window.featherUnits) window.featherUnits.onChange(function () { render(); });
 
     function applySavedProfile() {
@@ -1061,6 +1185,13 @@
                     daysEl.appendChild(el("p", { className: "hint", text: "Custom recipes need the ingredient library, and that file did not load. FeatherMeals recipes can still be added." }));
                 }
             }));
+            if (builderForm) {
+                jobs.push(fetchJson("data/articles.json").then((catalog) => {
+                    guideArticles = (catalog && catalog.articles) || [];
+                }).catch(() => {
+                    guideArticles = [];
+                }));
+            }
         }
         if (daysEl) {
             jobs.push(fetchJson("data/site-recipes.json").then((catalog) => {
