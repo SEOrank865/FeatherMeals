@@ -654,7 +654,7 @@
         }
         hits.forEach((food) => {
             const item = el("li", { role: "option" });
-            const button = el("button", { type: "button", className: "suggest-hit" });
+            const button = el("button", { type: "button", className: "suggest-hit", "data-id": food.id });
             button.appendChild(el("strong", { text: food.name }));
             button.appendChild(el("span", { className: "usda-name", text: food.usdaName || "" }));
             button.addEventListener("click", () => {
@@ -1093,6 +1093,24 @@
         render();
     });
 
+    if (builderForm) builderForm.addEventListener("keydown", (event) => {
+        if (event.key !== "Enter") return;
+        const id = event.target && event.target.id;
+        if (id !== "ingredient-search" && id !== "new-amount") return;
+        event.preventDefault();
+        const list = document.getElementById("ingredient-suggest");
+        const first = list && !list.hidden ? list.querySelector(".suggest-hit") : null;
+        if (first) {
+            pickedId = first.getAttribute("data-id") || "";
+            const box = document.getElementById("ingredient-search");
+            const label = first.querySelector("strong");
+            if (box && label) box.value = label.textContent;
+            list.hidden = true;
+        }
+        const add = document.getElementById("add-ingredient");
+        if (add) add.click();
+    });
+
     if (builderForm) builderForm.addEventListener("submit", (event) => {
         event.preventDefault();
         const name = new FormData(builderForm).get("recipe-name");
@@ -1110,7 +1128,12 @@
             createdAt: new Date().toISOString()
         });
         plan.draft = { servings: 1, lines: [] };
+        pickedId = "";
         builderForm.reset();
+        const pending = document.getElementById("new-amount");
+        if (pending && window.featherUnits) pending.value = window.featherUnits.displayNumber(50);
+        const suggest = document.getElementById("ingredient-suggest");
+        if (suggest) suggest.hidden = true;
         saveRecipes();
         render();
     });
@@ -1132,7 +1155,21 @@
         pickedId = "";
         renderSuggest();
     });
-    if (window.featherUnits) window.featherUnits.onChange(function () { render(); });
+    let amountUnit = window.featherUnits ? window.featherUnits.mode() : "metric";
+    if (window.featherUnits) window.featherUnits.onChange(function () {
+        const next = window.featherUnits.mode();
+        if (next === amountUnit) return;
+        const pending = document.getElementById("new-amount");
+        if (pending) {
+            const shown = parseLoose(pending.value);
+            if (shown !== null && shown >= 0) {
+                const grams = amountUnit === "imperial" ? shown * 28.349523125 : shown;
+                pending.value = window.featherUnits.displayNumber(grams);
+            }
+        }
+        amountUnit = next;
+        render();
+    });
 
     function applySavedProfile() {
         if (!plan || !plan.profile || !profileForm) return;
