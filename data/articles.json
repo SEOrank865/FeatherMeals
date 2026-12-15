@@ -1,0 +1,53 @@
+{
+  "articles": [
+    {
+      "id": "eggs",
+      "title": "How I treat eggs for the trail",
+      "href": "article-dehydrate-eggs.html",
+      "blurb": "Why raw eggs do not belong in a home dehydrator, and what to use instead.",
+      "tags": ["egg"]
+    },
+    {
+      "id": "rice",
+      "title": "Rice I dry myself, and rice I buy already dried",
+      "href": "article-rice-or-instant.html",
+      "blurb": "Instant rice is already cooked and dried. Raw rice is a different job.",
+      "tags": ["rice"]
+    },
+    {
+      "id": "chicken",
+      "title": "Drying chicken: cook it first, then shred it",
+      "href": "article-dehydrate-chicken.html",
+      "blurb": "Poultry has to hit 165°F before it sees the dehydrator.",
+      "tags": ["chicken"]
+    },
+    {
+      "id": "sauce",
+      "title": "Sauces, fat, and maltodextrin",
+      "href": "article-maltodextrin-sauces.html",
+      "blurb": "Water leaves a sauce. Oil does not. Maltodextrin is a carrier, not a tested recipe.",
+      "tags": ["sauce"]
+    },
+    {
+      "id": "cheese",
+      "title": "Cheese in a pack, by type",
+      "href": "article-cheese-on-the-trail.html",
+      "blurb": "What USDA actually says about hard cheese, soft cheese, and shredded cheese.",
+      "tags": ["cheese"]
+    },
+    {
+      "id": "plan",
+      "title": "Calories and pack weight for a day",
+      "href": "article-plan-calories-and-weight.html",
+      "blurb": "Use the planner for the day, and the builder for the bag.",
+      "tags": ["always"]
+    },
+    {
+      "id": "rehydrate",
+      "title": "Hot water or a cold soak",
+      "href": "article-rehydrate-trail-meals.html",
+      "blurb": "Heat is faster. A meat meal should not sit in the sun.",
+      "tags": ["always"]
+    }
+  ]
+}

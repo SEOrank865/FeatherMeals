@@ -61,7 +61,18 @@
                             <input name="recipe-servings" type="number" min="1" max="20" value="1">
                         </label>
                     </div>
+                    <div class="search-line ingredient-search">
+                        <label>Find an ingredient
+                            <input id="ingredient-search" type="search" placeholder="Search a name or a USDA description" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="ingredient-suggest" aria-autocomplete="list">
+                        </label>
+                        <ul id="ingredient-suggest" class="suggest-list" role="listbox" hidden></ul>
+                    </div>
+                    <label id="new-amount-label">Amount (g)
+                        <input id="new-amount" type="text" inputmode="decimal" value="50">
+                    </label>
+                    <p id="library-status" class="hint" role="status">Loading the ingredient library…</p>
                     <div id="builder-lines" style="margin-top: 0.9rem;"></div>
+                    <div id="recipe-guides" class="recipe-guides"></div>
                     <div class="planner-actions">
                         <button id="add-ingredient" class="btn btn-outline btn-small" type="button">Add ingredient</button>
                         <button class="btn btn-primary btn-small" type="submit">Save recipe</button>
@@ -75,32 +86,6 @@
                 <div class="planner-actions">
                     <button id="download-recipes-csv" class="btn btn-outline" type="button">Download custom recipes (CSV)</button>
                     <button id="download-recipes-pdf" class="btn btn-outline" type="button">Download custom recipes (PDF)</button>
-                </div>
-            </section>
-            <section class="planner-card" aria-labelledby="library-heading">
-                <h2 id="library-heading">Ingredient library</h2>
-                <p class="hint">Figures are per 100 g of the form selected above. The short name is what you pick. The USDA description and FDC id sit under it. Search matches both. The list is loaded from a separate file, <a href="data/ingredients.json">data/ingredients.json</a>, so it can be extended without editing this page.</p>
-                <p id="library-status" class="hint" role="status">Loading the ingredient library…</p>
-                <div class="search-line">
-                    <label>Search the library
-                        <input id="library-search" type="search" placeholder="lentil, cheese, rice">
-                    </label>
-                </div>
-                <div class="table-wrap">
-                    <table class="library-table">
-                        <thead>
-                            <tr>
-                                <th>Food</th>
-                                <th>Category</th>
-                                <th>kcal</th>
-                                <th>Protein g</th>
-                                <th>Fat g</th>
-                                <th>Carb g</th>
-                                <th>Water g</th>
-                            </tr>
-                        </thead>
-                        <tbody id="library-body"></tbody>
-                    </table>
                 </div>
             </section>
         </div>

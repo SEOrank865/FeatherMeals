@@ -2242,3 +2242,16 @@ img,
         padding: 1.5rem;
     }
 }
+
+.source-list {
+    padding-left: 1.2rem;
+}
+
+.source-list li {
+    margin: 0.45rem 0;
+}
+
+.article-template .hint {
+    color: var(--text-light);
+    font-size: 0.95rem;
+}

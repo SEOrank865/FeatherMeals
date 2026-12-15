@@ -18,7 +18,10 @@
         "fiber": 0.0,
         "water": 74.78
       },
-      "note": "Cook to 165\u00b0F before drying. This library has a raw USDA row only; dehydrated figures are estimated from that water content."
+      "note": "Cook to 165\u00b0F before drying. This library has a raw USDA row only; dehydrated figures are estimated from that water content.",
+      "tags": [
+        "chicken"
+      ]
     },
     {
       "id": "beef",
@@ -60,7 +63,8 @@
           "water": 65.29
         }
       },
-      "note": "Cook to 160\u00b0F and blot the fat before drying. Dehydrated figures use the cooked USDA row."
+      "note": "Cook to 160\u00b0F and blot the fat before drying. Dehydrated figures use the cooked USDA row.",
+      "tags": []
     },
     {
       "id": "egg",
@@ -78,7 +82,10 @@
         "fiber": 0.0,
         "water": 76.15
       },
-      "note": "Cook eggs firm before drying. No separate cooked USDA row in this list."
+      "note": "Cook eggs firm before drying. No separate cooked USDA row in this list.",
+      "tags": [
+        "egg"
+      ]
     },
     {
       "id": "cheddar",
@@ -96,7 +103,10 @@
         "fiber": 0.0,
         "water": 36.6
       },
-      "note": "Cheese is fatty. A dried estimate is included; freeze-dried cheddar keeps longer."
+      "note": "Cheese is fatty. A dried estimate is included; freeze-dried cheddar keeps longer.",
+      "tags": [
+        "cheese"
+      ]
     },
     {
       "id": "parmesan",
@@ -114,7 +124,10 @@
         "fiber": 0.0,
         "water": 22.65
       },
-      "note": "Packed as you buy it, the same way the published recipes treat grated Parmesan."
+      "note": "Packed as you buy it, the same way the published recipes treat grated Parmesan.",
+      "tags": [
+        "cheese"
+      ]
     },
     {
       "id": "milk",
@@ -132,7 +145,8 @@
         "fiber": 0.0,
         "water": 3.96
       },
-      "note": "Already a dry powder."
+      "note": "Already a dry powder.",
+      "tags": []
     },
     {
       "id": "rice_instant",
@@ -150,7 +164,10 @@
         "fiber": 1.9,
         "water": 8.38
       },
-      "note": "Already dry. Packed as you buy it."
+      "note": "Already dry. Packed as you buy it.",
+      "tags": [
+        "rice"
+      ]
     },
     {
       "id": "pasta",
@@ -168,7 +185,8 @@
         "fiber": 3.2,
         "water": 9.9
       },
-      "note": "Sold dry. Not concentrated further."
+      "note": "Sold dry. Not concentrated further.",
+      "tags": []
     },
     {
       "id": "noodles",
@@ -186,7 +204,8 @@
         "fiber": 1.6,
         "water": 11.91
       },
-      "note": "Sold dry. Not concentrated further."
+      "note": "Sold dry. Not concentrated further.",
+      "tags": []
     },
     {
       "id": "lentils",
@@ -204,7 +223,8 @@
         "fiber": 10.8,
         "water": 7.82
       },
-      "note": "Sold dry. Not concentrated further."
+      "note": "Sold dry. Not concentrated further.",
+      "tags": []
     },
     {
       "id": "beans",
@@ -222,7 +242,10 @@
         "fiber": 8.7,
         "water": 65.74
       },
-      "note": "USDA row is cooked beans. Dehydrated figures remove that water."
+      "note": "USDA row is cooked beans. Dehydrated figures remove that water.",
+      "tags": [
+        "beans"
+      ]
     },
     {
       "id": "potato",
@@ -240,7 +263,8 @@
         "fiber": 2.1,
         "water": 79.25
       },
-      "note": ""
+      "note": "",
+      "tags": []
     },
     {
       "id": "onion",
@@ -258,7 +282,8 @@
         "fiber": 1.7,
         "water": 89.11
       },
-      "note": ""
+      "note": "",
+      "tags": []
     },
     {
       "id": "pepper",
@@ -276,7 +301,8 @@
         "fiber": 1.7,
         "water": 93.89
       },
-      "note": ""
+      "note": "",
+      "tags": []
     },
     {
       "id": "carrot",
@@ -294,7 +320,8 @@
         "fiber": 2.8,
         "water": 88.29
       },
-      "note": ""
+      "note": "",
+      "tags": []
     },
     {
       "id": "mushroom",
@@ -312,7 +339,8 @@
         "fiber": 1.0,
         "water": 92.45
       },
-      "note": ""
+      "note": "",
+      "tags": []
     },
     {
       "id": "salsa",
@@ -330,7 +358,10 @@
         "fiber": 1.8,
         "water": 89.3
       },
-      "note": "Ready-to-serve salsa. Drying it makes a thin sheet."
+      "note": "Ready-to-serve salsa. Drying it makes a thin sheet.",
+      "tags": [
+        "sauce"
+      ]
     },
     {
       "id": "coconut",
@@ -348,7 +379,10 @@
         "fiber": 0.0,
         "water": 72.88
       },
-      "note": "Unsweetened canned cooking milk, not sweetened cream of coconut."
+      "note": "Unsweetened canned cooking milk, not sweetened cream of coconut.",
+      "tags": [
+        "sauce"
+      ]
     },
     {
       "id": "tamari",
@@ -366,7 +400,8 @@
         "fiber": 0.8,
         "water": 66.0
       },
-      "note": "Liquid soy sauce. Drying it makes a salty sheet."
+      "note": "Liquid soy sauce. Drying it makes a salty sheet.",
+      "tags": []
     },
     {
       "id": "lime",
@@ -384,7 +419,8 @@
         "fiber": 0.4,
         "water": 90.79
       },
-      "note": ""
+      "note": "",
+      "tags": []
     },
     {
       "id": "oil",
@@ -402,7 +438,8 @@
         "fiber": 0.0,
         "water": 0.0
       },
-      "note": "Oil does not dehydrate. Pack it as oil."
+      "note": "Oil does not dehydrate. Pack it as oil.",
+      "tags": []
     },
     {
       "id": "pb",
@@ -420,7 +457,8 @@
         "fiber": 5.0,
         "water": 1.23
       },
-      "note": "Nut butter is not dehydrated further."
+      "note": "Nut butter is not dehydrated further.",
+      "tags": []
     },
     {
       "id": "sugar",
@@ -438,7 +476,8 @@
         "fiber": 0.0,
         "water": 1.34
       },
-      "note": "Already dry."
+      "note": "Already dry.",
+      "tags": []
     },
     {
       "id": "salt",
@@ -456,7 +495,8 @@
         "fiber": 0.0,
         "water": 0.0
       },
-      "note": "No calories. Counted for pack weight only."
+      "note": "No calories. Counted for pack weight only.",
+      "tags": []
     },
     {
       "id": "chili",
@@ -474,7 +514,8 @@
         "fiber": 34.8,
         "water": 10.75
       },
-      "note": "Already a dry spice."
+      "note": "Already a dry spice.",
+      "tags": []
     },
     {
       "id": "cumin",
@@ -492,7 +533,8 @@
         "fiber": 10.5,
         "water": 8.06
       },
-      "note": "Already a dry spice."
+      "note": "Already a dry spice.",
+      "tags": []
     },
     {
       "id": "garlic",
@@ -510,7 +552,8 @@
         "fiber": 9.0,
         "water": 6.45
       },
-      "note": "Already a dry powder."
+      "note": "Already a dry powder.",
+      "tags": []
     },
     {
       "id": "curry",
@@ -528,7 +571,8 @@
         "fiber": 53.2,
         "water": 8.8
       },
-      "note": "Already a dry spice."
+      "note": "Already a dry spice.",
+      "tags": []
     },
     {
       "id": "paprika",
@@ -546,7 +590,8 @@
         "fiber": 34.9,
         "water": 11.24
       },
-      "note": "Already a dry spice."
+      "note": "Already a dry spice.",
+      "tags": []
     },
     {
       "id": "peppercorn",
@@ -564,7 +609,656 @@
         "fiber": 25.3,
         "water": 12.46
       },
-      "note": "Already a dry spice."
+      "note": "Already a dry spice.",
+      "tags": []
+    },
+    {
+      "id": "pinto",
+      "name": "Pinto beans",
+      "usdaName": "Beans, pinto, mature seeds, cooked, boiled, without salt",
+      "fdcId": 175200,
+      "category": "Legumes",
+      "asIs": false,
+      "basis": "cooked",
+      "tags": [
+        "beans"
+      ],
+      "per100g": {
+        "kcal": 143.0,
+        "protein": 9.01,
+        "fat": 0.65,
+        "carbohydrate": 26.2,
+        "fiber": 9.0,
+        "water": 63.0
+      },
+      "note": "USDA row is cooked beans without salt. Dehydrated figures remove that water."
+    },
+    {
+      "id": "kidney",
+      "name": "Kidney beans",
+      "usdaName": "Beans, kidney, red, mature seeds, cooked, boiled, without salt",
+      "fdcId": 175194,
+      "category": "Legumes",
+      "asIs": false,
+      "basis": "cooked",
+      "tags": [
+        "beans"
+      ],
+      "per100g": {
+        "kcal": 127.0,
+        "protein": 8.67,
+        "fat": 0.5,
+        "carbohydrate": 22.8,
+        "fiber": 7.4,
+        "water": 66.9
+      },
+      "note": "USDA row is cooked red kidney beans without salt."
+    },
+    {
+      "id": "chickpeas",
+      "name": "Chickpeas",
+      "usdaName": "Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt",
+      "fdcId": 173757,
+      "category": "Legumes",
+      "asIs": false,
+      "basis": "cooked",
+      "tags": [
+        "beans"
+      ],
+      "per100g": {
+        "kcal": 164.0,
+        "protein": 8.86,
+        "fat": 2.59,
+        "carbohydrate": 27.4,
+        "fiber": 7.6,
+        "water": 60.2
+      },
+      "note": "USDA row is cooked chickpeas without salt."
+    },
+    {
+      "id": "refried",
+      "name": "Refried beans",
+      "usdaName": "Refried beans, canned, traditional style",
+      "fdcId": 172438,
+      "category": "Legumes",
+      "asIs": false,
+      "basis": "cooked",
+      "tags": [
+        "beans",
+        "sauce"
+      ],
+      "per100g": {
+        "kcal": 90.0,
+        "protein": 4.98,
+        "fat": 2.01,
+        "carbohydrate": 13.6,
+        "fiber": 3.7,
+        "water": 77.8
+      },
+      "note": "Canned traditional refried beans. There is no separate instant-dry USDA row in this list, so the dried figures are estimated from the canned water."
+    },
+    {
+      "id": "white_beans",
+      "name": "White beans (navy)",
+      "usdaName": "Beans, navy, mature seeds, cooked, boiled, without salt",
+      "fdcId": 173746,
+      "category": "Legumes",
+      "asIs": false,
+      "basis": "cooked",
+      "tags": [
+        "beans"
+      ],
+      "per100g": {
+        "kcal": 140.0,
+        "protein": 8.23,
+        "fat": 0.62,
+        "carbohydrate": 26.0,
+        "fiber": 10.5,
+        "water": 63.8
+      },
+      "note": "USDA row is cooked navy beans without salt."
+    },
+    {
+      "id": "split_peas",
+      "name": "Split peas",
+      "usdaName": "Peas, green, split, mature seeds, raw",
+      "fdcId": 172428,
+      "category": "Legumes",
+      "asIs": true,
+      "basis": "dried",
+      "tags": [
+        "beans"
+      ],
+      "per100g": {
+        "kcal": 364.0,
+        "protein": 23.1,
+        "fat": 3.89,
+        "carbohydrate": 61.6,
+        "fiber": 22.2,
+        "water": 8.69
+      },
+      "note": "Sold dry. Not concentrated further."
+    },
+    {
+      "id": "mayo",
+      "name": "Mayonnaise",
+      "usdaName": "Salad dressing, mayonnaise, regular",
+      "fdcId": 171009,
+      "category": "Fats",
+      "asIs": true,
+      "basis": "dried",
+      "tags": [],
+      "per100g": {
+        "kcal": 680.0,
+        "protein": 0.96,
+        "fat": 74.8,
+        "carbohydrate": 0.57,
+        "fiber": 0.0,
+        "water": 21.6
+      },
+      "note": "Regular mayonnaise. USDA does not have a separate shelf-stable packet row here, so this is the regular product, packed as you buy it."
+    },
+    {
+      "id": "tortilla_flour",
+      "name": "Flour tortillas",
+      "usdaName": "Tortillas, ready-to-bake or -fry, flour, shelf stable",
+      "fdcId": 167535,
+      "category": "Breads",
+      "asIs": true,
+      "basis": "dried",
+      "tags": [],
+      "per100g": {
+        "kcal": 297.0,
+        "protein": 8.01,
+        "fat": 7.58,
+        "carbohydrate": 49.3,
+        "fiber": 2.4,
+        "water": 32.4
+      },
+      "note": "Shelf-stable flour tortillas. Packed as you buy them."
+    },
+    {
+      "id": "tortilla_corn",
+      "name": "Corn tortillas",
+      "usdaName": "Tortillas, ready-to-bake or -fry, corn",
+      "fdcId": 175036,
+      "category": "Breads",
+      "asIs": true,
+      "basis": "dried",
+      "tags": [],
+      "per100g": {
+        "kcal": 218.0,
+        "protein": 5.7,
+        "fat": 2.85,
+        "carbohydrate": 44.6,
+        "fiber": 6.3,
+        "water": 45.9
+      },
+      "note": "Corn tortillas. Packed as you buy them."
+    },
+    {
+      "id": "bread",
+      "name": "White bread",
+      "usdaName": "Bread, white, commercially prepared (includes soft bread crumbs)",
+      "fdcId": 174924,
+      "category": "Breads",
+      "asIs": true,
+      "basis": "dried",
+      "tags": [],
+      "per100g": {
+        "kcal": 266.0,
+        "protein": 8.85,
+        "fat": 3.33,
+        "carbohydrate": 49.4,
+        "fiber": 2.7,
+        "water": 36.4
+      },
+      "note": "Commercial white bread. Packed as you buy it."
+    },
+    {
+      "id": "bagel",
+      "name": "Plain bagel",
+      "usdaName": "Bagels, plain, enriched, with calcium propionate (includes onion, poppy, sesame)",
+      "fdcId": 174899,
+      "category": "Breads",
+      "asIs": true,
+      "basis": "dried",
+      "tags": [],
+      "per100g": {
+        "kcal": 264.0,
+        "protein": 10.6,
+        "fat": 1.32,
+        "carbohydrate": 52.4,
+        "fiber": 1.6,
+        "water": 33.8
+      },
+      "note": "Enriched plain bagel. Packed as you buy it."
+    },
+    {
+      "id": "pita",
+      "name": "Pita",
+      "usdaName": "Bread, pita, white, enriched",
+      "fdcId": 174915,
+      "category": "Breads",
+      "asIs": true,
+      "basis": "dried",
+      "tags": [],
+      "per100g": {
+        "kcal": 275.0,
+        "protein": 9.1,
+        "fat": 1.2,
+        "carbohydrate": 55.7,
+        "fiber": 2.2,
+        "water": 32.1
+      },
+      "note": "White pita. Packed as you buy it."
+    },
+    {
+      "id": "crackers",
+      "name": "Saltine crackers",
+      "usdaName": "Crackers, saltines (includes oyster, soda, soup)",
+      "fdcId": 172746,
+      "category": "Breads",
+      "asIs": true,
+      "basis": "dried",
+      "tags": [],
+      "per100g": {
+        "kcal": 418.0,
+        "protein": 9.46,
+        "fat": 8.64,
+        "carbohydrate": 74.0,
+        "fiber": 2.8,
+        "water": 5.05
+      },
+      "note": "Already dry."
+    },
+    {
+      "id": "couscous",
+      "name": "Couscous",
+      "usdaName": "Couscous, dry",
+      "fdcId": 169699,
+      "category": "Grains",
+      "asIs": true,
+      "basis": "dried",
+      "tags": [],
+      "per100g": {
+        "kcal": 376.0,
+        "protein": 12.8,
+        "fat": 0.64,
+        "carbohydrate": 77.4,
+        "fiber": 5.0,
+        "water": 8.56
+      },
+      "note": "Sold dry. Not concentrated further."
+    },
+    {
+      "id": "quinoa",
+      "name": "Quinoa",
+      "usdaName": "Quinoa, uncooked",
+      "fdcId": 168874,
+      "category": "Grains",
+      "asIs": true,
+      "basis": "dried",
+      "tags": [],
+      "per100g": {
+        "kcal": 368.0,
+        "protein": 14.1,
+        "fat": 6.07,
+        "carbohydrate": 64.2,
+        "fiber": 7.0,
+        "water": 13.3
+      },
+      "note": "Uncooked quinoa. Sold dry."
+    },
+    {
+      "id": "mash_potato",
+      "name": "Instant mashed potatoes",
+      "usdaName": "Potatoes, mashed, dehydrated, flakes without milk, dry form",
+      "fdcId": 170445,
+      "category": "Grains",
+      "asIs": true,
+      "basis": "dried",
+      "tags": [],
+      "per100g": {
+        "kcal": 354.0,
+        "protein": 8.34,
+        "fat": 0.41,
+        "carbohydrate": 81.2,
+        "fiber": 6.6,
+        "water": 6.58
+      },
+      "note": "Dehydrated potato flakes without milk. Already dry."
+    },
+    {
+      "id": "ramen",
+      "name": "Ramen noodles",
+      "usdaName": "Soup, ramen noodle, any flavor, dry",
+      "fdcId": 171177,
+      "category": "Grains",
+      "asIs": true,
+      "basis": "dried",
+      "tags": [],
+      "per100g": {
+        "kcal": 440.0,
+        "protein": 10.2,
+        "fat": 17.6,
+        "carbohydrate": 60.3,
+        "fiber": 2.9,
+        "water": 6.52
+      },
+      "note": "Dry ramen noodle soup. Already dry. The seasoning packet is in this USDA row."
+    },
+    {
+      "id": "oats",
+      "name": "Oats",
+      "usdaName": "Cereals, oats, regular and quick, not fortified, dry",
+      "fdcId": 173904,
+      "category": "Grains",
+      "asIs": true,
+      "basis": "dried",
+      "tags": [],
+      "per100g": {
+        "kcal": 379.0,
+        "protein": 13.2,
+        "fat": 6.52,
+        "carbohydrate": 67.7,
+        "fiber": 10.1,
+        "water": 10.8
+      },
+      "note": "Regular or quick oats, dry, not fortified."
+    },
+    {
+      "id": "rice_white",
+      "name": "White rice",
+      "usdaName": "Rice, white, long-grain, regular, raw, enriched",
+      "fdcId": 168877,
+      "category": "Grains",
+      "asIs": true,
+      "basis": "dried",
+      "tags": [
+        "rice"
+      ],
+      "per100g": {
+        "kcal": 365.0,
+        "protein": 7.13,
+        "fat": 0.66,
+        "carbohydrate": 80.0,
+        "fiber": 1.3,
+        "water": 11.6
+      },
+      "note": "Raw long-grain white rice. Sold dry. This is not the same row as instant rice."
+    },
+    {
+      "id": "rice_brown",
+      "name": "Brown rice",
+      "usdaName": "Rice, brown, long-grain, raw (Includes foods for USDA's Food Distribution Program)",
+      "fdcId": 169703,
+      "category": "Grains",
+      "asIs": true,
+      "basis": "dried",
+      "tags": [
+        "rice"
+      ],
+      "per100g": {
+        "kcal": 367.0,
+        "protein": 7.54,
+        "fat": 3.2,
+        "carbohydrate": 76.2,
+        "fiber": 3.6,
+        "water": 11.8
+      },
+      "note": "Raw long-grain brown rice. Sold dry."
+    },
+    {
+      "id": "jerky",
+      "name": "Beef jerky",
+      "usdaName": "Snacks, beef jerky, chopped and formed",
+      "fdcId": 167536,
+      "category": "Meat",
+      "asIs": true,
+      "basis": "dried",
+      "tags": [],
+      "per100g": {
+        "kcal": 410.0,
+        "protein": 33.2,
+        "fat": 25.6,
+        "carbohydrate": 11.0,
+        "fiber": 1.8,
+        "water": 23.4
+      },
+      "note": "Chopped-and-formed beef jerky. Already a dried snack."
+    },
+    {
+      "id": "tuna",
+      "name": "Tuna (canned in water)",
+      "usdaName": "Fish, tuna, light, canned in water, drained solids (Includes foods for USDA's Food Distribution Program)",
+      "fdcId": 173709,
+      "category": "Meat",
+      "asIs": true,
+      "basis": "dried",
+      "tags": [],
+      "per100g": {
+        "kcal": 86.0,
+        "protein": 19.4,
+        "fat": 0.96,
+        "carbohydrate": 0.0,
+        "fiber": 0.0,
+        "water": 78.1
+      },
+      "note": "Light tuna canned in water, drained. Shelf-stable. Packed as you buy it."
+    },
+    {
+      "id": "salmon",
+      "name": "Salmon (canned)",
+      "usdaName": "Fish, salmon, pink, canned, drained solids",
+      "fdcId": 175175,
+      "category": "Meat",
+      "asIs": true,
+      "basis": "dried",
+      "tags": [],
+      "per100g": {
+        "kcal": 138.0,
+        "protein": 23.1,
+        "fat": 5.02,
+        "carbohydrate": 0.0,
+        "fiber": 0.0,
+        "water": 70.7
+      },
+      "note": "Pink salmon, canned, drained. Shelf-stable."
+    },
+    {
+      "id": "chicken_pouch",
+      "name": "Canned chicken",
+      "usdaName": "Chicken, canned, no broth",
+      "fdcId": 171110,
+      "category": "Meat",
+      "asIs": true,
+      "basis": "dried",
+      "tags": [
+        "chicken"
+      ],
+      "per100g": {
+        "kcal": 185.0,
+        "protein": 25.3,
+        "fat": 8.1,
+        "carbohydrate": 0.9,
+        "fiber": 0.0,
+        "water": 64.9
+      },
+      "note": "Canned chicken with no broth. Already cooked and shelf-stable. Not a raw row."
+    },
+    {
+      "id": "summer_sausage",
+      "name": "Summer sausage",
+      "usdaName": "Thuringer, cervelat, summer sausage, beef, pork",
+      "fdcId": 172940,
+      "category": "Meat",
+      "asIs": true,
+      "basis": "dried",
+      "tags": [],
+      "per100g": {
+        "kcal": 362.0,
+        "protein": 17.4,
+        "fat": 30.4,
+        "carbohydrate": 3.33,
+        "fiber": 0.0,
+        "water": 45.2
+      },
+      "note": "Thuringer cervelat, beef and pork. A shelf-stable sausage, packed as you buy it."
+    },
+    {
+      "id": "egg_powder",
+      "name": "Powdered egg",
+      "usdaName": "Egg, whole, dried",
+      "fdcId": 172188,
+      "category": "Dairy and eggs",
+      "asIs": true,
+      "basis": "dried",
+      "tags": [
+        "egg"
+      ],
+      "per100g": {
+        "kcal": 592.0,
+        "protein": 48.0,
+        "fat": 43.9,
+        "carbohydrate": 1.13,
+        "fiber": 0.0,
+        "water": 2.78
+      },
+      "note": "Whole dried egg. Already a dry commercial product. Cook it after you rehydrate it."
+    },
+    {
+      "id": "almonds",
+      "name": "Almonds",
+      "usdaName": "Nuts, almonds",
+      "fdcId": 170567,
+      "category": "Nuts and fruit",
+      "asIs": true,
+      "basis": "dried",
+      "tags": [],
+      "per100g": {
+        "kcal": 579.0,
+        "protein": 21.2,
+        "fat": 49.9,
+        "carbohydrate": 21.6,
+        "fiber": 12.5,
+        "water": 4.41
+      },
+      "note": "Already dry."
+    },
+    {
+      "id": "walnuts",
+      "name": "Walnuts",
+      "usdaName": "Nuts, walnuts, english",
+      "fdcId": 170187,
+      "category": "Nuts and fruit",
+      "asIs": true,
+      "basis": "dried",
+      "tags": [],
+      "per100g": {
+        "kcal": 654.0,
+        "protein": 15.2,
+        "fat": 65.2,
+        "carbohydrate": 13.7,
+        "fiber": 6.7,
+        "water": 4.07
+      },
+      "note": "English walnuts. Already dry."
+    },
+    {
+      "id": "peanuts",
+      "name": "Dry-roasted peanuts",
+      "usdaName": "Peanuts, all types, dry-roasted, without salt",
+      "fdcId": 173806,
+      "category": "Nuts and fruit",
+      "asIs": true,
+      "basis": "dried",
+      "tags": [],
+      "per100g": {
+        "kcal": 587.0,
+        "protein": 24.4,
+        "fat": 49.7,
+        "carbohydrate": 21.3,
+        "fiber": 8.4,
+        "water": 1.81
+      },
+      "note": "Dry-roasted, no salt. Already dry. This is not the peanut butter row."
+    },
+    {
+      "id": "raisins",
+      "name": "Raisins",
+      "usdaName": "Raisins, dark, seedless (Includes foods for USDA's Food Distribution Program)",
+      "fdcId": 168165,
+      "category": "Nuts and fruit",
+      "asIs": true,
+      "basis": "dried",
+      "tags": [],
+      "per100g": {
+        "kcal": 299.0,
+        "protein": 3.3,
+        "fat": 0.25,
+        "carbohydrate": 79.3,
+        "fiber": 4.5,
+        "water": 15.5
+      },
+      "note": "Dark seedless raisins. Already dried."
+    },
+    {
+      "id": "apricots",
+      "name": "Dried apricots",
+      "usdaName": "Apricots, dried, sulfured, uncooked",
+      "fdcId": 173941,
+      "category": "Nuts and fruit",
+      "asIs": true,
+      "basis": "dried",
+      "tags": [],
+      "per100g": {
+        "kcal": 241.0,
+        "protein": 3.39,
+        "fat": 0.51,
+        "carbohydrate": 62.6,
+        "fiber": 7.3,
+        "water": 30.9
+      },
+      "note": "Sulfured dried apricots, uncooked. Already dried."
+    },
+    {
+      "id": "hummus",
+      "name": "Hummus",
+      "usdaName": "Hummus, commercial",
+      "fdcId": 174289,
+      "category": "Legumes",
+      "asIs": false,
+      "basis": "raw",
+      "tags": [],
+      "per100g": {
+        "kcal": 237.0,
+        "protein": 7.78,
+        "fat": 17.8,
+        "carbohydrate": 15.0,
+        "fiber": 5.5,
+        "water": 57.4
+      },
+      "note": "Commercial hummus. It is not shelf-stable. Dried figures are an estimate from this water content."
+    },
+    {
+      "id": "ghee",
+      "name": "Ghee",
+      "usdaName": "Butter, Clarified butter (ghee)",
+      "fdcId": 171314,
+      "category": "Fats",
+      "asIs": true,
+      "basis": "dried",
+      "tags": [],
+      "per100g": {
+        "kcal": 900.0,
+        "protein": 0.0,
+        "fat": 100.0,
+        "carbohydrate": 0.0,
+        "fiber": 0.0,
+        "water": 0.5
+      },
+      "note": "Clarified butter. Fat does not dehydrate."
     }
   ]
 }
