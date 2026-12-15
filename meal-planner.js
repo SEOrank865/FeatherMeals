@@ -1098,14 +1098,22 @@
         const id = event.target && event.target.id;
         if (id !== "ingredient-search" && id !== "new-amount") return;
         event.preventDefault();
+        const box = document.getElementById("ingredient-search");
+        const typed = box ? box.value.trim().toLowerCase() : "";
+        const exact = ingredients.find((item) => item.name.toLowerCase() === typed);
         const list = document.getElementById("ingredient-suggest");
-        const first = list && !list.hidden ? list.querySelector(".suggest-hit") : null;
-        if (first) {
-            pickedId = first.getAttribute("data-id") || "";
-            const box = document.getElementById("ingredient-search");
-            const label = first.querySelector("strong");
-            if (box && label) box.value = label.textContent;
-            list.hidden = true;
+        if (exact) {
+            pickedId = exact.id;
+            if (box) box.value = exact.name;
+            if (list) list.hidden = true;
+        } else {
+            const first = list && !list.hidden ? list.querySelector(".suggest-hit") : null;
+            if (first) {
+                pickedId = first.getAttribute("data-id") || "";
+                const label = first.querySelector("strong");
+                if (box && label) box.value = label.textContent;
+                list.hidden = true;
+            }
         }
         const add = document.getElementById("add-ingredient");
         if (add) add.click();
@@ -1161,7 +1169,8 @@
         if (next === amountUnit) return;
         const pending = document.getElementById("new-amount");
         if (pending) {
-            const shown = parseLoose(pending.value);
+            const text = String(pending.value).trim();
+            const shown = parseLoose(text.endsWith(".") ? text.slice(0, -1) : text);
             if (shown !== null && shown >= 0) {
                 const grams = amountUnit === "imperial" ? shown * 28.349523125 : shown;
                 pending.value = window.featherUnits.displayNumber(grams);
