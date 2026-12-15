@@ -4,17 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Meal Planning - FeatherMeals: Backcountry Culinary</title>
-    <meta name="description" content="Estimate hiking calories with Mifflin-St Jeor, miles, and elevation, then build dehydrated recipes from USDA ingredient data and download the plan.">
+    <meta name="description" content="Estimate hiking calories from body size, miles, and elevation, then line the days up with the meals you will carry.">
     <link rel="canonical" href="https://seorank865.github.io/FeatherMeals/meal-planning.html">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="FeatherMeals">
     <meta property="og:title" content="Meal Planning - FeatherMeals">
-    <meta property="og:description" content="A lighter meal planner: daily calories, FeatherMeals recipes, and a USDA recipe builder you can download.">
+    <meta property="og:description" content="Estimate a hiking day from body size, miles, and elevation, then add the meals you will carry.">
     <meta property="og:url" content="https://seorank865.github.io/FeatherMeals/meal-planning.html">
     <meta property="og:image" content="https://seorank865.github.io/FeatherMeals/images/photo-1557786372-6523bff1f99b.jpg">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Meal Planning - FeatherMeals">
-    <meta name="twitter:description" content="A lighter meal planner: daily calories, FeatherMeals recipes, and a USDA recipe builder you can download.">
+    <meta name="twitter:description" content="Estimate a hiking day from body size, miles, and elevation, then add the meals you will carry.">
     <meta name="twitter:image" content="https://seorank865.github.io/FeatherMeals/images/photo-1557786372-6523bff1f99b.jpg">
     <link rel="stylesheet" href="fonts.css">
     <link rel="stylesheet" href="styles.css">
@@ -24,33 +24,20 @@
 </head>
 <body>
     <a class="skip-link" href="#content">Skip to content</a>
-    <nav class="navbar">
-        <div class="nav-container">
-            <a class="nav-logo" href="index.html"><i class="fas fa-feather-alt" aria-hidden="true"></i><span>FeatherMeals</span></a>
-            <ul class="nav-menu">
-                <li><a href="index.html">Home</a></li>
-                <li><a href="recipes.html">Recipes</a></li>
-                <li><a href="articles.html">Articles</a></li>
-                <li><a href="meal-planning.html" aria-current="page">Meal Planning</a></li>
-                <li><a href="gear.html">Gear</a></li>
-                <li><a href="about.html">About</a></li>
-            </ul>
-            <button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false">
-                <span></span><span></span><span></span>
-            </button>
-        </div>
-    </nav>
+    <script src="site-chrome.js"></script>
+
+    
 
     <main id="content" class="planner-page">
         <div class="container planner-grid">
             <header>
                 <h1>Meal plan</h1>
-                <p class="planner-lead">One profile, then each day: miles, climb, and the meals you will actually carry. The calorie estimate is the same Mifflin-St Jeor math as before, with hiking added on top. It is an estimate. Pack extra food.</p>
+                <p class="planner-lead">One profile, then each day: miles, climb, and the meals you will actually carry. The estimate uses body size, activity, and the hike. Pack extra food. Build your own recipes on the <a href="meal-builder.html">meal builder</a>.</p>
             </header>
 
             <section class="planner-card" aria-labelledby="you-heading">
                 <h2 id="you-heading">Who is walking</h2>
-                <p class="hint">Activity is your day before the miles are added. Moderate is a useful start for a hiking trip. Pack weight defaults to 30 lb because that is what the previous planner assumed, and it is added to body weight for the hiking calories.</p>
+                <p class="hint">Activity is your day before the miles are added. Moderate is a useful start for a hiking trip. Pack weight starts at 30 lb and is added to body weight for the hiking calories.</p>
                 <form id="profile-form">
                     <div class="field-row">
                         <label>Sex
@@ -92,94 +79,19 @@
                 </div>
                 <div id="days" class="planner-grid"></div>
                 <div class="planner-actions">
-                    <button id="download-plan-json" class="btn btn-primary" type="button">Download meal plan (JSON)</button>
-                    <button id="download-plan-csv" class="btn btn-outline" type="button">Download meal plan (CSV)</button>
+                    <button id="download-plan-csv" class="btn btn-primary" type="button">Download meal plan (CSV)</button>
+                    <button id="download-plan-pdf" class="btn btn-outline" type="button">Download meal plan (PDF)</button>
                 </div>
             </section>
 
-            <section class="planner-card" aria-labelledby="builder-heading">
-                <h2 id="builder-heading">Build a recipe</h2>
-                <p class="hint">Amounts are grams of the food as listed in the USDA table. “Cook and dry” estimates the bag weight at about 5% water left. “Pack as-is” keeps the grams you type. Weigh a real dried batch before you trust the number on a long trip.</p>
-                <form id="builder-form">
-                    <div class="field-row">
-                        <label>Recipe name
-                            <input name="recipe-name" type="text" maxlength="80" required placeholder="Trail chili">
-                        </label>
-                        <label>Servings this batch makes
-                            <input name="recipe-servings" type="number" min="1" max="20" value="1">
-                        </label>
-                    </div>
-                    <div id="builder-lines" style="margin-top: 0.9rem;"></div>
-                    <div class="planner-actions">
-                        <button id="add-ingredient" class="btn btn-outline btn-small" type="button">Add ingredient</button>
-                        <button class="btn btn-primary btn-small" type="submit">Save recipe</button>
-                    </div>
-                </form>
-                <div id="builder-totals" style="margin-top: 1rem;"></div>
-            </section>
-
-            <section class="planner-card" aria-labelledby="saved-heading">
-                <h2 id="saved-heading">Your recipes</h2>
-                <div id="saved-recipes"></div>
-                <div class="planner-actions">
-                    <button id="download-recipes" class="btn btn-outline" type="button">Download custom recipes (JSON)</button>
-                </div>
-            </section>
-
-            <section class="planner-card" aria-labelledby="library-heading">
-                <h2 id="library-heading">Ingredient library</h2>
-                <p class="hint">This table is the source of truth for the builder. Figures are per 100 g from USDA FoodData Central. SR Legacy energy that arrived in kilojoules was converted with 1 kcal = 4.184 kJ. The same file is <a href="data/ingredients.json">data/ingredients.json</a>.</p>
-                <div class="search-line">
-                    <label>Search the library
-                        <input id="library-search" type="search" placeholder="lentil, cheese, rice">
-                    </label>
-                </div>
-                <div class="table-wrap">
-                    <table class="library-table">
-                        <thead>
-                            <tr>
-                                <th>Food</th>
-                                <th>FDC id</th>
-                                <th>Category</th>
-                                <th>Default</th>
-                                <th>kcal</th>
-                                <th>Protein g</th>
-                                <th>Fat g</th>
-                                <th>Carb g</th>
-                                <th>Water g</th>
-                            </tr>
-                        </thead>
-                        <tbody id="library-body"></tbody>
-                    </table>
-                </div>
-            </section>
+            <p class="hint">Saved recipes from the <a href="meal-builder.html">meal builder</a> show up in each day’s meal list on this browser.</p>
         </div>
     </main>
 
-    <footer>
-        <div class="footer-container">
-            <div class="footer-content">
-                <div class="footer-section">
-                    <h3>FeatherMeals</h3>
-                    <p>Backcountry culinary. Real food, dried at home, eaten where the trail stops.</p>
-                </div>
-                <div class="footer-section">
-                    <h3>Quick Links</h3>
-                    <ul>
-                        <li><a href="index.html">Home</a></li>
-                        <li><a href="recipes.html">Recipes</a></li>
-                        <li><a href="meal-planning.html">Meal Planning</a></li>
-                        <li><a href="about.html">About</a></li>
-                    </ul>
-                </div>
-            </div>
-            <div class="footer-bottom">
-                <p>&copy; 2026 FeatherMeals. All rights reserved.</p>
-                <p class="footer-legal"><a href="affiliate-disclosure.html">Affiliate disclosure</a> · <a href="privacy.html">Privacy</a></p>
-            </div>
-        </div>
-    </footer>
+    
+    <script src="units.js"></script>
     <script src="script.js"></script>
     <script src="meal-planner.js"></script>
+    <script src="site-chrome.js"></script>
 </body>
 </html>

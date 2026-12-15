@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meal Builder - FeatherMeals: Backcountry Culinary</title>
+    <meta name="description" content="Build a dehydrated backpacking recipe from USDA ingredients, then download it as a CSV or a PDF.">
+    <link rel="canonical" href="https://seorank865.github.io/FeatherMeals/meal-builder.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="FeatherMeals">
+    <meta property="og:title" content="Meal Builder - FeatherMeals">
+    <meta property="og:description" content="Build a dehydrated backpacking recipe from USDA ingredients and download a CSV or PDF.">
+    <meta property="og:url" content="https://seorank865.github.io/FeatherMeals/meal-builder.html">
+    <meta property="og:image" content="https://seorank865.github.io/FeatherMeals/images/photo-1557786372-6523bff1f99b.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Meal Builder - FeatherMeals">
+    <meta name="twitter:description" content="Build a dehydrated backpacking recipe from USDA ingredients and download a CSV or PDF.">
+    <meta name="twitter:image" content="https://seorank865.github.io/FeatherMeals/images/photo-1557786372-6523bff1f99b.jpg">
+    <link rel="stylesheet" href="fonts.css">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="meal-planner.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"></noscript>
+</head>
+<body>
+    <a class="skip-link" href="#content">Skip to content</a>
+    <script src="site-chrome.js"></script>
+
+    
+    <main id="content" class="planner-page">
+        <div class="container planner-grid">
+            <header>
+                <h1>Meal builder</h1>
+                <p class="planner-lead">Pick foods, type a weight, and save a recipe. Dehydrated is the default. The trip calorie counter is on the <a href="meal-planning.html">meal planner</a>.</p>
+            </header>
+            <section class="planner-card" aria-labelledby="builder-heading">
+                <h2 id="builder-heading">Build a recipe</h2>
+                <div id="unit-toggle" class="unit-toggle" role="group" aria-label="Measurement units">
+                    <button type="button" class="btn btn-outline btn-small is-on" data-units="metric" aria-pressed="true">Grams</button>
+                    <button type="button" class="btn btn-outline btn-small" data-units="imperial" aria-pressed="false">Ounces</button>
+                </div>
+                <p class="unit-note">Grams is the default. Ounces switches the amount box and the weights to oz or lb. Liquids on recipe pages switch from milliliters to cups or fluid ounces. The amount of food does not change.</p>
+                <p class="hint">The gram box is the weight of the form you pick. Dehydrated is what goes in the bag. Raw and cooked use a USDA row when this library has one.</p>
+                <details class="calc-details">
+                    <summary>How we calculate dried values</summary>
+                    <p>Dried figures start from the water in the USDA row. If a food has both a raw row and a cooked row, drying uses the cooked row, because that is what you put in the dehydrator. The solids are what remain after that water is removed. We then leave about 5% water in the food. Nutrients per 100 g dried are the wet nutrients multiplied by 0.95 and divided by the solids fraction. Oils, nut butters, powders, spices, and foods that are already dry stay as they are.</p>
+                    <p>These are estimates. A dehydrator, the humidity, and how thin you spread the food will not hit 5% every time. Weigh your own dried batch before a long trip.</p>
+                </details>
+                <div class="view-toggle" role="group" aria-label="Ingredient form">
+                    <button id="view-dehydrated" class="btn btn-outline btn-small" type="button" data-view="dehydrated" aria-pressed="true">Dehydrated</button>
+                    <button id="view-raw" class="btn btn-outline btn-small" type="button" data-view="raw" aria-pressed="false">Raw</button>
+                    <button id="view-cooked" class="btn btn-outline btn-small" type="button" data-view="cooked" aria-pressed="false">Cooked</button>
+                </div>
+                <p id="view-note" class="hint"></p>
+                <form id="builder-form">
+                    <div class="field-row">
+                        <label>Recipe name
+                            <input name="recipe-name" type="text" maxlength="80" required placeholder="Trail chili">
+                        </label>
+                        <label>Servings this batch makes
+                            <input name="recipe-servings" type="number" min="1" max="20" value="1">
+                        </label>
+                    </div>
+                    <div id="builder-lines" style="margin-top: 0.9rem;"></div>
+                    <div class="planner-actions">
+                        <button id="add-ingredient" class="btn btn-outline btn-small" type="button">Add ingredient</button>
+                        <button class="btn btn-primary btn-small" type="submit">Save recipe</button>
+                    </div>
+                </form>
+                <div id="builder-totals" style="margin-top: 1rem;"></div>
+            </section>
+            <section class="planner-card" aria-labelledby="saved-heading">
+                <h2 id="saved-heading">Your recipes</h2>
+                <div id="saved-recipes"></div>
+                <div class="planner-actions">
+                    <button id="download-recipes-csv" class="btn btn-outline" type="button">Download custom recipes (CSV)</button>
+                    <button id="download-recipes-pdf" class="btn btn-outline" type="button">Download custom recipes (PDF)</button>
+                </div>
+            </section>
+            <section class="planner-card" aria-labelledby="library-heading">
+                <h2 id="library-heading">Ingredient library</h2>
+                <p class="hint">Figures are per 100 g of the form selected above. The short name is what you pick. The USDA description and FDC id sit under it. Search matches both. The list is loaded from a separate file, <a href="data/ingredients.json">data/ingredients.json</a>, so it can be extended without editing this page.</p>
+                <p id="library-status" class="hint" role="status">Loading the ingredient library…</p>
+                <div class="search-line">
+                    <label>Search the library
+                        <input id="library-search" type="search" placeholder="lentil, cheese, rice">
+                    </label>
+                </div>
+                <div class="table-wrap">
+                    <table class="library-table">
+                        <thead>
+                            <tr>
+                                <th>Food</th>
+                                <th>Category</th>
+                                <th>kcal</th>
+                                <th>Protein g</th>
+                                <th>Fat g</th>
+                                <th>Carb g</th>
+                                <th>Water g</th>
+                            </tr>
+                        </thead>
+                        <tbody id="library-body"></tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </main>
+    
+    <script src="units.js"></script>
+    <script src="script.js"></script>
+    <script src="meal-planner.js"></script>
+    <script src="site-chrome.js"></script>
+</body>
+</html>

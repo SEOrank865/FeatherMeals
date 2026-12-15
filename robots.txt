@@ -1,9 +1,7 @@
 User-agent: *
 Allow: /
 
-# Templates and the image scratch page are not meant for search results.
-Disallow: /recipe-template.html
-Disallow: /article-template.html
-Disallow: /images.html
+# Draft templates and the image scratch page are not meant for search results.
+Disallow: /FeatherMeals/drafts/
 
 Sitemap: https://seorank865.github.io/FeatherMeals/sitemap.xml

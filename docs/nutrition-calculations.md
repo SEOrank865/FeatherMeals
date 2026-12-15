@@ -18,6 +18,8 @@ These are planning estimates for the recipes added or replaced in this change. T
 
 Kitchen-test every recipe before publishing it as trail-ready. Dry times and finished weights move with the dehydrator, the humidity, and how thin the food is spread.
 
+The meal planner's ingredient form toggle uses the same 5% residual moisture. How raw, cooked, and dehydrated figures are chosen is written in [dehydrated-basis.md](dehydrated-basis.md). The published recipe pages above are unchanged.
+
 ## Chicken Burrito Bowl
 
 One serving. Water on trail: 1 cup (240 ml) boiling water per serving.
