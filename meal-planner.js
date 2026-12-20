@@ -547,26 +547,26 @@
         }
     }
 
-    function fillLineFacts(node, food, grams, line) {
-        node.replaceChildren();
-        if (!food || !(grams > 0)) {
-            node.appendChild(el("p", { className: "hint", text: "Enter an amount to see calories and macros." }));
-            return;
+    function macroText(part) {
+        if (!part) {
+            return { kcal: "—", protein: "—", fat: "—", carb: "—", fiber: "—" };
         }
-        const part = lineTotals(food, grams, line, plan.view);
-        const rows = [
-            ["Calories", Math.round(part.kcal) + " kcal"],
-            ["Protein", part.protein.toFixed(1) + " g"],
-            ["Fat", part.fat.toFixed(1) + " g"],
-            ["Carbs", part.carb.toFixed(1) + " g"],
-            ["Fiber", part.fiber.toFixed(1) + " g"]
-        ];
-        if (Math.abs(part.packed - part.formGrams) > 0.5) rows.push(["Bag weight", weightText(part.packed)]);
-        const table = el("table", { className: "line-facts-table" });
-        rows.forEach(([name, value]) => {
-            table.appendChild(el("tr", {}, [el("th", { text: name }), el("td", { text: value })]));
+        return {
+            kcal: String(Math.round(part.kcal)),
+            protein: part.protein.toFixed(1),
+            fat: part.fat.toFixed(1),
+            carb: part.carb.toFixed(1),
+            fiber: part.fiber.toFixed(1)
+        };
+    }
+
+    function paintLineMacros(index, food, grams, line) {
+        const part = food && grams > 0 ? lineTotals(food, grams, line, plan.view) : null;
+        const text = macroText(part);
+        ["kcal", "protein", "fat", "carb", "fiber"].forEach((key) => {
+            const cell = document.getElementById("builder-" + key + "-" + index);
+            if (cell) cell.textContent = text[key];
         });
-        node.appendChild(table);
     }
 
     function renderBuilder() {
@@ -576,23 +576,29 @@
         const amountName = window.featherUnits ? window.featherUnits.amountLabel() : "Amount (g)";
         const newAmountLabel = document.getElementById("new-amount-label");
         if (newAmountLabel && newAmountLabel.firstChild) newAmountLabel.firstChild.textContent = amountName + " ";
+        if (!draft.lines.length) {
+            builderLines.appendChild(el("p", { className: "hint", text: "Add an ingredient to see the recipe table." }));
+            renderBuilderTotals();
+            renderGuides();
+            return;
+        }
+        const table = el("table", { className: "recipe-table" });
+        table.appendChild(el("thead", {}, [el("tr", {}, [
+            el("th", { text: "Ingredient" }),
+            el("th", { text: amountName }),
+            el("th", { text: "kcal" }),
+            el("th", { text: "Protein g" }),
+            el("th", { text: "Fat g" }),
+            el("th", { text: "Carb g" }),
+            el("th", { text: "Fiber g" }),
+            el("th", { text: "" })
+        ])]));
+        const body = el("tbody");
         draft.lines.forEach((line, index) => {
             const food = findFood(line);
-            const row = el("div", { className: "builder-line" });
-            const name = el("div", { className: "line-name" });
-            name.appendChild(el("strong", { text: food ? food.name : "Missing ingredient" }));
-            if (food) {
-                const who = identity(food, line.legacyBasis || plan.view);
-                name.appendChild(el("div", {
-                    className: "usda-name",
-                    text: (who.usdaName || "") + (who.fdcId ? " · FDC " + who.fdcId : ""),
-                    title: foodDetail(food, line.legacyBasis || plan.view)
-                }));
-            }
             const shown = window.featherUnits ? window.featherUnits.displayNumber(line.grams) : String(line.grams);
-            const grams = numInput(shown, { id: "builder-grams-" + index });
-            const facts = el("div", { className: "line-facts", id: "line-facts-" + index });
-            const paint = () => fillLineFacts(facts, food, line.grams, line);
+            const grams = numInput(shown, { id: "builder-grams-" + index, "aria-label": amountName + " for " + (food ? food.name : "ingredient") });
+            const paint = () => paintLineMacros(index, food, line.grams, line);
             grams.addEventListener("input", () => {
                 const next = parseLoose(grams.value);
                 if (next === null || next < 0) return;
@@ -607,20 +613,30 @@
                 paint();
                 renderBuilderTotals();
             });
-            row.appendChild(name);
-            row.appendChild(field(amountName, grams));
-            row.appendChild(el("button", {
-                className: "btn btn-outline btn-small",
-                type: "button",
-                text: "Remove",
-                onclick: () => {
-                    draft.lines.splice(index, 1);
-                    render();
-                }
-            }));
-            row.appendChild(facts);
-            paint();
-            builderLines.appendChild(row);
+            const row = el("tr", {}, [
+                el("td", { text: food ? food.name : "Missing ingredient" }),
+                el("td", {}, [grams]),
+                el("td", { id: "builder-kcal-" + index }),
+                el("td", { id: "builder-protein-" + index }),
+                el("td", { id: "builder-fat-" + index }),
+                el("td", { id: "builder-carb-" + index }),
+                el("td", { id: "builder-fiber-" + index }),
+                el("td", {}, [el("button", {
+                    className: "btn btn-outline btn-small",
+                    type: "button",
+                    text: "Remove",
+                    onclick: () => {
+                        draft.lines.splice(index, 1);
+                        render();
+                    }
+                })])
+            ]);
+            body.appendChild(row);
+        });
+        table.appendChild(body);
+        builderLines.appendChild(table);
+        draft.lines.forEach((line, index) => {
+            paintLineMacros(index, findFood(line), line.grams, line);
         });
         renderBuilderTotals();
         renderGuides();
@@ -672,22 +688,38 @@
         box.setAttribute("aria-expanded", "true");
     }
 
-    function renderGuides() {
-        const host = document.getElementById("recipe-guides");
-        if (!host) return;
-        host.replaceChildren();
-        const lines = (plan.draft && plan.draft.lines) || [];
-        if (!lines.length || !guideArticles.length) return;
+    function guidesForLines(lines) {
+        if (!lines || !lines.length || !guideArticles.length) return [];
         const tags = new Set();
         lines.forEach((line) => {
             const food = findFood(line);
             (food && food.tags || []).forEach((tag) => tags.add(tag));
         });
-        const picks = guideArticles.filter((article) => {
+        return guideArticles.filter((article) => {
             const need = article.tags || [];
             if (need.indexOf("always") !== -1) return true;
             return need.some((tag) => tags.has(tag));
         });
+    }
+
+    function recipeHints(recipe) {
+        const hints = [
+            "Amounts are the " + viewLabel(recipe.view || "dehydrated").toLowerCase() + " weight you typed.",
+            "Calories and macros are estimates from USDA rows for those amounts.",
+            "Dehydrated weights assume about 5% water left unless the food is already dry. Weigh a real dried batch before a long trip."
+        ];
+        guidesForLines(recipe.lines).forEach((article) => {
+            hints.push(article.title + (article.blurb ? ": " + article.blurb : ""));
+        });
+        return hints;
+    }
+
+    function renderGuides() {
+        const host = document.getElementById("recipe-guides");
+        if (!host) return;
+        host.replaceChildren();
+        const lines = (plan.draft && plan.draft.lines) || [];
+        const picks = guidesForLines(lines);
         if (!picks.length) return;
         host.appendChild(el("h2", { id: "guides-heading", text: "Helpful guides for this recipe" }));
         const list = el("ul", { className: "guide-list" });
@@ -741,7 +773,7 @@
         if (!savedList) return;
         savedList.replaceChildren();
         if (!customRecipes.length) {
-            savedList.appendChild(el("p", { className: "hint", text: "No saved recipes yet. Build one above. Recipes stay in this browser until you download them." }));
+            savedList.appendChild(el("p", { className: "hint", text: "No saved recipes yet. Build one above." }));
             return;
         }
         customRecipes.forEach((recipe) => {
@@ -991,26 +1023,31 @@
     }
 
     function recipesCsv() {
-        const rows = ["recipe,servings,form,ingredient,usda_name,fdc_id,grams,kcal,protein_g,fat_g,carb_g,fiber_g,bag_g"];
+        const rows = ["recipe,servings,ingredient,amount,kcal,protein_g,fat_g,carb_g,fiber_g"];
         customRecipes.forEach((recipe) => {
             recipeRows(recipe).forEach((row) => {
                 rows.push([
                     recipe.name,
                     recipe.servings,
-                    row.form,
                     row.food.name,
-                    row.usdaName || "",
-                    row.fdcId || "",
-                    row.part.formGrams,
-                    Math.round(row.part.kcal * 10) / 10,
-                    Math.round(row.part.protein * 10) / 10,
-                    Math.round(row.part.fat * 10) / 10,
-                    Math.round(row.part.carb * 10) / 10,
-                    Math.round(row.part.fiber * 10) / 10,
-                    Math.round(row.part.packed * 10) / 10
+                    weightText(row.part.formGrams),
+                    Math.round(row.part.kcal),
+                    row.part.protein.toFixed(1),
+                    row.part.fat.toFixed(1),
+                    row.part.carb.toFixed(1),
+                    row.part.fiber.toFixed(1)
                 ].map(csvCell).join(","));
             });
         });
+        if (customRecipes.length) {
+            rows.push("");
+            rows.push("recipe,hint");
+            customRecipes.forEach((recipe) => {
+                recipeHints(recipe).forEach((hint) => {
+                    rows.push([recipe.name, hint].map(csvCell).join(","));
+                });
+            });
+        }
         return rows.join("\n");
     }
 
@@ -1021,13 +1058,25 @@
             const per = recipePerServing(recipe);
             blocks.push("");
             blocks.push(recipe.name);
-            blocks.push(recipe.servings + " serving" + (recipe.servings === 1 ? "" : "s") + ". Per serving: " + Math.round(per.kcal) + " kcal, " + per.grams.toFixed(1) + " g packed, " + per.protein.toFixed(1) + " g protein, " + per.fat.toFixed(1) + " g fat, " + per.carb.toFixed(1) + " g carbohydrate, " + per.fiber.toFixed(1) + " g fiber.");
+            blocks.push(recipe.servings + " serving" + (recipe.servings === 1 ? "" : "s") + ". Per serving: " + Math.round(per.kcal) + " kcal, " + per.protein.toFixed(1) + " g protein, " + per.fat.toFixed(1) + " g fat, " + per.carb.toFixed(1) + " g carbohydrate, " + per.fiber.toFixed(1) + " g fiber.");
+            blocks.push("Ingredient | Amount | kcal | Protein g | Fat g | Carb g | Fiber g");
             recipeRows(recipe).forEach((row) => {
-                blocks.push(row.food.name + " (" + row.form + "): " + row.part.formGrams + " g, " + Math.round(row.part.kcal) + " kcal, bag " + row.part.packed.toFixed(1) + " g. " + (row.usdaName || "") + (row.fdcId ? ", FDC " + row.fdcId : ""));
+                const text = macroText(row.part);
+                blocks.push([
+                    row.food.name,
+                    weightText(row.part.formGrams),
+                    text.kcal,
+                    text.protein,
+                    text.fat,
+                    text.carb,
+                    text.fiber
+                ].join(" | "));
+            });
+            blocks.push("Helpful hints");
+            recipeHints(recipe).forEach((hint) => {
+                blocks.push("- " + hint);
             });
         });
-        blocks.push("");
-        blocks.push("Dehydrated weights assume 5% water left unless the food is already dry. Weigh a real dried batch before a long trip.");
         return blocks;
     }
 
@@ -1159,10 +1208,15 @@
 
     if (librarySearch) librarySearch.addEventListener("input", renderLibrary);
     const ingredientSearch = document.getElementById("ingredient-search");
-    if (ingredientSearch) ingredientSearch.addEventListener("input", () => {
-        pickedId = "";
-        renderSuggest();
-    });
+    if (ingredientSearch) {
+        ingredientSearch.addEventListener("input", () => {
+            pickedId = "";
+            renderSuggest();
+        });
+        ingredientSearch.addEventListener("focus", () => {
+            if (ingredientSearch.value.trim()) renderSuggest();
+        });
+    }
     let amountUnit = window.featherUnits ? window.featherUnits.mode() : "metric";
     if (window.featherUnits) window.featherUnits.onChange(function () {
         const next = window.featherUnits.mode();
