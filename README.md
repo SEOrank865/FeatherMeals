@@ -9,7 +9,7 @@ Live site: https://seorank865.github.io/FeatherMeals/
 - Recipe pages, including six kitchen-written dehydrated meals (see below)
 - A daily calorie estimate (Mifflin-St Jeor, plus miles and elevation) and a meal planner in `meal-planning.html`
 - An email form that posts to the existing Google Apps Script / Google Sheet endpoint in `script.js`
-- Gear placeholders, an about page, an affiliate disclosure, and a privacy policy
+- Gear placeholders, an about section on the home page, an affiliate disclosure, and a privacy policy
 
 ## Run it locally
 

@@ -8,60 +8,7 @@
     <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" media="print" onload="this.media='all'">
     <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"></noscript>
-    <style>
-        .recipe-scaler {
-            display: flex;
-            gap: 0.25rem;
-            margin-top: 0.5rem;
-            flex-wrap: wrap;
-        }
-        
-        .scale-btn {
-            background: #2c5530;
-            color: white;
-            border: none;
-            border-radius: 4px;
-            padding: 0.25rem 0.5rem;
-            font-size: 0.75rem;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            min-width: 2rem;
-        }
-        
-        .scale-btn:hover {
-            background: #1e3d24;
-            transform: translateY(-1px);
-        }
-        
-        .scale-btn.active {
-            background: #1e3d24;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-        }
-        
-        #custom-scale {
-            width: 3rem;
-            padding: 0.25rem;
-            border: 1px solid #e2e8f0;
-            border-radius: 4px;
-            font-size: 0.75rem;
-            text-align: center;
-        }
-        
-        .ingredient-amount {
-            color: #2c5530;
-            font-weight: 600;
-        }
-        
-        .scaled-ingredient {
-            transition: all 0.3s ease;
-        }
-        
-        .scaled-ingredient.updated {
-            background: #ebf8ff;
-            padding: 0.25rem;
-            border-radius: 4px;
-        }
-    </style>
+    
     <link rel="canonical" href="https://seorank865.github.io/FeatherMeals/trail-mac-cheese.html">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="FeatherMeals">
@@ -161,22 +108,14 @@
 <body>
     <a class="skip-link" href="#content">Skip to content</a>
     <script src="site-chrome.js"></script>
-
-    <!-- Navigation -->
-    
-
-    <!-- Recipe Hero -->
     <header class="recipe-hero">
-        <div class="recipe-hero-image"><img class="cover-photo" src="images/dan-edwards-KwnMOxpHLE4-unsplash.jpg" alt="Skillet of food cooking over a campfire" width="1600" height="1066" loading="eager" fetchpriority="high">
+        <div class="recipe-hero-image">
+            <img src="images/dan-edwards-KwnMOxpHLE4-unsplash.jpg" alt="Skillet of food cooking over a campfire" width="1600" height="1066" fetchpriority="high">
             <div class="recipe-hero-overlay">
                 <div class="container">
                     <div class="recipe-hero-content">
-                        <div class="recipe-badges">
-                            <span class="recipe-badge">Comfort Food</span>
-                            <span class="recipe-badge">High Calorie</span>
-                            <span class="recipe-badge">One Pot</span>
-                        </div>
-                        <h1 class="recipe-title">Trail Mac & Cheese</h1>
+                        <div class="recipe-badges"><span class="recipe-badge">Comfort Food</span><span class="recipe-badge">High Calorie</span><span class="recipe-badge">One Pot</span></div>
+                        <h1 class="recipe-title">Trail Mac &amp; Cheese</h1>
                         <p class="recipe-subtitle">Trail Mac & Cheese is a rich, high-calorie backpacking comfort meal built around dehydrated macaroni, cheddar cheese powder, and milk powder. It delivers creamy flavor of classic mac & cheese while remaining lightweight, compact, and fast to cook in the backcountry.</p>
                         <div class="recipe-stats">
                             <span><i class="fas fa-clock"></i> 8-10 min</span>
@@ -189,123 +128,16 @@
             </div>
         </div>
     </header>
-
-    <!-- Recipe Content -->
     <main id="content" class="recipe-main">
         <div class="container">
             <div class="recipe-layout">
-                <!-- Recipe Info -->
                 <aside class="recipe-sidebar">
                     <div class="recipe-info-card">
-                        <h3>Recipe Details</h3>
-                        <div class="info-item">
-                            <i class="fas fa-utensils"></i>
-                            <div>
-                                <strong>Servings</strong>
-                                <p id="serving-display">1 person</p>
-                                <div class="recipe-scaler">
-                                    <button class="scale-btn" onclick="scaleRecipe(0.5)">½x</button>
-                                    <button class="scale-btn" onclick="scaleRecipe(1)">1x</button>
-                                    <button class="scale-btn" onclick="scaleRecipe(2)">2x</button>
-                                    <button class="scale-btn" onclick="scaleRecipe(3)">3x</button>
-                                    <button class="scale-btn" onclick="scaleRecipe(4)">4x</button>
-                                    <label>Custom servings <input type="number" id="custom-scale" min="0.5" max="10" step="0.5" onchange="scaleRecipe(this.value)"></label>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="info-item">
-                            <i class="fas fa-clock"></i>
-                            <div>
-                                <strong>Prep Time</strong>
-                                <p>10-15 minutes (home)</p>
-                            </div>
-                        </div>
-                        <div class="info-item">
-                            <i class="fas fa-fire"></i>
-                            <div>
-                                <strong>Cook Time</strong>
-                                <p>8-10 minutes (trail)</p>
-                            </div>
-                        </div>
-                        <div class="info-item">
-                            <i class="fas fa-tint"></i>
-                            <div>
-                                <strong>Dehydration Time</strong>
-                                <p>6-8 hours (home)</p>
-                            </div>
-                        </div>
-                        <div class="info-item">
-                            <i class="fas fa-weight"></i>
-                            <div>
-                                <strong>Weight per Serving</strong>
-                                <p>6.3 oz (178g)</p>
-                            </div>
-                        </div>
-                        <div class="info-item">
-                            <i class="fas fa-fire-alt"></i>
-                            <div>
-                                <strong>Calories</strong>
-                                <p>~720 kcal</p>
-                            </div>
-                        </div>
+                        <h2>Recipe Details</h2>
+                        <div class="info-item"><i class="fas fa-utensils" aria-hidden="true"></i><div><strong>Servings</strong><p>1 person. Numbers in the sidebar are for one serving.</p></div></div><div class="info-item"><i class="fas fa-clock" aria-hidden="true"></i><div><strong>Home prep</strong><p>10-15 minutes (home), then 6-8 hours (home) drying</p></div></div><div class="info-item"><i class="fas fa-mountain" aria-hidden="true"></i><div><strong>On trail</strong><p>8-10 minutes (trail)</p></div></div><div class="info-item"><i class="fas fa-weight" aria-hidden="true"></i><div><strong>Pack weight</strong><p>6.3 oz (178g)</p></div></div><div class="info-item"><i class="fas fa-fire" aria-hidden="true"></i><div><strong>Calories</strong><p>~720 kcal</p></div></div><div class="info-item"><i class="fas fa-balance-scale" aria-hidden="true"></i><div><strong>Calories per ounce</strong><p>~114 kcal/oz</p></div></div>
                     </div>
-
-                    <div class="recipe-info-card">
-                        <h3>Weight Breakdown</h3>
-                        <div class="nutrition-grid">
-                            <div class="nutrition-item">
-                                <strong>Macaroni</strong>
-                                <p>~3.0 oz</p>
-                            </div>
-                            <div class="nutrition-item">
-                                <strong>Cheese Powder + Dairy</strong>
-                                <p>~2.0 oz</p>
-                            </div>
-                            <div class="nutrition-item">
-                                <strong>Extras & Seasoning</strong>
-                                <p>~1.3 oz</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="recipe-info-card">
-                        <h3>Nutrition</h3>
-                        <div class="nutrition-grid">
-                            <div class="nutrition-item">
-                                <strong>Protein</strong>
-                                <p>~26 g</p>
-                            </div>
-                            <div class="nutrition-item">
-                                <strong>Carbohydrates</strong>
-                                <p>~78 g</p>
-                            </div>
-                            <div class="nutrition-item">
-                                <strong>Fat</strong>
-                                <p>~34 g</p>
-                            </div>
-                            <div class="nutrition-item">
-                                <strong>Calorie Density</strong>
-                                <p>~114 kcal/oz</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="recipe-info-card">
-                        <h3>Equipment Needed</h3>
-                        <ul class="equipment-list">
-                            <li><i class="fas fa-check"></i> Pot</li>
-                            <li><i class="fas fa-check"></i> Dehydrator</li>
-                            <li><i class="fas fa-check"></i> Measuring spoons</li>
-                            <li><i class="fas fa-check"></i> Mixing bowl</li>
-                            <li><i class="fas fa-check"></i> Storage bags</li>
-                            <li><i class="fas fa-check"></i> Backpacking stove</li>
-                            <li><i class="fas fa-check"></i> Cooking pot</li>
-                            <li><i class="fas fa-check"></i> Spoon</li>
-                        </ul>
-                    </div>
+                    <div class="recipe-info-card"><h2>Per serving</h2><div class="info-item"><div><strong>Protein</strong><p>~26 g</p></div></div><div class="info-item"><div><strong>Carbohydrate</strong><p>~78 g</p></div></div><div class="info-item"><div><strong>Fat</strong><p>~34 g</p></div></div><div class="info-item"><div><strong>Calories per ounce</strong><p>~114 kcal/oz</p></div></div><p>These figures are the estimates already published on this recipe. They are not a weighed lab test of your batch.</p></div>
                 </aside>
-
-                <!-- Recipe Content -->
                 <div class="recipe-content">
                     <section class="recipe-section"><h2>About</h2><p>Trail Mac & Cheese is a rich, high-calorie backpacking comfort meal built around dehydrated macaroni, cheddar cheese powder, and milk powder. It delivers creamy flavor of classic mac & cheese while remaining lightweight, compact, and fast to cook in the backcountry. This recipe is designed to rehydrate quickly and produce a thick, creamy cheese sauce after a short simmer.</p>
                         
@@ -353,28 +185,23 @@
                                 </div>
                             </div>
                         </div></section>
-<section class="recipe-section"><h2>Ingredients</h2><div class="ingredients-grid">
-                            <div class="ingredient-category">
-                                <h3>Main Ingredients (8 total)</h3>
-                                <ul class="ingredients-list">
-                                    <li><strong><span class="measure" data-kind="volume" data-ml="240">240 ml</span></strong> Macaroni</li>
-                                    <li><strong><span class="measure" data-kind="volume" data-ml="45">45 ml</span></strong> Cheddar cheese powder</li>
-                                    <li><strong><span class="measure" data-kind="volume" data-ml="30">30 ml</span></strong> Whole milk powder</li>
-                                    <li><strong><span class="measure" data-kind="volume" data-ml="15">15 ml</span></strong> Butter powder</li>
-                                    <li><strong><span class="measure" data-kind="volume" data-ml="15">15 ml</span></strong> Olive oil powder</li>
-                                    <li><strong><span class="measure" data-kind="volume" data-ml="15">15 ml</span></strong> Nutritional yeast</li>
-                                    <li><strong><span class="measure" data-kind="volume" data-ml="2.5">2.5 ml</span></strong> Garlic powder</li>
-                                    <li><strong>pinch</strong> Salt</li>
-                                </ul>
-                            </div>
-                            <div class="ingredient-category">
-                                <h3>Cheese Powder Note</h3>
-                                <ul class="ingredients-list">
-                                    <li></strong> Cheese powder similar to the kind found in boxed mac mixes works well, but you can buy just the powder too.</li>
-                                </ul>
-                            </div>
-                        </div></section>
-<section class="recipe-section"><h2>Prep at home</h2><div class="instructions">
+                    <section class="recipe-section"><h2>Ingredients</h2>
+                        <p class="ingredient-note"><strong>Main Ingredients (8 total)</strong></p>
+<ul class="ingredients-list"><li><strong><span class="measure" data-kind="volume" data-ml="240">240 ml</span></strong> Macaroni</li><li><strong><span class="measure" data-kind="volume" data-ml="45">45 ml</span></strong> Cheddar cheese powder</li><li><strong><span class="measure" data-kind="volume" data-ml="30">30 ml</span></strong> Whole milk powder</li><li><strong><span class="measure" data-kind="volume" data-ml="15">15 ml</span></strong> Butter powder</li><li><strong><span class="measure" data-kind="volume" data-ml="15">15 ml</span></strong> Olive oil powder</li><li><strong><span class="measure" data-kind="volume" data-ml="15">15 ml</span></strong> Nutritional yeast</li><li><strong><span class="measure" data-kind="volume" data-ml="2.5">2.5 ml</span></strong> Garlic powder</li><li><strong>pinch</strong> Salt</li></ul>
+<p class="ingredient-note"><strong>Cheese Powder Note</strong></p>
+<ul class="ingredients-list"><li>Cheese powder similar to the kind found in boxed mac mixes works well, but you can buy just the powder too.</li></ul>
+                        
+                        <p>The ingredient list and the table use the same amounts for one serving. These recipes are written in kitchen measures. The packed weight in the sidebar is the published bag weight for the finished meal, not a sum of the kitchen volumes.</p>
+                        <div class="table-wrap">
+                        <table class="nutrition-table">
+                            <thead><tr><th>Ingredient</th><th>Amount on this page</th><th>How it is packed</th></tr></thead>
+                            <tbody>
+                            <tr><td>Macaroni</td><td>240 ml</td><td>Same as listed; already dry or packed as written</td></tr><tr><td>Cheddar cheese powder</td><td>45 ml</td><td>Same as listed; already dry or packed as written</td></tr><tr><td>Whole milk powder</td><td>30 ml</td><td>Same as listed; already dry or packed as written</td></tr><tr><td>Butter powder</td><td>15 ml</td><td>Same as listed; already dry or packed as written</td></tr><tr><td>Olive oil powder</td><td>15 ml</td><td>Same as listed; already dry or packed as written</td></tr><tr><td>Nutritional yeast</td><td>15 ml</td><td>Same as listed; already dry or packed as written</td></tr><tr><td>Garlic powder</td><td>2.5 ml</td><td>Same as listed; already dry or packed as written</td></tr><tr><td>Salt</td><td>pinch</td><td>Same as listed; already dry or packed as written</td></tr><tr><th>Published pack weight</th><th colspan="2">6.3 oz (178g)</th></tr>
+                            </tbody>
+                        </table>
+                        </div>
+                    </section>
+                    <section class="recipe-section"><h2>Prep at home</h2><div class="instructions">
                             <div class="instruction-step">
                                 <div class="step-number">1</div>
                                 <div class="step-content">
@@ -411,7 +238,7 @@
                                 </div>
                             </div>
                         </div></section>
-<section class="recipe-section"><h2>On the trail</h2><div class="instructions">
+                    <section class="recipe-section"><h2>On the trail</h2><div class="instructions">
                             <div class="instruction-step">
                                 <div class="step-number">1</div>
                                 <div class="step-content">
@@ -451,7 +278,7 @@
                         <div class="recipe-note">
                             <p><strong>Tip:</strong> Always stir sauce after removing from heat to prevent dairy powders from separating.</p>
                         </div></section>
-<section class="recipe-section"><h2>Tips</h2><div class="tips-grid">
+                    <section class="recipe-section"><h2>Tips</h2><div class="tips-grid">
                             <div class="tip-card">
                                 <i class="fas fa-shapes"></i>
                                 <h3>Use Small Pasta Shapes</h3>
@@ -478,7 +305,7 @@
                                 <p>Always stir sauce after removing from heat to prevent dairy powders from separating.</p>
                             </div>
                         </div></section>
-<section class="recipe-section"><h2>Storage</h2><div class="storage-info">
+                    <section class="recipe-section"><h2>Storage</h2><div class="storage-info">
                             <div class="storage-item">
                                 <i class="fas fa-box"></i>
                                 <div>
@@ -507,207 +334,14 @@
             </div>
         </div>
     </main>
-
-    <!-- Related Recipes -->
     <section class="related-recipes">
         <div class="container">
             <h2>You Might Also Like</h2>
-            <div class="related-grid">
-                <article class="related-card">
-                    <div class="related-image" style="background-image: url('images/dan-edwards-KwnMOxpHLE4-unsplash.jpg'); background-size: cover; background-position: center;">
-                    </div>
-                    <h3>Red Lentil Curry</h3>
-                    <p>Protein-packed vegetarian dinner</p>
-                    <a href="red-lentil-curry.html" class="btn btn-outline">View Recipe</a>
-                </article>
-                <article class="related-card">
-                    <div class="related-image" style="background-image: url('images/marissa-grootes-ck0i9Dnjtj0-unsplash.jpg'); background-size: cover; background-position: center;">
-                    </div>
-                    <h3>Power Oatmeal</h3>
-                    <p>High-energy breakfast option</p>
-                    <a href="power-oatmeal.html" class="btn btn-outline">View Recipe</a>
-                </article>
-                <article class="related-card">
-                    <div class="related-image" style="background-image: url('images/alina-fedorchenko-8YbwaNCRexI-unsplash.jpg'); background-size: cover; background-position: center;">
-                    </div>
-                    <h3>Backcountry Wraps</h3>
-                    <p>No-cook high-protein meal</p>
-                    <a href="backcountry-wraps.html" class="btn btn-outline">View Recipe</a>
-                </article>
-            </div>
+            <div class="related-grid"><article class="related-card"><h3>Red Lentil Curry</h3><p>Protein-packed vegetarian dinner</p><a class="btn btn-outline" href="red-lentil-curry.html">View Recipe</a></article><article class="related-card"><h3>Power Oatmeal</h3><p>High-energy breakfast option</p><a class="btn btn-outline" href="power-oatmeal.html">View Recipe</a></article><article class="related-card"><h3>Backcountry Wraps</h3><p>No-cook high-protein meal</p><a class="btn btn-outline" href="backcountry-wraps.html">View Recipe</a></article></div>
         </div>
     </section>
-    
-    <!-- Footer -->
-    
-
-    <script>
-        // Base recipe data for scaling
-        const baseRecipe = {
-            servings: 1,
-            weight: 178, // grams
-            calories: 720,
-            prepTime: "10-15 minutes (home)",
-            cookTime: "8-10 minutes (trail)",
-            dehydrationTime: "6-8 hours (home)",
-            trailWeight: "6.3 oz (178g)",
-            nutrition: {
-                protein: 32,
-                carbs: 85,
-                fat: 28,
-                calorieDensity: 128
-            },
-            ingredients: [
-                { amount: 240.0, kind: "volume", name: "Dehydrated macaroni" },
-                { amount: 79.2, kind: "volume", name: "Cheddar cheese powder" },
-                { amount: 30.0, kind: "volume", name: "Whole milk powder" },
-                { amount: 15.0, kind: "volume", name: "Butter powder" },
-                { amount: 5.0, kind: "volume", name: "Salt" },
-                { amount: 2.5, kind: "volume", name: "Black pepper" },
-                { amount: 1.25, kind: "volume", name: "Garlic powder" },
-                { amount: 360.0, kind: "volume", name: "Water (for cooking)" }
-            ],
-            instructions: [
-                "At home: Combine cheese powder, milk powder, butter powder, salt, pepper, and garlic powder in a ziplock bag.",
-                "Pack macaroni separately.",
-                "On trail: Add 1.5 cups water to pot and bring to boil.",
-                "Add macaroni and cook for 8-10 minutes until tender.",
-                "Drain most water, leaving about 2 tablespoons.",
-                "Add cheese mixture and stir well until creamy.",
-                "Enjoy hot!"
-            ]
-        };
-
-        let currentScale = 1;
-
-        function scaleRecipe(scale) {
-            currentScale = parseFloat(scale);
-            
-            // Update active button
-            document.querySelectorAll('.scale-btn').forEach(btn => {
-                btn.classList.remove('active');
-                if (btn.textContent === scale + 'x') {
-                    btn.classList.add('active');
-                }
-            });
-            
-            // Update serving display
-            const servings = Math.round(currentScale);
-            document.getElementById('serving-display').textContent = 
-                servings === 1 ? '1 person' : `${servings} people`;
-            
-            // Update recipe info
-            updateRecipeInfo();
-            
-            // Update ingredients
-            updateIngredients();
-            
-            // Update instructions
-            updateInstructions();
-        }
-
-        function updateRecipeInfo() {
-            const scaledWeight = Math.round(baseRecipe.weight * currentScale);
-            const scaledCalories = Math.round(baseRecipe.calories * currentScale);
-            document.querySelectorAll('.info-item').forEach(function (item) {
-                var label = item.querySelector('strong');
-                var p = item.querySelector('p');
-                if (!label || !p) return;
-                var name = label.textContent.toLowerCase();
-                if (name.indexOf('weight') !== -1) {
-                    p.innerHTML = '<span class="measure" data-kind="weight" data-g="' + scaledWeight + '">' + scaledWeight + ' g</span>';
-                } else if (name.indexOf('calorie') !== -1) {
-                    p.textContent = '~' + scaledCalories + ' kcal';
-                }
-            });
-            var stats = document.querySelectorAll('.recipe-stats span');
-            if (stats[1]) stats[1].innerHTML = '<i class="fas fa-weight" aria-hidden="true"></i> <span class="measure" data-kind="weight" data-g="' + scaledWeight + '">' + scaledWeight + ' g</span>';
-            if (stats[2]) stats[2].innerHTML = '<i class="fas fa-fire" aria-hidden="true"></i> ' + scaledCalories + ' cal';
-            document.querySelectorAll('.nutrition-item').forEach(function (item) {
-                var label = item.querySelector('strong');
-                var p = item.querySelector('p');
-                if (!label || !p) return;
-                var name = label.textContent.toLowerCase();
-                var value = null;
-                if (name.indexOf('protein') !== -1) value = baseRecipe.nutrition.protein;
-                else if (name.indexOf('carb') !== -1) value = baseRecipe.nutrition.carbs;
-                else if (name.indexOf('fat') !== -1) value = baseRecipe.nutrition.fat;
-                if (value !== null) p.textContent = '~' + Math.round(value * currentScale) + ' g';
-            });
-            if (window.featherUnits) window.featherUnits.refresh();
-        }
-
-        function updateIngredients() {
-            const ingredientList = document.querySelector('.ingredients-list');
-            const ingredients = ingredientList.querySelectorAll('li');
-            
-            baseRecipe.ingredients.forEach((ingredient, index) => {
-                if (ingredients[index]) {
-                    const scaledAmount = ingredient.amount * currentScale;
-                    const formattedAmount = formatAmount(scaledAmount);
-                    
-                    var scaled = ingredient.amount * currentScale;
-                    var amountHtml = String(scaled);
-                    if (ingredient.kind === "weight") {
-                        amountHtml = '<span class="measure" data-kind="weight" data-g="' + scaled + '">' + scaled + ' g</span>';
-                    } else if (ingredient.kind === "volume") {
-                        amountHtml = '<span class="measure" data-kind="volume" data-ml="' + scaled + '">' + scaled + ' ml</span>';
-                    }
-                    ingredients[index].innerHTML = '<strong>' + amountHtml + '</strong> ' + ingredient.name;
-                    if (window.featherUnits) window.featherUnits.refresh();
-                    
-                    // Add visual feedback
-                    ingredients[index].classList.add('scaled-ingredient', 'updated');
-                    setTimeout(() => {
-                        ingredients[index].classList.remove('updated');
-                    }, 500);
-                }
-            });
-        }
-
-        function updateInstructions() {
-            // Update water amount in instructions
-            const instructions = document.querySelectorAll('.recipe-section p');
-            instructions.forEach(instruction => {
-                if (instruction.textContent.includes('1.5 cups water')) {
-                    const scaledWater = (1.5 * currentScale).toFixed(1);
-                    instruction.textContent = instruction.textContent.replace('1.5 cups water', `${scaledWater} cups water`);
-                }
-                if (instruction.textContent.includes('leaving about 2 tablespoons')) {
-                    const scaledWaterLeft = (2 * currentScale).toFixed(0);
-                    instruction.textContent = instruction.textContent.replace('leaving about 2 tablespoons', `leaving about ${scaledWaterLeft} tablespoons`);
-                }
-            });
-        }
-
-        function formatAmount(amount) {
-            // Format amounts to be user-friendly
-            if (amount < 1) {
-                // Convert to fractions for common measurements
-                if (amount === 0.25) return '¼';
-                if (amount === 0.33) return '1/3';
-                if (amount === 0.5) return '½';
-                if (amount === 0.66) return '2/3';
-                if (amount === 0.75) return '¾';
-                return amount.toFixed(2);
-            }
-            
-            // For whole numbers, show as integer
-            if (Number.isInteger(amount)) {
-                return amount.toString();
-            }
-            
-            // For other decimals, show with reasonable precision
-            return amount.toFixed(1).replace(/\.0$/, '');
-        }
-
-        // Initialize with 1x scale
-        document.addEventListener('DOMContentLoaded', function() {
-            scaleRecipe(1);
-        });
-    </script>
-    <script src="site-chrome.js"></script>
     <script src="units.js"></script>
     <script src="script.js"></script>
+    <script src="site-chrome.js"></script>
 </body>
 </html>
