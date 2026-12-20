@@ -2254,4 +2254,14 @@ img,
 .article-template .hint {
     color: var(--text-light);
     font-size: 0.95rem;
+    margin-bottom: 1.75rem;
+}
+
+.article-template .recipe-section p {
+    margin-bottom: 1.25rem;
+    line-height: 1.75;
+}
+
+.article-template .recipe-section p:last-child {
+    margin-bottom: 0;
 }

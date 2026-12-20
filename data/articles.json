@@ -2,51 +2,51 @@
   "articles": [
     {
       "id": "eggs",
-      "title": "How I treat eggs for the trail",
+      "title": "Eggs for the trail: pasteurization, cooking, and the dehydrator",
       "href": "article-dehydrate-eggs.html",
-      "blurb": "Why raw eggs do not belong in a home dehydrator, and what to use instead.",
+      "blurb": "How pasteurization works, what a home dehydrator can promise, and the honest choices for eggs in a pack.",
       "tags": ["egg"]
     },
     {
       "id": "rice",
       "title": "Rice I dry myself, and rice I buy already dried",
       "href": "article-rice-or-instant.html",
-      "blurb": "Instant rice is already cooked and dried. Raw rice is a different job.",
+      "blurb": "Instant rice, raw rice, and rice you cooked and dried at home are three different foods.",
       "tags": ["rice"]
     },
     {
       "id": "chicken",
       "title": "Drying chicken: cook it first, then shred it",
       "href": "article-dehydrate-chicken.html",
-      "blurb": "Poultry has to hit 165°F before it sees the dehydrator.",
+      "blurb": "Cook poultry to 165°F, then dry the shreds. The dehydrator is the drying step.",
       "tags": ["chicken"]
     },
     {
       "id": "sauce",
       "title": "Sauces, fat, and maltodextrin",
       "href": "article-maltodextrin-sauces.html",
-      "blurb": "Water leaves a sauce. Oil does not. Maltodextrin is a carrier, not a tested recipe.",
+      "blurb": "Water can leave a sauce. Oil stays. Maltodextrin is a carrier, and there is no tested home ratio.",
       "tags": ["sauce"]
     },
     {
       "id": "cheese",
       "title": "Cheese in a pack, by type",
       "href": "article-cheese-on-the-trail.html",
-      "blurb": "What USDA actually says about hard cheese, soft cheese, and shredded cheese.",
+      "blurb": "Hard cheese, soft cheese, and shreds behave differently once they leave the refrigerator.",
       "tags": ["cheese"]
     },
     {
       "id": "plan",
       "title": "Calories and pack weight for a day",
       "href": "article-plan-calories-and-weight.html",
-      "blurb": "Use the planner for the day, and the builder for the bag.",
+      "blurb": "Use the planner for the day’s energy, and the builder for what the bag actually weighs.",
       "tags": ["always"]
     },
     {
       "id": "rehydrate",
       "title": "Hot water or a cold soak",
       "href": "article-rehydrate-trail-meals.html",
-      "blurb": "Heat is faster. A meat meal should not sit in the sun.",
+      "blurb": "Heat puts water back faster. Once a meal is wet, eat it while it is still a meal.",
       "tags": ["always"]
     }
   ]
