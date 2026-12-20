@@ -1208,16 +1208,15 @@
 
     if (librarySearch) librarySearch.addEventListener("input", renderLibrary);
     const ingredientSearch = document.getElementById("ingredient-search");
-    if (ingredientSearch) ingredientSearch.addEventListener("input", () => {
-        pickedId = "";
-        renderSuggest();
-    });
-    const newAmount = document.getElementById("new-amount");
-    if (newAmount) newAmount.addEventListener("focus", () => {
-        const list = document.getElementById("ingredient-suggest");
-        if (list) list.hidden = true;
-        if (ingredientSearch) ingredientSearch.setAttribute("aria-expanded", "false");
-    });
+    if (ingredientSearch) {
+        ingredientSearch.addEventListener("input", () => {
+            pickedId = "";
+            renderSuggest();
+        });
+        ingredientSearch.addEventListener("focus", () => {
+            if (ingredientSearch.value.trim()) renderSuggest();
+        });
+    }
     let amountUnit = window.featherUnits ? window.featherUnits.mode() : "metric";
     if (window.featherUnits) window.featherUnits.onChange(function () {
         const next = window.featherUnits.mode();
