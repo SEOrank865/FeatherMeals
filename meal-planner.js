@@ -1032,10 +1032,10 @@
                     row.food.name,
                     weightText(row.part.formGrams),
                     Math.round(row.part.kcal),
-                    Math.round(row.part.protein * 10) / 10,
-                    Math.round(row.part.fat * 10) / 10,
-                    Math.round(row.part.carb * 10) / 10,
-                    Math.round(row.part.fiber * 10) / 10
+                    row.part.protein.toFixed(1),
+                    row.part.fat.toFixed(1),
+                    row.part.carb.toFixed(1),
+                    row.part.fiber.toFixed(1)
                 ].map(csvCell).join(","));
             });
         });

@@ -247,6 +247,14 @@
     margin-bottom: 0;
 }
 
+.ingredient-search label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
 .builder-add .search-line {
     margin-bottom: 0;
 }
@@ -348,8 +356,21 @@
 }
 
 @media (max-width: 720px) {
+    .builder-add .ingredient-search {
+        flex: 1 1 8rem;
+        order: 1;
+    }
+
     .builder-add #add-ingredient {
-        width: 100%;
+        order: 2;
+        width: auto;
+        white-space: nowrap;
+    }
+
+    .builder-add #new-amount-label {
+        order: 3;
+        flex: 1 1 100%;
+        max-width: none;
     }
 }
 
@@ -411,5 +432,25 @@
 
     .meal-row .meal-stats {
         margin-left: 0;
+    }
+
+    .recipe-table {
+        min-width: 0;
+        font-size: 0.78rem;
+    }
+
+    .recipe-table th,
+    .recipe-table td {
+        padding: 0.3rem 0.18rem;
+    }
+
+    .recipe-table input {
+        width: 3.4rem;
+        padding: 0.28rem 0.3rem;
+    }
+
+    .recipe-table .btn-small {
+        padding: 0.28rem 0.4rem;
+        font-size: 0.75rem;
     }
 }
