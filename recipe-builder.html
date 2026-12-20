@@ -78,13 +78,13 @@
                             <label>Find an ingredient
                                 <input id="ingredient-search" type="search" placeholder="Search a name or a USDA description" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="ingredient-suggest" aria-autocomplete="list">
                             </label>
-                            <ul id="ingredient-suggest" class="suggest-list" role="listbox" hidden></ul>
                         </div>
                         <label id="new-amount-label">Amount (g)
                             <input id="new-amount" type="text" inputmode="decimal" value="50">
                         </label>
                         <button id="add-ingredient" class="btn btn-outline btn-small" type="button">Add ingredient</button>
                     </div>
+                    <ul id="ingredient-suggest" class="suggest-list" role="listbox" hidden></ul>
                     <p id="library-status" class="hint" role="status">Loading the ingredient library…</p>
                     <div id="builder-lines" class="table-wrap"></div>
                     <p class="hint recipe-table-hint">The table lists each food you added, with the amount and the calories and macros for that amount. Change a number to update the row. These figures are estimates from USDA rows.</p>
