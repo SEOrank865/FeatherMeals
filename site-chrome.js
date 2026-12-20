@@ -6,6 +6,7 @@
     var root = document.documentElement.getAttribute("data-site-root") || "";
     var page = (location.pathname.split("/").pop() || "index.html").toLowerCase();
     if (!page || page === "feathermeals") page = "index.html";
+    if (page === "meal-builder.html") page = "recipe-builder.html";
 
     function href(file) {
         return root + file;
@@ -18,7 +19,7 @@
     var links = [
         ["recipes.html", "Recipes"],
         ["meal-planning.html", "Meal Planner"],
-        ["meal-builder.html", "Meal Builder"],
+        ["recipe-builder.html", "Recipe Builder"],
         ["articles.html", "Articles"],
         ["gear.html", "Gear"],
         ["about.html", "About"]
