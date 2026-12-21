@@ -13,6 +13,18 @@
       "source": "USDA per-serving totals in docs/nutrition-calculations.md"
     },
     {
+      "id": "thanksgiving-casserole",
+      "name": "Thanksgiving Casserole",
+      "category": "dinner",
+      "kcal": 599,
+      "grams": 159,
+      "protein": 43.4,
+      "fat": 5.8,
+      "carb": 94.3,
+      "href": "thanksgiving-casserole.html",
+      "source": "USDA per-serving totals in docs/nutrition-calculations.md"
+    },
+    {
       "id": "red-lentil-curry",
       "name": "Red Lentil Curry",
       "category": "dinner",
