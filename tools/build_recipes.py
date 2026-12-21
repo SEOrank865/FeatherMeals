@@ -176,7 +176,7 @@ RECIPES = [
             ("One pot, or a freezer bag", "Boiling water and a long spoon. No second pan."),
         ],
         "ingredients": [
-            line("chicken_raw", 140, "dry", "Boneless skinless chicken breast", "about 5 oz raw"),
+            line("chicken_raw", 140, "dry", "Boneless skinless chicken breast", "140 g raw"),
             line("rice_instant", 60, "pack", "Instant white rice, dry", "about ⅓ cup"),
             line("beans", 120, "dry", "Cooked black beans, no salt added", "about ½ cup"),
             line("cheddar", 20, "dry", "Cheddar cheese", "a heaping tablespoon, shredded"),
@@ -501,7 +501,7 @@ RECIPES = [
             ("Soy and lime dried at home", "No leaky mini-bottle of tamari."),
         ],
         "ingredients": [
-            line("noodles", 80, "pack", "Dry rice noodles, the thin kind", "about 3 oz"),
+            line("noodles", 80, "pack", "Dry rice noodles, the thin kind", "80 g"),
             line("pb", 32, "pack", "Smooth peanut butter", "about 2 tablespoons"),
             line("tamari", 8, "dry", "Tamari soy sauce", "about 1½ teaspoons"),
             line("lime", 8, "dry", "Lime juice", "about 1½ teaspoons"),
@@ -908,7 +908,7 @@ def page(recipe: dict, stats: dict) -> str:
                     </section>
                     <section class="recipe-section">
                         <h2>Ingredients</h2>
-                        <p>The list is the full two-serving batch. The note after each line is one serving, which is also the amount behind the calorie math.</p>
+                        <p>The list is the full two-serving batch. The note after each line is one serving, which is also the amount behind the calorie math. The table below is one serving only. Start weight is the kitchen weight you measure before cooking or drying. In the bag is the dried or packed weight for that same serving. Those two columns differ when water is removed.</p>
                         <ul class="ingredients-list">{''.join(ingredients)}</ul>
                     </section>
                     <section class="recipe-section">
@@ -942,7 +942,7 @@ def page(recipe: dict, stats: dict) -> str:
                         <p>Packed weight assumes dried foods are finished at about 5% water left. Salt is weight only. Full working, including each FDC id, is in the nutrition notes.</p>
                         <div class="table-wrap">
                         <table class="nutrition-table">
-                            <thead><tr><th>Ingredient</th><th>Start</th><th>In the bag</th><th>kcal</th><th>Protein g</th><th>Fat g</th><th>Carb g</th></tr></thead>
+                            <thead><tr><th>Ingredient</th><th>Start weight, 1 serving</th><th>In the bag, 1 serving</th><th>kcal</th><th>Protein g</th><th>Fat g</th><th>Carb g</th></tr></thead>
                             <tbody>
                             {''.join(macro_rows)}
                             <tr><th>Per serving</th><th></th><th>{per['packed']:.0f} g</th><th>{per['kcal']:.0f}</th><th>{per['protein']:.1f}</th><th>{per['fat']:.1f}</th><th>{per['carb']:.1f}</th></tr>

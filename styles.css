@@ -337,6 +337,34 @@ body {
     font-size: 1.1rem;
 }
 
+/* Home about section, moved from the retired about page */
+.about-home {
+    padding: 80px 0 40px;
+}
+
+.about-home .about-copy {
+    max-width: 46rem;
+    margin: 0 auto;
+}
+
+.about-home .about-copy p,
+.about-home .about-copy li {
+    color: var(--text-light);
+    margin-bottom: 0.9rem;
+}
+
+.about-home .about-copy h3 {
+    font-family: var(--font-heading);
+    font-size: 1.4rem;
+    margin: 1.6rem 0 0.6rem;
+    color: var(--text-dark);
+}
+
+.about-home .about-copy ul {
+    padding-left: 1.2rem;
+    margin-bottom: 1rem;
+}
+
 /* Recipes Section */
 .recipes {
     padding: 80px 0;
@@ -464,6 +492,8 @@ body {
     justify-content: center;
     color: white;
     font-size: 3rem;
+    position: relative;
+    overflow: hidden;
 }
 
 .blog-content {

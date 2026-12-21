@@ -204,14 +204,83 @@
 }
 
 .library-table,
-.totals-table {
+.totals-table,
+.recipe-table {
     width: 100%;
     border-collapse: collapse;
     font-size: 0.92rem;
 }
 
+.recipe-table {
+    min-width: 36rem;
+    margin-top: 0.9rem;
+}
+
+.recipe-table input {
+    width: 5.5rem;
+    font: inherit;
+    font-weight: 400;
+    padding: 0.35rem 0.45rem;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+}
+
+.recipe-table-hint {
+    margin-top: 0.7rem;
+}
+
 .library-table {
     min-width: 34rem;
+}
+
+.builder-add {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: end;
+    gap: 0.6rem;
+    margin-top: 0.8rem;
+}
+
+.builder-add .ingredient-search {
+    grid-column: 1;
+    grid-row: 1;
+    margin-top: 0;
+    margin-bottom: 0;
+}
+
+.builder-add .suggest-list {
+    grid-column: 1 / -1;
+    grid-row: 2;
+}
+
+.builder-add #new-amount-label {
+    grid-column: 2;
+    grid-row: 1;
+}
+
+.builder-add #add-ingredient {
+    grid-column: 3;
+    grid-row: 1;
+}
+
+.ingredient-search label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.builder-add .search-line {
+    margin-bottom: 0;
+}
+
+.builder-add #new-amount-label {
+    margin-top: 0;
+}
+
+.builder-add #add-ingredient {
+    margin-bottom: 0.1rem;
 }
 
 .ingredient-search {
@@ -221,7 +290,7 @@
 
 .suggest-list {
     list-style: none;
-    margin: 0.25rem 0 0;
+    margin: 0.35rem 0 0;
     padding: 0.25rem 0;
     background: #fff;
     border: 1px solid var(--border-color);
@@ -302,6 +371,35 @@
     max-width: 10rem;
 }
 
+@media (max-width: 720px) {
+    .builder-add {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .builder-add .ingredient-search {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    .builder-add #add-ingredient {
+        grid-column: 2;
+        grid-row: 1;
+        width: auto;
+        white-space: nowrap;
+    }
+
+    .builder-add #new-amount-label {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        max-width: none;
+    }
+
+    .builder-add .suggest-list {
+        grid-column: 1 / -1;
+        grid-row: 3;
+    }
+}
+
 #new-amount {
     font: inherit;
     font-weight: 400;
@@ -313,11 +411,20 @@
 .library-table th,
 .library-table td,
 .totals-table th,
-.totals-table td {
+.totals-table td,
+.recipe-table th,
+.recipe-table td {
     text-align: left;
     padding: 0.4rem 0.35rem;
     border-bottom: 1px solid var(--border-color);
     vertical-align: top;
+}
+
+.recipe-table th {
+    font-size: 0.78rem;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--text-light);
 }
 
 .library-table th {
@@ -351,5 +458,25 @@
 
     .meal-row .meal-stats {
         margin-left: 0;
+    }
+
+    .recipe-table {
+        min-width: 0;
+        font-size: 0.78rem;
+    }
+
+    .recipe-table th,
+    .recipe-table td {
+        padding: 0.3rem 0.18rem;
+    }
+
+    .recipe-table input {
+        width: 3.4rem;
+        padding: 0.28rem 0.3rem;
+    }
+
+    .recipe-table .btn-small {
+        padding: 0.28rem 0.4rem;
+        font-size: 0.75rem;
     }
 }

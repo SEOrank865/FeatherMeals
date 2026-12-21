@@ -6,6 +6,7 @@
     var root = document.documentElement.getAttribute("data-site-root") || "";
     var page = (location.pathname.split("/").pop() || "index.html").toLowerCase();
     if (!page || page === "feathermeals") page = "index.html";
+    if (page === "meal-builder.html") page = "recipe-builder.html";
 
     function href(file) {
         return root + file;
@@ -18,15 +19,15 @@
     var links = [
         ["recipes.html", "Recipes"],
         ["meal-planning.html", "Meal Planner"],
-        ["meal-builder.html", "Meal Builder"],
+        ["recipe-builder.html", "Recipe Builder"],
         ["articles.html", "Articles"],
         ["gear.html", "Gear"],
-        ["about.html", "About"]
+        ["index.html#about", "About"]
     ];
 
     function items() {
         return links.map(function (pair) {
-            var current = page === pair[0] ? ' aria-current="page"' : "";
+            var current = page === pair[0].split("#")[0] && pair[0].indexOf("#") === -1 ? ' aria-current="page"' : "";
             return '<li><a href="' + href(pair[0]) + '"' + current + ">" + pair[1] + "</a></li>";
         }).join("");
     }
