@@ -8,10 +8,10 @@ These are planning estimates for the recipes added or replaced in this change. T
 - Where the API returned energy in kilojoules (SR Legacy `Energy` that matched the kJ figure, about 4.184 times the published kcal), kilocalories are `kJ / 4.184`.
 - Chicken breast uses Foundation FDC 2646170, Energy (Atwater General Factors), already in kcal.
 - Carrots (FDC 170393), whole raw egg (FDC 171287), canned coconut milk (FDC 170173), smooth peanut butter (FDC 174266), and black pepper (FDC 170931) are the published SR Legacy per-100 g figures. The FoodData Central demo key returned HTTP 429 before those five records could be re-downloaded in this session; the figures were checked against public mirrors of those FDC ids.
-- Coconut milk fiber is not reported on FDC 170173, so fiber for that ingredient is treated as 0.
+- Coconut milk fiber is not reported on FDC 170173, and chicken gravy mix fiber is not reported on FDC 171567, so fiber for those ingredients is treated as 0.
 - Salt adds pack weight and no calories.
 - Foods marked dried: packed grams = start grams × (1 − water%) / 0.95. The 0.95 is a 5% residual moisture target. Calories stay with the food; drying removes water, not the macros. Leaching into cooking water is not subtracted.
-- Foods marked packed as-is (instant rice, spices, oil, peanut butter, milk powder, Parmesan, dry rice noodles, brown sugar) are not dried further. Their bag weight is the weight you measure.
+- Foods marked packed as-is (instant rice, spices, oil, peanut butter, milk powder, Parmesan, dry rice noodles, brown sugar, stuffing mix, chicken gravy mix, instant potato flakes) are not dried further. Their bag weight is the weight you measure.
 - Lean ground beef is the exception. Nutrients use pan-broiled 93% lean beef, FDC 174753, on a cooked weight of 75% of the raw weight. That 75% is a planning yield so the calories follow the cooked meat after grease is blotted, not a guarantee your pan will hit it. Weigh the cooked beef and scale the row if you are far off. Dry weight uses the cooked meat's water percentage.
 - Each recipe page lists a two-serving batch. This file's tables are one serving. Double a row for the batch.
 - Calories per ounce use 28.3495 g = 1 oz.
@@ -167,11 +167,36 @@ One serving. Water on trail: 1 cup (240 ml) boiling water per serving.
 Worked example for the first dried or cooked row, so the formula is visible:
 - Egg, whole, raw, fresh (FDC 171287): kcal/100 g = 143.00. 150 g × 143.00 / 100 = 214.5 kcal. Bag weight = 150 × (1 − 76.15/100) / 0.95 = 37.7 g.
 
+## Thanksgiving Casserole
+
+One serving. Water on trail: 1 1/2 cups (360 ml) boiling water per serving.
+
+Only the chicken is dried. Stuffing mix, chicken gravy mix, and instant potato flakes are packed as you buy them. Gravy fiber is not reported on FDC 171567, so that fiber is 0. The ingredient library stores the published 354 kcal for these potato flakes. This table uses the kilojoule figure, the same conversion as the other foods here.
+
+| Ingredient | FDC | Start g | Mode | Water % | Bag g | kcal | Protein g | Fat g | Carb g | Fiber g |
+| --- | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Boneless skinless chicken breast | 2646170 | 140.0 | dried to ~5% water | 74.78 | 37.2 | 148.4 | 31.54 | 2.71 | 0.00 | 0.00 |
+| Bread stuffing mix, dry | 174930 | 50.0 | packed as-is | 4.20 | 50.0 | 193.0 | 5.50 | 1.70 | 38.10 | 1.60 |
+| Chicken gravy mix, dry | 171567 | 12.0 | packed as-is | 3.85 | 12.0 | 45.7 | 1.35 | 1.17 | 7.45 | 0.00 |
+| Instant mashed potato flakes | 170445 | 60.0 | packed as-is | 6.58 | 60.0 | 212.2 | 5.00 | 0.25 | 48.70 | 3.96 |
+| **Per serving** |  |  |  |  | **159.2** | **599.4** | **43.39** | **5.82** | **94.25** | **5.56** |
+
+- Dry weight: 159.2 g (5.61 oz).
+- 106.8 kcal per ounce.
+- Two-serving batch is double every start weight. Batch calories are about 1199 kcal if both servings are eaten.
+
+Worked example for the first dried row, and for one packed-as-is row, so both rules are visible:
+- Chicken, breast, boneless, skinless, raw (FDC 2646170): kcal/100 g = 106.034. 140 g × 106.034 / 100 = 148.4 kcal. Bag weight = 140 × (1 − 74.78/100) / 0.95 = 37.2 g.
+- Bread, stuffing, dry mix (FDC 174930): packed as-is, so the bag weight is the 50 g you weigh. kcal/100 g = 1615 kJ ÷ 4.184 = 385.99. 50 g × 385.99 / 100 = 193.0 kcal.
+
 ## Source notes
 
 | Key | FoodData Central description | FDC id | Energy handling |
 | --- | --- | ---: | --- |
 | chicken_raw | Chicken, breast, boneless, skinless, raw | 2646170 | 106.034 kcal/100 g as published |
+| stuffing_dry | Bread, stuffing, dry mix | 174930 | API energy 1615 kJ ÷ 4.184 = 385.99 kcal/100 g |
+| gravy_chicken_dry | Gravy, chicken, dry | 171567 | API energy 1594 kJ ÷ 4.184 = 380.98 kcal/100 g. Fiber is not reported, so fiber is 0. |
+| potato_flakes | Potatoes, mashed, dehydrated, flakes without milk, dry form | 170445 | API energy 1480 kJ ÷ 4.184 = 353.73 kcal/100 g |
 | rice_instant | Rice, white, long-grain, precooked or instant, enriched, dry | 169709 | API energy 1591 kJ ÷ 4.184 = 380.26 kcal/100 g |
 | beans | Beans, black, mature seeds, cooked, boiled, without salt | 173735 | API energy 552 kJ ÷ 4.184 = 131.93 kcal/100 g |
 | cheddar | Cheese, cheddar | 328637 | API energy 1710 kJ ÷ 4.184 = 408.70 kcal/100 g |
