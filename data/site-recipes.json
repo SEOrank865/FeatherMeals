@@ -10,7 +10,85 @@
       "fat": 15.3,
       "carb": 88.6,
       "href": "chicken-burrito-bowl.html",
-      "source": "USDA per-serving totals in docs/nutrition-calculations.md"
+      "source": "USDA per-serving totals in docs/nutrition-calculations.md",
+      "method": "Hot soak",
+      "items": [
+        [
+          "Boneless skinless chicken breast",
+          140,
+          "g",
+          true
+        ],
+        [
+          "Instant white rice, dry",
+          60,
+          "g",
+          false
+        ],
+        [
+          "Cooked black beans, no salt added",
+          120,
+          "g",
+          true
+        ],
+        [
+          "Cheddar cheese",
+          20,
+          "g",
+          true
+        ],
+        [
+          "Jarred salsa",
+          60,
+          "g",
+          true
+        ],
+        [
+          "Green bell pepper",
+          40,
+          "g",
+          true
+        ],
+        [
+          "Onion",
+          30,
+          "g",
+          true
+        ],
+        [
+          "Chili powder",
+          1.5,
+          "g",
+          false
+        ],
+        [
+          "Ground cumin",
+          0.6,
+          "g",
+          false
+        ],
+        [
+          "Garlic powder",
+          0.8,
+          "g",
+          false
+        ],
+        [
+          "Salt",
+          1.2,
+          "g",
+          false
+        ],
+        [
+          "Olive oil, packed separately",
+          4,
+          "g",
+          false
+        ]
+      ],
+      "batch": 2,
+      "water": "240 ml",
+      "rest": "Cover 12–15 min"
     },
     {
       "id": "thanksgiving-casserole",
@@ -22,7 +100,34 @@
       "fat": 5.8,
       "carb": 94.3,
       "href": "thanksgiving-casserole.html",
-      "source": "USDA per-serving totals in docs/nutrition-calculations.md"
+      "source": "USDA per-serving totals in docs/nutrition-calculations.md",
+      "method": "Hot soak",
+      "items": [
+        [
+          "Chicken breast",
+          140,
+          "g",
+          true
+        ],
+        [
+          "Stuffing mix",
+          50,
+          "g"
+        ],
+        [
+          "Chicken gravy mix",
+          12,
+          "g"
+        ],
+        [
+          "Plain potato flakes",
+          60,
+          "g"
+        ]
+      ],
+      "batch": 2,
+      "water": "360 ml",
+      "rest": "Cover 10–12 min"
     },
     {
       "id": "red-lentil-curry",
@@ -34,7 +139,73 @@
       "fat": 17.7,
       "carb": 98.3,
       "href": "red-lentil-curry.html",
-      "source": "USDA per-serving totals in docs/nutrition-calculations.md"
+      "source": "USDA per-serving totals in docs/nutrition-calculations.md",
+      "method": "Hot soak",
+      "items": [
+        [
+          "Dry red lentils",
+          80,
+          "g",
+          true
+        ],
+        [
+          "Instant white rice, dry",
+          45,
+          "g",
+          false
+        ],
+        [
+          "Unsweetened canned coconut milk",
+          70,
+          "g",
+          true
+        ],
+        [
+          "Carrot",
+          40,
+          "g",
+          true
+        ],
+        [
+          "Onion",
+          30,
+          "g",
+          true
+        ],
+        [
+          "Curry powder",
+          2.2,
+          "g",
+          false
+        ],
+        [
+          "Garlic powder",
+          0.8,
+          "g",
+          false
+        ],
+        [
+          "Ground cumin",
+          0.4,
+          "g",
+          false
+        ],
+        [
+          "Chili powder",
+          0.4,
+          "g",
+          false
+        ],
+        [
+          "Salt",
+          1.4,
+          "g",
+          false
+        ]
+      ],
+      "batch": 2,
+      "water": "300 ml",
+      "rest": "Cover 10–12 min"
     },
     {
       "id": "beef-potato-hash",
@@ -46,7 +217,67 @@
       "fat": 14.7,
       "carb": 45.3,
       "href": "beef-potato-hash.html",
-      "source": "USDA per-serving totals in docs/nutrition-calculations.md"
+      "source": "USDA per-serving totals in docs/nutrition-calculations.md",
+      "method": "Hot soak",
+      "items": [
+        [
+          "93% lean ground beef",
+          170,
+          "g",
+          true
+        ],
+        [
+          "Potato, skin on",
+          220,
+          "g",
+          true
+        ],
+        [
+          "Onion",
+          40,
+          "g",
+          true
+        ],
+        [
+          "Green bell pepper",
+          35,
+          "g",
+          true
+        ],
+        [
+          "Paprika",
+          1.2,
+          "g",
+          false
+        ],
+        [
+          "Garlic powder",
+          0.8,
+          "g",
+          false
+        ],
+        [
+          "Black pepper",
+          0.3,
+          "g",
+          false
+        ],
+        [
+          "Salt",
+          1.3,
+          "g",
+          false
+        ],
+        [
+          "Olive oil, packed separately",
+          4,
+          "g",
+          false
+        ]
+      ],
+      "batch": 2,
+      "water": "260 ml",
+      "rest": "Cover 15–18 min"
     },
     {
       "id": "creamy-mushroom-pasta",
@@ -58,7 +289,61 @@
       "fat": 5.4,
       "carb": 95.0,
       "href": "creamy-mushroom-pasta.html",
-      "source": "USDA per-serving totals in docs/nutrition-calculations.md"
+      "source": "USDA per-serving totals in docs/nutrition-calculations.md",
+      "method": "Hot soak",
+      "items": [
+        [
+          "Small dry pasta (ditalini or stars)",
+          100,
+          "g",
+          true
+        ],
+        [
+          "White mushrooms",
+          110,
+          "g",
+          true
+        ],
+        [
+          "Nonfat dry milk",
+          24,
+          "g",
+          false
+        ],
+        [
+          "Grated Parmesan",
+          12,
+          "g",
+          false
+        ],
+        [
+          "Onion",
+          20,
+          "g",
+          true
+        ],
+        [
+          "Garlic powder",
+          0.8,
+          "g",
+          false
+        ],
+        [
+          "Black pepper",
+          0.2,
+          "g",
+          false
+        ],
+        [
+          "Salt",
+          1.0,
+          "g",
+          false
+        ]
+      ],
+      "batch": 2,
+      "water": "300 ml",
+      "rest": "Cover 10–12 min"
     },
     {
       "id": "thai-peanut-noodles",
@@ -70,7 +355,73 @@
       "fat": 17.1,
       "carb": 84.3,
       "href": "thai-peanut-noodles.html",
-      "source": "USDA per-serving totals in docs/nutrition-calculations.md"
+      "source": "USDA per-serving totals in docs/nutrition-calculations.md",
+      "method": "Hot soak",
+      "items": [
+        [
+          "Dry rice noodles, the thin kind",
+          80,
+          "g",
+          false
+        ],
+        [
+          "Smooth peanut butter",
+          32,
+          "g",
+          false
+        ],
+        [
+          "Tamari soy sauce",
+          8,
+          "g",
+          true
+        ],
+        [
+          "Lime juice",
+          8,
+          "g",
+          true
+        ],
+        [
+          "Carrot",
+          40,
+          "g",
+          true
+        ],
+        [
+          "Green bell pepper",
+          30,
+          "g",
+          true
+        ],
+        [
+          "Brown sugar",
+          6,
+          "g",
+          false
+        ],
+        [
+          "Garlic powder",
+          0.8,
+          "g",
+          false
+        ],
+        [
+          "Chili powder",
+          0.5,
+          "g",
+          false
+        ],
+        [
+          "Salt",
+          0.3,
+          "g",
+          false
+        ]
+      ],
+      "batch": 2,
+      "water": "240 ml",
+      "rest": "15 min hot, or 40 min cold"
     },
     {
       "id": "egg-potato-scramble",
@@ -82,7 +433,65 @@
       "fat": 19.7,
       "carb": 37.9,
       "href": "egg-potato-scramble.html",
-      "source": "USDA per-serving totals in docs/nutrition-calculations.md"
+      "source": "USDA per-serving totals in docs/nutrition-calculations.md",
+      "method": "Hot soak",
+      "items": [
+        [
+          "Large eggs",
+          3,
+          "each"
+        ],
+        [
+          "Potato",
+          180,
+          "g",
+          true
+        ],
+        [
+          "Onion",
+          30,
+          "g",
+          true
+        ],
+        [
+          "Green bell pepper",
+          25,
+          "g",
+          true
+        ],
+        [
+          "Cheddar",
+          15,
+          "g"
+        ],
+        [
+          "Paprika",
+          0.8,
+          "g",
+          false
+        ],
+        [
+          "Garlic powder",
+          0.6,
+          "g",
+          false
+        ],
+        [
+          "Black pepper",
+          0.2,
+          "g",
+          false
+        ],
+        [
+          "Salt",
+          1.2,
+          "g",
+          false
+        ]
+      ],
+      "batch": 2,
+      "water": "240 ml",
+      "rest": "Cover 10–12 min"
     },
     {
       "id": "power-oatmeal",
@@ -91,7 +500,63 @@
       "kcal": 720,
       "grams": 165,
       "href": "power-oatmeal.html",
-      "source": "Calories and weight as published on the Power Oatmeal page. Not recomputed from the ingredient library."
+      "source": "Calories and weight as published on the Power Oatmeal page. Not recomputed from the ingredient library.",
+      "method": "Hot soak",
+      "items": [
+        [
+          "Quick oats",
+          120.0,
+          "ml"
+        ],
+        [
+          "Peanut butter powder",
+          30.0,
+          "ml"
+        ],
+        [
+          "Whole milk powder",
+          30.0,
+          "ml"
+        ],
+        [
+          "Chopped walnuts",
+          30.0,
+          "ml"
+        ],
+        [
+          "Raisins or dried cranberries",
+          30.0,
+          "ml"
+        ],
+        [
+          "Brown sugar",
+          15.0,
+          "ml"
+        ],
+        [
+          "Chia seeds",
+          15.0,
+          "ml"
+        ],
+        [
+          "Cinnamon",
+          2.5,
+          "ml"
+        ],
+        [
+          "pinch Salt",
+          0,
+          "check recipe"
+        ],
+        [
+          "Butter powder for additional calories",
+          15.0,
+          "ml"
+        ]
+      ],
+      "batch": 1,
+      "water": "240 ml",
+      "rest": "4–5 min"
     },
     {
       "id": "backcountry-wraps",
@@ -100,7 +565,53 @@
       "kcal": 710,
       "grams": 170,
       "href": "backcountry-wraps.html",
-      "source": "710 kcal and 6.0 oz (170 g) as printed on the Backcountry Wraps page."
+      "source": "710 kcal and 6.0 oz (170 g) as printed on the Backcountry Wraps page.",
+      "method": "Cold soak",
+      "items": [
+        [
+          "Small flour tortillas",
+          2.0,
+          "each"
+        ],
+        [
+          "Beef jerky, chopped",
+          42.5,
+          "g"
+        ],
+        [
+          "Aged hard cheese, cubed",
+          35.4,
+          "g"
+        ],
+        [
+          "Dehydrated mixed vegetables (bell peppers, onions, corn, peas)",
+          60.0,
+          "ml"
+        ],
+        [
+          "Mayonnaise powder",
+          15.0,
+          "ml"
+        ],
+        [
+          "Garlic powder",
+          2.5,
+          "ml"
+        ],
+        [
+          "Smoked paprika",
+          2.5,
+          "ml"
+        ],
+        [
+          "pinch Salt",
+          0,
+          "check recipe"
+        ]
+      ],
+      "batch": 1,
+      "water": "45–60 ml",
+      "rest": "5–8 min"
     },
     {
       "id": "trail-mac-cheese",
@@ -109,7 +620,53 @@
       "kcal": 720,
       "grams": 178,
       "href": "trail-mac-cheese.html",
-      "source": "720 kcal and 6.3 oz (178 g) as printed on the Trail Mac & Cheese page."
+      "source": "720 kcal and 6.3 oz (178 g) as printed on the Trail Mac & Cheese page.",
+      "method": "Hot soak",
+      "items": [
+        [
+          "Macaroni",
+          240.0,
+          "ml"
+        ],
+        [
+          "Cheddar cheese powder",
+          45.0,
+          "ml"
+        ],
+        [
+          "Whole milk powder",
+          30.0,
+          "ml"
+        ],
+        [
+          "Butter powder",
+          15.0,
+          "ml"
+        ],
+        [
+          "Olive oil powder",
+          15.0,
+          "ml"
+        ],
+        [
+          "Nutritional yeast",
+          15.0,
+          "ml"
+        ],
+        [
+          "Garlic powder",
+          2.5,
+          "ml"
+        ],
+        [
+          "pinch Salt",
+          0,
+          "check recipe"
+        ]
+      ],
+      "batch": 1,
+      "water": "300 ml",
+      "rest": "6–8 min"
     },
     {
       "id": "quinoa-breakfast-bowl",
@@ -118,7 +675,74 @@
       "kcal": 485,
       "grams": 120,
       "href": "quinoa-breakfast-bowl.html",
-      "source": "485 kcal and 4.2 oz (120 g) as printed on the Quinoa Breakfast Bowl page."
+      "source": "485 kcal and 4.2 oz (120 g) as printed on the Quinoa Breakfast Bowl page.",
+      "method": "Hot soak",
+      "items": [
+        [
+          "Quinoa, dry grain (estimated for 120 ml cooked)",
+          30,
+          "g",
+          true
+        ],
+        [
+          "Dried blueberries",
+          30.0,
+          "ml"
+        ],
+        [
+          "Dried apples, diced",
+          30.0,
+          "ml"
+        ],
+        [
+          "Raisins",
+          15.0,
+          "ml"
+        ],
+        [
+          "Almond powder (or powdered almond butter)",
+          45.0,
+          "ml"
+        ],
+        [
+          "Chia seeds",
+          15.0,
+          "ml"
+        ],
+        [
+          "Cinnamon",
+          2.5,
+          "ml"
+        ],
+        [
+          "Brown sugar or coconut sugar",
+          15.0,
+          "ml"
+        ],
+        [
+          "pinch Salt",
+          0,
+          "check recipe"
+        ],
+        [
+          "Freeze-dried strawberries",
+          0,
+          "check recipe"
+        ],
+        [
+          "Chopped dates",
+          0,
+          "check recipe"
+        ],
+        [
+          "Powdered coconut milk",
+          0,
+          "check recipe"
+        ]
+      ],
+      "batch": 1,
+      "water": "180 ml",
+      "rest": "5–7 min"
     },
     {
       "id": "coffee-cake",
@@ -127,7 +751,58 @@
       "kcal": 430,
       "grams": 90,
       "href": "coffee-cake.html",
-      "source": "430 kcal and 3.2 oz (90 g) as printed on the Trail Coffee Cake page."
+      "source": "430 kcal and 3.2 oz (90 g) as printed on the Trail Coffee Cake page.",
+      "method": "Cook",
+      "items": [
+        [
+          "Baking mix (such as Bisquick or Krusteaz)",
+          60.0,
+          "ml"
+        ],
+        [
+          "Powdered milk",
+          7.5,
+          "ml"
+        ],
+        [
+          "Powdered egg",
+          5.0,
+          "ml"
+        ],
+        [
+          "Sugar",
+          10.0,
+          "ml"
+        ],
+        [
+          "pinch Cinnamon",
+          0,
+          "check recipe"
+        ],
+        [
+          "Baking mix",
+          20.0,
+          "ml"
+        ],
+        [
+          "Brown sugar",
+          20.0,
+          "ml"
+        ],
+        [
+          "Butter powder",
+          7.5,
+          "ml"
+        ],
+        [
+          "dash Cinnamon",
+          0,
+          "check recipe"
+        ]
+      ],
+      "batch": 1,
+      "water": "22.5–30 ml batter + 5 ml topping",
+      "rest": "Cook 8–10 min"
     },
     {
       "id": "trail-mix-energy-bites",
@@ -136,7 +811,83 @@
       "kcal": 165,
       "grams": 32,
       "href": "trail-mix-energy-bites.html",
-      "source": "165 kcal and 1.1 oz (32 g) as printed on the Trail Mix Energy Bites page."
+      "source": "165 kcal and 1.1 oz (32 g) as printed on the Trail Mix Energy Bites page.",
+      "method": "No cook",
+      "items": [
+        [
+          "Rolled oats",
+          15.0,
+          "ml"
+        ],
+        [
+          "Almonds, chopped",
+          7.5,
+          "ml"
+        ],
+        [
+          "Cashews, chopped",
+          7.5,
+          "ml"
+        ],
+        [
+          "Sunflower seeds",
+          3.75,
+          "ml"
+        ],
+        [
+          "Chia seeds",
+          3.75,
+          "ml"
+        ],
+        [
+          "Dried cranberries",
+          10.0,
+          "ml"
+        ],
+        [
+          "Shredded coconut (optional)",
+          3.75,
+          "ml"
+        ],
+        [
+          "Peanut butter or almond butter",
+          5.625,
+          "ml"
+        ],
+        [
+          "Honey",
+          3.75,
+          "ml"
+        ],
+        [
+          "Ground flaxseed",
+          1.875,
+          "ml"
+        ],
+        [
+          "Vanilla extract",
+          0.3125,
+          "ml"
+        ],
+        [
+          "pinch Salt",
+          0,
+          "check recipe"
+        ],
+        [
+          "Mini chocolate chips",
+          1.875,
+          "ml"
+        ],
+        [
+          "Hemp seeds",
+          1.875,
+          "ml"
+        ]
+      ],
+      "batch": 8,
+      "water": "None",
+      "rest": "Ready to eat"
     }
   ]
 }
