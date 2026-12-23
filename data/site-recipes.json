@@ -626,7 +626,8 @@
         [
           "Macaroni",
           240.0,
-          "ml"
+          "ml",
+          true
         ],
         [
           "Cheddar cheese powder",
@@ -679,9 +680,9 @@
       "method": "Hot soak",
       "items": [
         [
-          "Quinoa, dry grain (estimated for 120 ml cooked)",
-          30,
-          "g",
+          "Quinoa, dry grain (½ cup)",
+          120,
+          "ml",
           true
         ],
         [
