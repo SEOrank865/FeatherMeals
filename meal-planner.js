@@ -601,7 +601,7 @@
             card.appendChild(add);
             const manual = el("form",{className:"manual-meal"});
             const name = el("input",{required:"",maxlength:150,pattern:".*\\S.*"});
-            const kcal = el("input",{type:"number",min:1,max:100000,required:""});
+            const kcal = el("input",{type:"number",min:1,max:100000,step:"any",required:""});
             const grams = el("input",{type:"number",min:0,max:100000,step:"any"});
             manual.append(field("Meal name",name),field("Calories",kcal),field("Packed grams (optional)",grams),
                 el("button",{className:"btn btn-primary btn-small",text:"Add custom meal"}));
@@ -753,17 +753,24 @@
             const shown = window.featherUnits ? window.featherUnits.displayNumber(line.grams) : String(line.grams);
             const grams = numInput(shown, { id: "builder-grams-" + index, "aria-label": amountName + " for " + (food ? food.name : "ingredient") });
             const paint = () => paintLineMacros(index, food, line.grams, line);
+            // Display rounding must never change the stored weight on its own.
+            let originalText = grams.value;
+            let originalGrams = line.grams;
             grams.addEventListener("input", () => {
                 const next = parseLoose(grams.value);
                 if (next === null || next < 0) return;
-                line.grams = window.featherUnits ? window.featherUnits.toGrams(next) : next;
+                line.grams = grams.value === originalText ? originalGrams :
+                    (window.featherUnits ? window.featherUnits.toGrams(next) : next);
                 paint();
                 renderBuilderTotals();
             });
             grams.addEventListener("blur", () => {
+                if (grams.value === originalText) return;
                 const next = parseLoose(grams.value);
-                line.grams = next !== null && next >= 0 ? (window.featherUnits ? window.featherUnits.toGrams(next) : next) : 0;
+                if (next === null || next < 0) line.grams = 0;
                 grams.value = window.featherUnits ? window.featherUnits.displayNumber(line.grams) : String(line.grams);
+                originalText = grams.value;
+                originalGrams = line.grams;
                 paint();
                 renderBuilderTotals();
             });
@@ -1657,6 +1664,8 @@
         });
     }
     let amountUnit = window.featherUnits ? window.featherUnits.mode() : "metric";
+    const initialAmount = document.getElementById("new-amount");
+    if (initialAmount && window.featherUnits) initialAmount.value = window.featherUnits.displayNumber(50);
     if (window.featherUnits) window.featherUnits.onChange(function () {
         const next = window.featherUnits.mode();
         if (next === amountUnit) return;

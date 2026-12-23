@@ -171,7 +171,16 @@ window.setupTrails = (plan, blankDay, save) => {
       status.textContent = "Choose an existing day or the next day.";
       return;
     }
-    if (!plan.days[i]) plan.days.push({ ...blankDay(), elevation: 0 });
+    if (!plan.days[i]) {
+      const previous = plan.days[i - 1];
+      const next = blankDay();
+      if (previous) {
+        next.pack = previous.pack ?? next.pack;
+        next.temp = previous.temp ?? next.temp;
+        next.elevation = previous.elevation ?? next.elevation;
+      }
+      plan.days.push(next);
+    }
     plan.days[i].miles = leg.miles;
     if (leg.elevation !== null) plan.days[i].elevation = leg.elevation;
     save();
@@ -193,7 +202,6 @@ window.setupTrails = (plan, blankDay, save) => {
     if (!file) return;
     const id = ++ticket;
     matches.replaceChildren();
-    $("#route-tools").hidden = true;
     try {
       if (file.size > 8388608) throw Error();
       const text = await file.text();
@@ -224,7 +232,7 @@ window.setupTrails = (plan, blankDay, save) => {
         file.name,
       );
     } catch {
-      fail();
+      if (id === ticket) fail();
     } finally {
       e.target.value = "";
     }
@@ -242,7 +250,6 @@ window.setupTrails = (plan, blankDay, save) => {
     const id = ++ticket;
     matches.replaceChildren();
     status.textContent = "Searching…";
-    $("#route-tools").hidden = true;
     try {
       const data = await api(
         "list/search?query=" +
