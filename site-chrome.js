@@ -45,7 +45,7 @@
         '<div class="footer-container"><div class="footer-content">' +
         '<div class="footer-section"><h3>FeatherMeals</h3>' +
         '<p>Backcountry culinary. Real food, dried at home, eaten where the trail stops.</p></div>' +
-        '<div class="footer-section"><h3>Quick Links</h3><ul>' + items() + '</ul></div>' +
+        '<div class="footer-section"><h3>Quick Links</h3><ul>' + items() + '<li><a href="' + href("drying-guide.html") + '">Ingredient guide</a></li></ul></div>' +
         '</div><div class="footer-bottom">' +
         '<p>&copy; 2026 FeatherMeals. All rights reserved.</p>' +
         '<p class="footer-legal"><a href="' + href("affiliate-disclosure.html") + '">Affiliate disclosure</a> · <a href="' + href("privacy.html") + '">Privacy</a></p>' +
