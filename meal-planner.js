@@ -5,17 +5,10 @@
    and 10 kcal per 100 ft of gain scaled the same way, then a temperature factor.
 */
 (function () {
+    const dayNeed = window.featherDayNeed;
     const RESIDUAL = 0.05;
     const STORAGE_PLAN = "feathermeals-plan-v1";
     const STORAGE_RECIPES = "feathermeals-custom-recipes-v1";
-    const ACTIVITY = {
-        sedentary: 1.2,
-        light: 1.375,
-        moderate: 1.55,
-        very: 1.725,
-        extra: 1.9
-    };
-
     const profileForm = document.getElementById("profile-form");
     const daysEl = document.getElementById("days");
     const builderForm = document.getElementById("builder-form");
@@ -60,25 +53,6 @@
         localStorage.setItem(STORAGE_RECIPES, JSON.stringify(customRecipes));
     }
 
-    function bmr(weightLb, heightIn, age, sex) {
-        const weightKg = weightLb * 0.453592;
-        const heightCm = heightIn * 2.54;
-        const base = (10 * weightKg) + (6.25 * heightCm) - (5 * age);
-        return Math.round(sex === "male" ? base + 5 : base - 161);
-    }
-
-    function hikingCalories(miles, elevationFt, totalWeightLb, tempF) {
-        const scale = totalWeightLb / 150;
-        const distance = miles * 55 * scale;
-        const climb = (elevationFt / 100) * 10 * scale;
-        let temp = 1;
-        if (tempF < 32) temp = 1.15;
-        else if (tempF < 40) temp = 1.1;
-        else if (tempF > 90) temp = 1.08;
-        else if (tempF > 85) temp = 1.05;
-        return Math.round((distance + climb) * temp);
-    }
-
     function readProfile() {
         if (!profileForm) {
             return plan.profile || { sex: "female", age: 0, weightLb: 0, heightIn: 0, activity: "moderate", people: 1 };
@@ -91,22 +65,6 @@
             heightIn: Number(data.get("height")) || 0,
             activity: data.get("activity") || "moderate",
             people: Math.max(1, Number(data.get("people")) || 1)
-        };
-    }
-
-    function dayNeed(profile, day) {
-        if (!profile.sex || !profile.age || !profile.weightLb || !profile.heightIn) {
-            return null;
-        }
-        const maintenance = Math.round(bmr(profile.weightLb, profile.heightIn, profile.age, profile.sex) * (ACTIVITY[profile.activity] || 1.2));
-        const hike = hikingCalories(day.miles || 0, day.elevation || 0, profile.weightLb + (day.pack ?? 30), day.temp ?? 70);
-        const one = maintenance + hike;
-        return {
-            bmr: bmr(profile.weightLb, profile.heightIn, profile.age, profile.sex),
-            maintenance,
-            hike,
-            one,
-            group: one * profile.people
         };
     }
 
@@ -324,8 +282,7 @@
             readout.appendChild(el("p", { text: "Add sex, age, weight, and height to see a calorie estimate." }));
             return;
         }
-        const base = bmr(profile.weightLb, profile.heightIn, profile.age, profile.sex);
-        const maintenance = Math.round(base * (ACTIVITY[profile.activity] || 1.2));
+        const {bmr: base, maintenance} = dayNeed(profile, {});
         const peopleLabel = profile.people === 1 ? "1 person" : profile.people + " people";
         [
             ["BMR", base + " kcal", "Mifflin-St Jeor, before activity or miles"],
@@ -909,6 +866,260 @@
         builderTotals.appendChild(table);
     }
 
+    const panel = document.getElementById("share-panel");
+    function showShare(title, message) {
+      panel.hidden = false;
+      panel.replaceChildren(el("h2", { text: title }), el("p", { text: message }));
+      panel.append(
+        el("button", {
+          type: "button",
+          text: "Close",
+          onclick: () => (panel.hidden = true),
+        }),
+      );
+      panel.scrollIntoView({ block: "center" });
+    }
+
+    function shareLink(recipe) {
+      const recipes = recipe ? [recipe] : [];
+      try {
+        const payload = { kind: recipe ? "recipe" : "trip" };
+        if (!recipe) {
+          payload.people = readProfile().people;
+          payload.days = plan.days.map((d) => [
+            d.miles,
+            d.elevation,
+            d.pack,
+            d.temp,
+            d.meals.map((m) => {
+              const site = siteMeal(m);
+              if (site) return [site.id, m.servings];
+              const choices = customRecipes.filter((r) =>
+                m.ref ? m.ref === "custom:" + r.id : m.name === r.name,
+              );
+              if (choices.length !== 1)
+                throw Error(
+                  "A custom meal is missing or ambiguous. Add it again before sharing.",
+                );
+              if (!recipes.includes(choices[0])) recipes.push(choices[0]);
+              return [recipes.indexOf(choices[0]), m.servings];
+            }),
+          ]);
+        }
+        payload.recipes = recipes.map((r) => [
+          r.name,
+          r.servings,
+          r.view,
+          r.lines.map((l) => [
+            l.ingredientId,
+            l.grams,
+            l.mode,
+            l.view,
+            l.legacyBasis,
+          ]),
+        ]);
+        const hash = "#fm1=" + encodeURIComponent(JSON.stringify(payload));
+        parseShare(hash);
+        const url = location.origin + location.pathname + hash;
+        showShare(
+          "Share a copy",
+          "Anyone with this link can read the included meals. Some messaging apps truncate long links.",
+        );
+        const input = el("textarea", { readonly: "", "aria-label": "Share link" });
+        input.value = url;
+        const copy = el("button", {
+          type: "button",
+          text: "Copy link",
+          onclick: async () => {
+            input.select();
+            try {
+              await navigator.clipboard.writeText(url);
+              copy.textContent = "Copied";
+            } catch {
+              copy.textContent = "Select and copy the link above";
+            }
+          },
+        });
+        panel.append(input, copy);
+      } catch (e) {
+        showShare("Could not share", e.message);
+      }
+    }
+
+    function parseShare(hash) {
+      function check(ok) {
+        if (!ok) throw Error("Invalid, incomplete or oversized share link.");
+      }
+      function num(n, min = 0, max = 1000000) {
+        check(Number.isFinite(n) && n >= min && n <= max);
+        return n;
+      }
+      function list(a, max) {
+        check(Array.isArray(a) && a.length <= max);
+        return a;
+      }
+      function basis(v) {
+        check(v == null || ["raw", "cooked", "dehydrated"].includes(v));
+        return v;
+      }
+      check(hash.length <= 64000);
+      const data = JSON.parse(decodeURIComponent(hash.slice(5)));
+      check(data.kind === (builderForm ? "recipe" : "trip"));
+      const copies = list(data.recipes, 100).map(
+        ([name, servings, view, lines]) => {
+          check(
+            typeof name === "string" &&
+              name.trim() &&
+              name.length <= 200 &&
+              list(lines, 200).length,
+          );
+          return {
+            id: uid(),
+            name,
+            servings: num(servings, 1, 10000),
+            view: basis(view),
+            createdAt: new Date().toISOString(),
+            lines: lines.map(([ingredientId, grams, mode, v, legacyBasis]) => {
+              check(
+                ingredients.some((f) => f.id === ingredientId) &&
+                  (mode == null || mode === "pack" || mode === "dry"),
+              );
+              return {
+                ingredientId,
+                grams: num(grams, 0.001),
+                mode,
+                view: basis(v),
+                legacyBasis: basis(legacyBasis),
+              };
+            }),
+          };
+        },
+      );
+      if (builderForm) {
+        check(copies.length === 1);
+        return { copies };
+      }
+      const people = num(data.people, 1, 12);
+      check(Number.isInteger(people) && list(data.days, 100).length);
+      const days = data.days.map(([miles, elevation, pack, temp, meals]) => ({
+        miles: num(miles),
+        elevation: num(elevation),
+        pack: num(pack),
+        temp: num(temp, -150, 180),
+        meals: list(meals, 100).map(([key, count]) => {
+          const servings = num(count, 0.25, 10000);
+          if (typeof key === "string") {
+            check(siteRecipes.some((r) => r.id === key));
+            return { ...lookupMeal("site:" + key), ref: "site:" + key, servings };
+          }
+          check(Number.isInteger(key) && !!copies[key]);
+          const r = copies[key],
+            per = recipePerServing(r);
+          return {
+            ref: "custom:" + r.id,
+            name: r.name,
+            grams: per.grams,
+            kcal: per.kcal,
+            href: "",
+            servings,
+          };
+        }),
+      }));
+      return { copies, days, people };
+    }
+
+    function setupSharing() {
+      const trip = document.getElementById("share-trip");
+      if (trip) trip.onclick = () => shareLink();
+      if (!location.hash.startsWith("#fm1=")) return;
+      try {
+        const { copies, days, people } = parseShare(location.hash);
+        showShare(
+          days ? "Shared trip" : "Shared recipe",
+          days
+            ? people +
+                " people · " +
+                days.length +
+                " days. Import replaces your trip days and group size. Your own body profile stays here."
+            : "Save a separate copy to your browser. Your existing recipes stay in place.",
+        );
+        days?.forEach((d, i) =>
+          panel.append(
+            el("p", {
+              text:
+                "Day " +
+                (i + 1) +
+                " · " +
+                d.miles +
+                " mi · " +
+                d.elevation +
+                " ft gain · " +
+                d.meals.map((m) => m.name + " × " + m.servings).join(", "),
+            }),
+          ),
+        );
+        copies.forEach((r) =>
+          panel.append(
+            el("p", {
+              text:
+                r.name +
+                " · " +
+                r.servings +
+                " servings · " +
+                r.lines
+                  .map(
+                    (l) =>
+                      findFood(l).name +
+                      " " +
+                      l.grams +
+                      " g (" +
+                      (l.mode === "pack"
+                        ? "packed"
+                        : weightBasis(l, r.view) || findFood(l).basis) +
+                      ")",
+                  )
+                  .join(", "),
+            }),
+          ),
+        );
+        panel.append(
+          el("button", {
+            type: "button",
+            text: days
+              ? "Replace my trip and add recipe copies"
+              : "Save recipe copy",
+            onclick: () => {
+              if (
+                days &&
+                !confirm(
+                  "Replace your saved trip days and group size with this trip?",
+                )
+              )
+                return;
+              customRecipes.push(...copies);
+              saveRecipes();
+              if (days) {
+                plan.days = days;
+                profileForm.elements.people.value = people;
+                savePlan();
+              }
+              history.replaceState(null, "", location.pathname);
+              render();
+              showShare(
+                "Saved on this device",
+                days ? "Your trip is ready." : "See Your recipes below.",
+              );
+            },
+          }),
+        );
+      } catch {
+        showShare(
+          "Could not open this link",
+          "Check that the entire link was copied and the ingredient library loaded. Nothing was imported.",
+        );
+      }
+    }
+
     function renderSaved() {
         if (!savedList) return;
         savedList.replaceChildren();
@@ -932,6 +1143,7 @@
                     render();
                 }
             }));
+            row.append(el("button",{type:"button",text:"Share recipe",onclick:()=>shareLink(recipe)}));
             row.append(el("button",{type:"button",text:"Shopping list",onclick:()=>{packing(false,recipe);document.getElementById("fm-result").scrollIntoView();}}));
             savedList.appendChild(row);
         });
@@ -1452,6 +1664,8 @@
             if (!plan.draft) plan.draft = { servings: 1, lines: [] };
             if (plan.view !== "raw" && plan.view !== "cooked" && plan.view !== "dehydrated") plan.view = "dehydrated";
             applySavedProfile();
+            setupSharing();
+            if (daysEl) window.setupTrails?.(plan, blankDay, () => { savePlan(); render(); });
             render();
             if (builderForm && ingredientSearch) {
                 const id = new URLSearchParams(location.search).get("ingredient");
@@ -1466,5 +1680,9 @@
         });
     }
 
+    window.addEventListener("hashchange", () => {
+        if (location.hash.startsWith("#fm1=")) setupSharing();
+        else panel.hidden = true;
+    });
     loadData();
 })();

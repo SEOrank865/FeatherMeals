@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FeatherMeals: Pantry | Batch inventory and household calculator</title>
+<meta name="description" content="Track food batches by date, rotate your pantry and compare pre-dry and dried weights for your household.">
+<link rel="canonical" href="https://seorank865.github.io/FeatherMeals/pantry.html">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="styles.css">
+</head><body>
+<script src="site-chrome.js"></script>
+<main class="fm-paper" id="content">
+<h1>FeatherMeals: Pantry</h1>
+<p>Put the batch you want to use next at the front. This free inventory stays in this browser. Export a copy before switching devices or clearing site data.</p>
+<section class="fm-box">
+<h2>Batch inventory</h2>
+<form id="pantry-form">
+<label>Ingredient<input name="food" required maxlength="100" list="foods"></label><datalist id="foods"></datalist>
+<label>Batch ID<input name="batch" required maxlength="80"></label>
+<label>Produced<input name="made" type="date" required></label>
+<label>Expiration date, if known<input name="expires" type="date"></label>
+<label>Amount remaining (g)<input name="grams" type="number" min="0.01" step="0.01" required></label>
+<label>Storage method<input name="storage" placeholder="Freezer, sealed jar…" required maxlength="100"></label>
+<label>Rotate first<input type="checkbox" name="priority"></label>
+<div><button id="save-batch">Add batch</button><button type="reset">Reset</button></div>
+</form>
+<p>Rotation reminders use your dates and flag the next 30 days. They do not establish safety or shelf life. Follow product labels and <a href="https://nchfp.uga.edu/how/dry/packaging-and-storing-dried-foods/">NCHFP storage guidance</a>.</p>
+<button id="export">Export CSV</button>
+<label>Import Pantry CSV<input id="import" type="file" accept=".csv,text/csv"></label>
+<p>Import adds new batches only. Ingredient and batch ID together identify duplicates.</p>
+<p id="notice" role="status"></p><div id="stock"></div>
+</section>
+<section class="fm-box">
+<h2>Plan for your household</h2>
+<p>Use the Meal Planner’s daily baseline without hiking miles. Add each distinct adult profile once, then choose a reference food to compare weights.</p>
+<form id="household"><div class="field-row">
+                        <label>Sex
+                            <select name="sex">
+                                <option value="female">Female</option>
+                                <option value="male">Male</option>
+                            </select>
+                        </label>
+                        <label>Age
+                            <input name="age" type="number" min="15" max="100" value="35" required>
+                        </label>
+                        <label>Weight (lb)
+                            <input name="weight" type="number" min="70" max="400" value="140" required>
+                        </label>
+                        <label>Height (in)
+                            <input name="height" type="number" min="48" max="84" value="65" required>
+                        </label>
+                        <label>Activity
+                            <select name="activity">
+                                <option value="sedentary">Sedentary × 1.2</option>
+                                <option value="light">Light × 1.375</option>
+                                <option value="moderate" selected>Moderate × 1.55</option>
+                                <option value="very">Very active × 1.725</option>
+                                <option value="extra">Extra × 1.9</option>
+                            </select>
+                        </label>
+                        <label>People with this profile
+                            <input name="people" type="number" min="1" max="12" value="1">
+                        </label>
+                    </div>
+<button>Add profile</button></form>
+<div id="profiles"></div>
+<label>Days<input id="duration" value="7" type="number" min="1" max="3650"></label>
+<label>Reference ingredient<select id="reference"></select></label>
+<p id="estimate" aria-live="polite"></p>
+<p>Single-food equivalents illustrate weight, not a balanced diet. Estimates use the ingredient’s listed basis and 5% residual moisture. Actual yields vary.</p>
+</section></main>
+<script src="script.js"></script><script src="energy.js"></script><script src="pantry.js"></script>
+<script src="site-chrome.js"></script></body></html>

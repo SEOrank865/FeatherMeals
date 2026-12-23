@@ -34,6 +34,7 @@
                 <h1>Meal plan</h1>
                 <p class="planner-lead">One profile, then each day: miles, climb, and the meals you will actually carry. The estimate uses body size, activity, and the hike. Pack extra food. Build your own recipes on the <a href="recipe-builder.html">recipe builder</a>.</p>
             </header>
+            <section id="share-panel" class="fm-box" hidden aria-live="polite"></section>
 
             <section class="planner-card" aria-labelledby="you-heading">
                 <h2 id="you-heading">Who is walking</h2>
@@ -72,7 +73,12 @@
                 <div id="readout" class="readout" aria-live="polite"></div>
             </section>
 
-            <section aria-labelledby="days-heading">
+            <section class="fm-box">
+                    <button type="button" id="share-trip">Share trip</button>
+                    <p>Includes days, group size, meals and their recipes. Body measurements and GPX coordinates stay off the link.</p>
+                    <details id="trail"><summary>Plan days on a map · GPX or named hike</summary></details>
+                </section>
+                <section aria-labelledby="days-heading">
                 <div class="day-head" style="margin-bottom: 0.75rem;">
                     <h2 id="days-heading" style="font-family: var(--font-heading); font-size: 1.7rem;">Days</h2>
                     <button id="add-day" class="btn btn-secondary btn-small" type="button">Add day</button>
@@ -93,6 +99,10 @@
     
     <script src="units.js"></script>
     <script src="script.js"></script>
+    <link rel="stylesheet" href="leaflet.css">
+    <script src="leaflet.js"></script>
+    <script src="trails.js"></script>
+    <script src="energy.js"></script>
     <script src="meal-planner.js"></script>
     <script src="site-chrome.js"></script>
 </body>
