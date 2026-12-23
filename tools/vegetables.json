@@ -1,0 +1,37 @@
+{
+  "carrot": {
+    "heading": "How to dehydrate carrots",
+    "prep": "Peel and slice ⅛ inch thick. Blanch in boiling water for 3½ minutes.",
+    "timing": "Dehydrator estimate 10–12 hours. Check for a tough to brittle texture. Oven setting 140–150°F, with longer drying times.",
+    "tip": "Start the carrots before the instant rice so the center has time to soften.",
+    "target": "red-lentil-curry"
+  },
+  "onion": {
+    "heading": "How to dehydrate onions",
+    "prep": "Trim, peel and slice ⅛ to ¼ inch thick. No blanching.",
+    "timing": "Dehydrator estimate 3–9 hours. Check for a brittle texture. Oven setting 140–150°F, with longer drying times.",
+    "tip": "Crumble a few slices straight into a simmering broth.",
+    "target": "chicken-burrito-bowl"
+  },
+  "pepper": {
+    "heading": "How to dehydrate bell peppers",
+    "prep": "Wash, remove stems, cores and ribs, then dice. No blanching.",
+    "timing": "Dehydrator estimate 8–12 hours. Check for a leathery to brittle texture. Oven setting 140–150°F, with longer drying times.",
+    "tip": "Soften diced peppers in the meal water before stirring in potato flakes.",
+    "target": "southwest-zucchini-rice-bowl"
+  },
+  "potato": {
+    "heading": "How to dehydrate potatoes",
+    "prep": "Wash, peel and slice ⅛ inch thick. Blanch in boiling water for 5–6 minutes.",
+    "timing": "Dehydrator estimate 8–12 hours. Check for a brittle texture. Oven setting 140–150°F, with longer drying times.",
+    "tip": "Test a thick slice before you add anything that thickens the pot.",
+    "target": "beef-potato-hash"
+  },
+  "mushroom": {
+    "heading": "How to dehydrate white mushrooms",
+    "prep": "Use store-bought cultivated mushrooms. Scrub and trim woody stalks. Peel and slice large mushrooms. No blanching.",
+    "timing": "Dehydrator estimate 8–10 hours. Check for a leathery texture. Oven setting 140–150°F, with longer drying times.",
+    "tip": "Soak in hot broth and cook in the dish. Use the broth for the sauce.",
+    "target": "creamy-mushroom-pasta"
+  }
+}

@@ -1,0 +1,81 @@
+from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
+from threading import Thread
+from playwright.sync_api import sync_playwright
+from pathlib import Path
+import json,shutil
+from xml.etree import ElementTree
+class Quiet(SimpleHTTPRequestHandler):
+    def log_message(self,*args):pass
+server=ThreadingHTTPServer(('127.0.0.1',0),Quiet)
+Thread(target=server.serve_forever,daemon=True).start()
+with sync_playwright() as pw:
+    browser=pw.chromium.launch(executable_path=shutil.which('chromium'))
+    page=browser.new_page()
+    base=f'http://127.0.0.1:{server.server_port}/'
+    page.route('**/*',lambda r:r.continue_() if r.request.url.startswith(base) else r.abort())
+    page.set_default_timeout(4000)
+    errors=[]
+    page.on('pageerror',lambda e:errors.append(str(e)))
+    L=page.locator
+    def go(name):page.goto(base+name+'.html')
+    go('meal-planning')
+    for slug,n in [('chicken-burrito-bowl',1),('thanksgiving-casserole',2),('backcountry-wraps',2)]:
+        L('#days select').first.select_option('site:'+slug)
+        L('.meal-add input').first.fill(str(n))
+        L('.meal-add button').first.click()
+    L('#fm-shop').click()
+    text=L('#fm-result').inner_text()
+    assert 'Chicken breast · 420 g' in text and '145°F' in text and '135°F' in text,text
+    L('#fm-label').click()
+    assert '90–120 ml' in L('#fm-result').inner_text()
+    for i in range(3):L('.fm-label input').nth(i).fill('2026-12-2'+str(i))
+    page.reload()
+    L('.meal-row').first.wait_for()
+    L('#fm-label').click()
+    assert L('.fm-label input').last.input_value()=='2026-12-22'
+    def hold(route):
+        response=route.fetch()
+        catalog=response.json()
+        catalog['recipes'][0]['status']='draft'
+        route.fulfill(response=response,json=catalog)
+    page.route('**/data/site-recipes.json',hold)
+    page.reload()
+    L('.meal-row').first.wait_for()
+    L('#fm-label').click()
+    assert L('.fm-label').count()==2 and 'Excluded' in L('#fm-result').inner_text()
+    go('chicken-burrito-bowl')
+    page.wait_for_load_state('networkidle')
+    assert not L('.fm-box details').count()
+    page.unroute('**/data/site-recipes.json',hold)
+    go('recipe-builder')
+    L('#view-raw').click()
+    L('#ingredient-search').fill('onion')
+    L('#ingredient-suggest li').first.click()
+    L('#new-amount').fill('100')
+    L('#add-ingredient').click()
+    L('#fm-shop').click()
+    assert '100 g' in L('#fm-result').inner_text(),L('#fm-result').inner_text()
+    L('[name=recipe-name]').fill('Onion test')
+    L('#builder-form [type=submit]').click()
+    L('#saved-recipes').get_by_text('Shopping list').click()
+    assert '100 g' in L('#fm-result').inner_text()
+    go('drying-guide')
+    cards=L('section[data-search]')
+    assert cards.count()==63
+    assert all(x.inner_text().strip()==x.locator('a').inner_text() for x in cards.all())
+    urls=[x.text.split('/')[-1] for x in ElementTree.parse('sitemap.xml').iterfind('.//{*}loc')]
+    for link in cards.locator('a').all():
+        f=link.get_attribute('href')
+        assert Path(f).exists() and urls.count(f)==1,f
+    L('#veg').fill('carrot')
+    assert L('section[data-search]:visible').count()==1
+    for name in ['beef-potato-hash','red-lentil-curry','chicken-burrito-bowl']:
+        go(name)
+        L('.fm-box summary').first.click()
+        page.get_by_text('2×',exact=True).click()
+        assert '4 serving' in L('.fm-box details strong').inner_text()
+    go('recipes')
+    L('.recipe-filters input[type=search]').fill('burrito')
+    assert L('.recipe-card:visible').count()==1
+    assert not errors,errors
+    print('Packing, dates, shopping, guide, scaling and filters passed')
