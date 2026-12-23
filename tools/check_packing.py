@@ -59,6 +59,42 @@ with sync_playwright() as pw:
     L('#builder-form [type=submit]').click()
     L('#saved-recipes').get_by_text('Shopping list').click()
     assert '100 g' in L('#fm-result').inner_text()
+    saved = [
+        dict(id='dry-test', name='Dry test', servings=1, view='dehydrated',
+             lines=[dict(ingredientId=k, grams=10, mode='dry')
+                    for k in ['onion','pinto','kidney','chickpeas','refried','white_beans']]),
+        dict(id='legacy', name='Legacy', servings=1,
+             lines=[dict(ingredientId='onion', grams=100, mode='dry')])
+    ]
+    page.evaluate('rows => localStorage.setItem("feathermeals-custom-recipes-v1", JSON.stringify(rows))',saved)
+    page.reload()
+    shop=L('#saved-recipes').get_by_text('Shopping list')
+    shop.first.click()
+    text=L('#fm-result').inner_text()
+    assert 'Onion · 87.24 g' in text and '135°F · Onion' in text,text
+    for bean in ['Pinto beans','Kidney beans','Chickpeas','White beans (navy)']:
+        assert bean+' (cooked, drained weight)' in text,text
+    assert 'Refried beans (cooked weight)' in text
+    shop.last.click()
+    assert 'Onion · 100 g' in L('#fm-result').inner_text()
+    go('meal-planning')
+    for ref in ['site:trail-mac-cheese','site:quinoa-breakfast-bowl','custom:dry-test']:
+        L('#days select').first.select_option(ref)
+        L('.meal-add input').first.fill('1')
+        L('.meal-add button').first.click()
+    L('#fm-shop').click()
+    text=L('#fm-result').inner_text()
+    for item in ['Macaroni · 240 ml','Quinoa, dry grain (½ cup) · 120 ml','Cheddar','Onion']:
+        assert '135°F · '+item in text,text
+    assert text.count('135°F · Onion') == 1 and '140°F · Onion' not in text
+    egg=Path('ingredient-egg.html').read_text()
+    assert 'Missouri' not in egg and '160°F' in egg and 'I do not recommend dehydrating raw eggs' in egg
+    chicken=Path('ingredient-chicken-breast.html').read_text()
+    assert '130 to 140°F' in chicken and 'no tested water ratio' in chicken
+    cheese=Path('ingredient-cheddar.html').read_text()
+    assert 'hard block' in cheese and 'short-trip' in cheese
+    for guide in Path('.').glob('how-to-dehydrate-*.html'):
+        assert 'For a kitchen test' in guide.read_text()
     go('drying-guide')
     cards=L('section[data-search]')
     assert cards.count()==63

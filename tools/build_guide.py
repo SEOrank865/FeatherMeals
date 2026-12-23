@@ -112,20 +112,15 @@ for f in sorted(foods, key=lambda x: (x["id"] not in veg, x["name"])):
         slug = "ingredient-" + re.sub("[^a-z0-9]+", "-", name.lower()).strip("-")
         title = name + " for backpacking"
         desc = intro
-        source = (
-            ' <a href="https://extension.missouri.edu/publications/gh1563">Missouri Extension guidance</a>'
-            if k == "egg"
-            else ""
-        )
-        body = f"<p>{esc(intro)}</p><p>{esc(text)}{source}</p>"
+        body = f"<p>{esc(intro)}</p><p>{esc(text)}</p>"
         if f["asIs"]:
             extra = f"<p>The builder counts {sample} g of {esc(name.lower())} as {sample} g in the bag. Add any packaging separately. Follow the label for storage and preparation.</p>"
         else:
             extra = f'<p>The values here use the {esc(f["basis"])} ingredient. If you choose a commercial dried substitute, use its package values. A weight estimate alone cannot establish a safe home drying method.</p>'
     if k == "chicken_raw":
-        body = '<p>Weigh the trimmed breast raw. For home preparation follow the chicken article. Cook poultry to 165°F internally before drying. The casserole uses 135°F for the shreds. The <a href="https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/meat-fish/jerky">USDA FSIS jerky guidance</a> explains the heating step. Its storage guidance does not establish a shelf life for a mixed meal.</p>'
+        body = '<p>Weigh the trimmed breast raw. For home preparation follow the chicken article. Cook poultry to 165°F internally before drying. Once cooked, shred the meat evenly and keep the dehydrator at 130 to 140°F. The casserole uses 135°F for the shreds. There is no tested water ratio for these shreds here. Try a small portion at home and record how much hot water it takes to soften the center of the thickest pieces. The <a href="https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/meat-fish/jerky">USDA FSIS jerky guidance</a> explains the heating step. Its storage guidance does not establish a shelf life for a mixed meal.</p>'
     if k == "cheddar":
-        body = '<p>The builder estimates weight for cheddar shreds. The cheese article describes drying them as a kitchen experiment. For a predictable dry mix, use commercial cheddar powder and recalculate from its label. See <a href="https://nchfp.uga.edu/how/dry/packaging-and-storing-dried-foods">NCHFP storage guidance</a> for general handling.</p>'
+        body = '<p>For a snack, pack a piece of hard block cheddar and slice it as you go. Keep it cool. Shredded cheddar needs refrigeration and does not get the same storage guidance as a hard block.</p><p>For the burrito bowl, treat home-dried shreds as a short-trip food. Keep them refrigerated until departure and cold in transit. Drying does not establish a safe shelf life at room temperature. For a predictable dry mix, use commercial cheddar powder and recalculate from its label. See <a href="https://nchfp.uga.edu/how/dry/packaging-and-storing-dried-foods">NCHFP storage guidance</a> for general handling.</p>'
     if k == "egg":
         body += '<p><a href="https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/eggs/shell-eggs-farm-table">USDA FSIS egg handling guidance</a></p>'
     if not (root / (target + ".html")).exists():
