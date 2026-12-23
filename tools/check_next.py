@@ -86,7 +86,13 @@ with sync_playwright() as pw:
     L('#matches button').first.click()
     page.get_by_text('Elevation missing.',exact=False).wait_for()
     assert '1.24 mi' in L('#leg').inner_text()
+    articles = sorted(Path('.').glob('article-*.html'))
+    assert Path('article-dehydrate-eggs.html') in articles
+    for article in articles + [Path('drafts/article-template.html')]:
+        go(article.with_suffix('').as_posix())
+        assert L('#recipe-feedback').count() == 0, article
     go('chicken-burrito-bowl')
+    assert L('#recipe-feedback').count() == 1
     L('[aria-label="4 stars"]').click()
     L('#recipe-feedback textarea').fill('More lime')
     L('#recipe-feedback button:not([type])').click()
