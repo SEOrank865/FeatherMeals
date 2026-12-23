@@ -159,8 +159,14 @@
         };
     }
 
+    // Legacy "dry" meant cook and dry the entered starting weight.
+    // An explicit saved view identifies the weight basis on newer lines.
+    function weightBasis(line, view) {
+        return line?.legacyBasis || line?.view || view;
+    }
+
     function lineTotals(food, grams, line, view) {
-        if (line && (line.mode === "pack" || line.mode === "dry")) {
+        if (line && (line.mode === "pack" || (line.mode === "dry" && !weightBasis(line, view)))) {
             const factor = grams / 100;
             const p = food.per100g;
             return {
@@ -173,7 +179,7 @@
                 formGrams: grams
             };
         }
-        const chosen = view || (line && line.view) || plan.view || "dehydrated";
+        const chosen = weightBasis(line, view) || plan.view || "dehydrated";
         const info = nutrientsFor(food, chosen);
         const factor = grams / 100;
         const p = info.per100g;
@@ -243,7 +249,7 @@
         (lines || []).forEach((line) => {
             const food = findFood(line);
             if (!food || !(line.grams > 0)) return;
-            const part = lineTotals(food, line.grams, line, view);
+            const part = lineTotals(food, line.grams, line, view || (line.mode ? undefined : "dehydrated"));
             Object.keys(total).forEach((key) => {
                 total[key] += part[key];
             });
@@ -252,7 +258,7 @@
     }
 
     function recipePerServing(recipe) {
-        const batch = sumLines(recipe.lines, recipe.view || "dehydrated");
+        const batch = sumLines(recipe.lines, recipe.view);
         const servings = Math.max(1, recipe.servings || 1);
         const packed = batch.packed / servings;
         const kcal = batch.kcal / servings;
@@ -374,18 +380,23 @@
         function item(name,qty,unit,dry,id) {
             name=aliases[name.toLowerCase()]||name;
             if (name.startsWith('Baking mix (')) name='Baking mix';
-            const buy=name==='Black beans'?'Canned black beans (drained weight)':name;
+            const buy = name === 'Black beans' ? 'Canned black beans (drained weight)'
+                : ['Pinto beans','Kidney beans','Chickpeas','White beans (navy)'].includes(name)
+                    ? name + ' (cooked, drained weight)'
+                    : name === 'Refried beans' ? name + ' (cooked weight)' : name;
             add(groceries,buy,qty,unit);
             if (id==='egg-potato-scramble' && ['Large eggs','Cheddar'].includes(name)) {
                 notes.add('Check the egg and cheese methods separately before packing.');
             }
             if (!dry) return;
             let temp='Check method';
-            if (id) {
+            if (['Carrot','Onion','Potato','Green bell pepper','White mushrooms'].includes(name)) {
+                temp = '135°F';
+            } else if (id) {
                 if (name==='Lean ground beef (93%)'||name==='Black beans'||(name==='Chicken breast' && id==='chicken-burrito-bowl')) temp='145°F';
-                else if (["Tamari soy sauce","Lime juice","Soy sauce (tamari)"].includes(name)) temp="135°F";
-                else if (['Chicken breast','Carrot','White mushrooms','Green bell pepper','Potato','Onion','Red lentils','Coconut milk (canned)','Pasta','Salsa'].includes(name)) temp='135°F';
-            } else if (['Carrot','Onion','Potato','Green bell pepper','White mushrooms'].includes(name)) temp='140°F';
+                else if (['Lime juice','Soy sauce (tamari)','Chicken breast','Red lentils','Coconut milk (canned)','Pasta','Salsa','Macaroni','Quinoa, dry grain (½ cup)'].includes(name)
+                    || (id==='chicken-burrito-bowl' && name==='Cheddar')) temp='135°F';
+            }
             add(batches,temp+' · '+name,qty,unit);
         }
         function custom(recipe,scale) {
@@ -393,12 +404,13 @@
                 const f=findFood(line);
                 if (!f) {notes.add('Missing ingredient. Check '+(recipe.name||'builder'));continue;}
                 let g=line.grams*scale;
-                const view=recipe.view||plan.view;
-                if (!f.asIs && !line.mode && view==='dehydrated') {
+                const view = weightBasis(line, recipe.view) ||
+                    (line.mode === 'dry' ? f.basis : recipe === plan.draft ? plan.view : 'dehydrated');
+                if (!f.asIs && line.mode !== "pack" && view==='dehydrated') {
                     const water=(f.cooked?.per100g||f.per100g).water;
                     g=g*(1-RESIDUAL)/(1-water/100);
                 }
-                const cooked= !f.asIs && !line.mode && view!=='raw' && f.cooked;
+                const cooked= !f.asIs && line.mode !== "pack" && view!=='raw' && f.cooked;
                 if(cooked && f.raw) g*= (100-f.cooked.per100g.water)/(100-f.raw.per100g.water);
                 item(f.name,g,'g',!f.asIs && line.mode!=='pack');
             }
@@ -1147,7 +1159,7 @@
         return (recipe.lines || []).map((line) => {
             const food = findFood(line);
             if (!food) return null;
-            const part = lineTotals(food, line.grams, line, view);
+            const part = lineTotals(food, line.grams, line, line.mode ? recipe.view : view);
             const form = line.mode === "pack" ? "as packed" : line.mode === "dry" ? "cook and dry" : viewLabel(line.legacyBasis || view);
             const cited = identity(food, line.legacyBasis || view);
             return { food, part, form, usdaName: cited.usdaName, fdcId: cited.fdcId };
