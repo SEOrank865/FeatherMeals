@@ -2400,3 +2400,24 @@ body .recipe-hero .recipe-title,body .articles-header h1,body .planner-grid head
 #updates button {background:#ffda90;color:#173d32;font-weight:bold;cursor:pointer}
 #updates [role=status]:empty {display:none}
 @media print { .updates-row {display:none} }
+
+body .articles-header h1, .ingredient-guide .guide-heading h1 {
+    font: 700 clamp(2rem,4vw,3.5rem)/1.1 var(--font-heading);
+    color: white;
+    letter-spacing: -.025em;
+    margin: 0 0 1rem;
+}
+body .articles-header p, .ingredient-guide .guide-heading p {
+    margin: 0;
+    max-width: 38rem;
+    color: white;
+    text-align: left;
+}
+.ingredient-guide .guide-heading {
+    padding: clamp(1.4rem,5vw,3.25rem);
+    background: linear-gradient(105deg,#0d332dfa,#173e32b8),url("images/alina-fedorchenko-8YbwaNCRexI-unsplash.jpg") center 54% / cover;
+    border-radius: 1rem;
+    border-bottom: 5px solid #dfac65;
+}
+.ingredient-guide .guide-heading a {color: white}
+.ingredient-guide .guide-heading .fm-kicker {color:#ffe1a6;margin-bottom:1rem}

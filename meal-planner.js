@@ -382,7 +382,7 @@
                 const date=el('input',{type:'date',value:m.dried||''});
                 date.onchange=()=>{m.dried=date.value;savePlan();};
                 tag.append(el('strong',{text:'Day '+(index+1)+' · '+m.name}),
-                    el('p',{text:n+' serving(s) · '+fmt(n*m.grams)+' g · '+Math.round(n*m.kcal)+' kcal'}),
+                    el('p',{text:n+' serving(s) · '+(m.grams>0 ? fmt(n*m.grams)+' g' : 'Weight not entered')+' · '+Math.round(n*m.kcal)+' kcal'}),
                     el('p',{text:'Water · '+(water||'________ ml')}),
                     el('p',{text:'Steep / cook · '+(r?.rest||'________ min')}),
                     el('label',{text:'Date dried '},[date]));
@@ -458,6 +458,24 @@
         return { name: recipe.name, kcal: per.kcal, grams: per.grams, href: "" };
     }
 
+    function mealWeight(meal) {
+        return meal.grams > 0 ? weightText(meal.grams * meal.servings) : "Weight not entered";
+    }
+
+    function weightSummary(meals, metric = false) {
+        const active = meals.filter(m => !excluded(m));
+        const known = active.filter(m => m.grams > 0);
+        const grams = known.reduce((sum, m) => sum + m.grams * m.servings, 0);
+        const missing = known.length < active.length;
+        const amount = missing && !known.length ? "Unknown" :
+            metric ? Math.round(grams) + " g" : weightText(grams);
+        return amount + (missing ? " (excludes meals without a weight)" : "");
+    }
+
+    function tripWeight(metric = false) {
+        return weightSummary(plan.days.flatMap(day => day.meals), metric);
+    }
+
     function renderDays() {
         if (!daysEl) return;
         const profile = readProfile();
@@ -465,7 +483,7 @@
         plan.days.forEach((day, index) => {
             const need = dayNeed(profile, day);
             const eaten = day.meals.filter(m=>!excluded(m)).reduce((sum, meal) => sum + meal.kcal * meal.servings, 0);
-            const carried = day.meals.filter(m=>!excluded(m)).reduce((sum, meal) => sum + meal.grams * meal.servings, 0);
+            const carried = weightSummary(day.meals);
             const target = need ? need.group : 0;
             const gap = eaten - target;
             const card = el("article", { className: "planner-card" });
@@ -520,7 +538,7 @@
                     refreshDayMath(index);
                 });
                 row.appendChild(field("Servings", servingsInput));
-                row.appendChild(el("span", { className: "meal-stats", id: "day-" + index + "-meal-" + mealIndex + "-stats", text: excluded(meal) ? "—" : Math.round(meal.kcal * meal.servings) + " kcal · " + weightText(meal.grams * meal.servings) }));
+                row.appendChild(el("span", { className: "meal-stats", id: "day-" + index + "-meal-" + mealIndex + "-stats", text: excluded(meal) ? "—" : Math.round(meal.kcal * meal.servings) + " kcal · " + mealWeight(meal) }));
                 row.appendChild(el("button", {
                     className: "btn btn-outline btn-small",
                     type: "button",
@@ -589,20 +607,21 @@
                 el("button",{className:"btn btn-primary btn-small",text:"Add custom meal"}));
             manual.onsubmit = e => {
                 e.preventDefault();
-                day.meals.push({ref:"manual",name:name.value.trim(),kcal:+kcal.value,grams:+grams.value,servings:1,href:""});
+                day.meals.push({ref:"manual",name:name.value.trim(),kcal:+kcal.value,grams:grams.value ? +grams.value : null,servings:1,href:""});
                 savePlan();
                 render();
             };
             card.append(el("details",{},[el("summary",{text:"Enter a custom meal"}),manual,
-                el("small",{text:"Use your label for one serving. Missing weights count as zero in trip totals."})]));
+                el("small",{text:"Use your label for one serving. Weight totals exclude meals without a weight."})]));
 
             const balanceText = need
-                ? "Planned " + Math.round(eaten).toLocaleString() + " kcal and " + weightText(carried) + ". Balance " + (gap >= 0 ? "+" : "") + Math.round(gap).toLocaleString() + " kcal."
-                : "Planned " + Math.round(eaten).toLocaleString() + " kcal. Fill in your body stats to compare.";
+                ? "Planned " + Math.round(eaten).toLocaleString() + " kcal and " + carried + ". Balance " + (gap >= 0 ? "+" : "") + Math.round(gap).toLocaleString() + " kcal."
+                : "Planned " + Math.round(eaten).toLocaleString() + " kcal and " + carried + ". Fill in your body stats to compare.";
             const balanceClass = !need ? "balance" : gap < -100 ? "balance short" : gap > 100 ? "balance over" : "balance ok";
             card.appendChild(el("p", { className: balanceClass, id: "day-" + index + "-balance", text: balanceText }));
             daysEl.appendChild(card);
         });
+        daysEl.append(el("p", {id:"trip-weight", className:"balance", text:"Trip food weight: " + tripWeight()}));
     }
 
     function dayField(index, key, value, attrs) {
@@ -632,7 +651,7 @@
         if (!day) return;
         const need = dayNeed(profile, day);
         const eaten = day.meals.filter(m=>!excluded(m)).reduce((sum, meal) => sum + meal.kcal * meal.servings, 0);
-        const carried = day.meals.filter(m=>!excluded(m)).reduce((sum, meal) => sum + meal.grams * meal.servings, 0);
+        const carried = weightSummary(day.meals);
         const target = need ? need.group : 0;
         const gap = eaten - target;
         const peopleLabel = profile.people === 1 ? "1 person" : profile.people + " people";
@@ -644,13 +663,14 @@
         }
         day.meals.forEach((meal, mealIndex) => {
             const stats = document.getElementById("day-" + index + "-meal-" + mealIndex + "-stats");
-            if (stats) stats.textContent = excluded(meal) ? "—" : Math.round(meal.kcal * meal.servings) + " kcal · " + weightText(meal.grams * meal.servings);
+            if (stats) stats.textContent = excluded(meal) ? "—" : Math.round(meal.kcal * meal.servings) + " kcal · " + mealWeight(meal);
         });
+        document.getElementById("trip-weight").textContent = "Trip food weight: " + tripWeight();
         const balance = document.getElementById("day-" + index + "-balance");
         if (!balance) return;
         balance.textContent = need
-            ? "Planned " + Math.round(eaten).toLocaleString() + " kcal and " + weightText(carried) + ". Balance " + (gap >= 0 ? "+" : "") + Math.round(gap).toLocaleString() + " kcal."
-            : "Planned " + Math.round(eaten).toLocaleString() + " kcal. Fill in your body stats to compare.";
+            ? "Planned " + Math.round(eaten).toLocaleString() + " kcal and " + carried + ". Balance " + (gap >= 0 ? "+" : "") + Math.round(gap).toLocaleString() + " kcal."
+            : "Planned " + Math.round(eaten).toLocaleString() + " kcal and " + carried + ". Fill in your body stats to compare.";
         balance.className = !need ? "balance" : gap < -100 ? "balance short" : gap > 100 ? "balance over" : "balance ok";
     }
 
@@ -1062,7 +1082,7 @@
           if (Array.isArray(key)) {
             const [name,kcal,grams] = key;
             check(typeof name==="string" && name.trim() && name.length<=150);
-            return {ref:"manual",name,kcal:num(kcal,1,100000),grams:num(grams,0,100000),servings,href:""};
+            return {ref:"manual",name,kcal:num(kcal,1,100000),grams:grams == null ? null : num(grams,0,100000),servings,href:""};
           }
           if (typeof key === "string") {
             check(siteRecipes.some((r) => r.id === key));
@@ -1368,11 +1388,11 @@
 
     function planCsv() {
         const profile = readProfile();
-        const rows = ["day,miles,elevation_ft,pack_lb,temp_f,needed_kcal,meal,servings,meal_kcal,meal_grams"];
+        const rows = ["day,miles,elevation_ft,pack_lb,temp_f,needed_kcal,meal,servings,meal_kcal,meal_grams,weight_note"];
         plan.days.forEach((day, index) => {
             const need = dayNeed(profile, day);
             if (!day.meals.length) {
-                rows.push([index + 1, day.miles, day.elevation, day.pack, day.temp, need ? need.group : "", "", "", "", ""].join(","));
+                rows.push([index + 1, day.miles, day.elevation, day.pack, day.temp, need ? need.group : "", "", "", "", "", ""].join(","));
             }
             day.meals.forEach((meal) => {
                 if (excluded(meal)) return;
@@ -1386,10 +1406,13 @@
                     '"' + meal.name.replaceAll('"', '""') + '"',
                     meal.servings,
                     Math.round(meal.kcal * meal.servings),
-                    Math.round(meal.grams * meal.servings)
+                    meal.grams > 0 ? Math.round(meal.grams * meal.servings) : "",
+                    meal.grams > 0 ? "" : "Weight not entered"
                 ].join(","));
             });
+            rows.push([index+1,"","","","","","Day food weight","","","",weightSummary(day.meals,true)].join(","));
         });
+        rows.push(["","","","","","","Trip food weight","","","",tripWeight(true)].join(","));
         return rows.join("\n");
     }
 
@@ -1414,9 +1437,11 @@
             if (!day.meals.length) blocks.push("No meals added.");
             day.meals.forEach((meal) => {
                 if (excluded(meal)) return;
-                blocks.push(meal.name + ": " + meal.servings + " serving" + (meal.servings === 1 ? "" : "s") + ", " + Math.round(meal.kcal * meal.servings) + " kcal, " + Math.round(meal.grams * meal.servings) + " g packed");
+                blocks.push(meal.name + ": " + meal.servings + " serving" + (meal.servings === 1 ? "" : "s") + ", " + Math.round(meal.kcal * meal.servings) + " kcal, " + (meal.grams > 0 ? Math.round(meal.grams * meal.servings) + " g packed" : "Weight not entered"));
             });
+            blocks.push("Day food weight: " + weightSummary(day.meals,true));
         });
+        blocks.push("Trip food weight: " + tripWeight(true));
         blocks.push("");
         blocks.push("Hiking calories use Mifflin-St Jeor, then miles and elevation on body weight plus pack weight. Weigh a real dried batch before a long trip.");
         return blocks;

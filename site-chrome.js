@@ -51,7 +51,7 @@
         '<button type="submit">Sign up</button><span role="status"></span></form>' +
         '<span>Support FeatherMeals · Coming soon</span></div><div class="footer-bottom">' +
         '<p>&copy; 2026 FeatherMeals. All rights reserved.</p>' +
-        '<p class="footer-legal"><a href="' + href("affiliate-disclosure.html") + '">Affiliate disclosure</a> · <a href="' + href("privacy.html") + '">Privacy</a> · <a href="' + href("credits.txt") + '">Image credits</a></p>' +
+        '<p class="footer-legal"><a href="' + href("affiliate-disclosure.html") + '">Affiliate disclosure</a> · <a href="' + href("privacy.html") + '">Privacy</a> · <a href="' + href("credits.txt") + '">Feather icon license</a></p>' +
         '</div></div></footer>';
 
     if (!window.__fmChromeHeader) {
@@ -166,14 +166,14 @@ if (!window.fmRelated) {
         "recipe-biscuits-gravy.html": "images/alina-fedorchenko-8YbwaNCRexI-unsplash.jpg",
         "southwest-zucchini-rice-bowl.html": "images/m-b-Tr-faG4v38w-unsplash.jpg",
         "ridgeline-smoky-bbq-trail-sauce.html": "images/dariusz-sankowski-3OiYMgDKJ6k-unsplash.jpg",
-        "article-is-the-feathermeals-method-worth-it.html": "field-mountain-sun.svg",
-        "article-dehydrate-eggs.html": "field-egg.svg",
-        "article-rice-or-instant.html": "field-bowl-rice.svg",
-        "article-dehydrate-chicken.html": "field-drumstick-bite.svg",
-        "article-maltodextrin-sauces.html": "field-bottle-droplet.svg",
-        "article-cheese-on-the-trail.html": "field-cheese.svg",
-        "article-plan-calories-and-weight.html": "field-weight-hanging.svg",
-        "article-rehydrate-trail-meals.html": "field-mug-hot.svg"
+        "article-is-the-feathermeals-method-worth-it.html": "images/pexels-4015175.jpg",
+        "article-dehydrate-eggs.html": "images/pexels-4110225.jpg",
+        "article-rice-or-instant.html": "images/pexels-36346840.jpg",
+        "article-dehydrate-chicken.html": "images/pexels-8250430.jpg",
+        "article-maltodextrin-sauces.html": "images/pexels-5855238.jpg",
+        "article-cheese-on-the-trail.html": "images/pexels-36570893.jpg",
+        "article-plan-calories-and-weight.html": "images/pexels-9629915.jpg",
+        "article-rehydrate-trail-meals.html": "images/pexels-4909104.jpg"
 };
         function pick(list, count) {
             const pool = list.filter(item => photos[item.href] && !location.pathname.endsWith("/"+item.href));
