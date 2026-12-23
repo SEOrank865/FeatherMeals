@@ -715,54 +715,9 @@ def json_ld(recipe: dict, stats: dict) -> str:
 
 NAV = """
     <a class="skip-link" href="#content">Skip to content</a>
-    <nav class="navbar">
-        <div class="nav-container">
-            <a class="nav-logo" href="index.html">
-                <i class="fas fa-feather-alt" aria-hidden="true"></i>
-                <span>FeatherMeals</span>
-            </a>
-            <ul class="nav-menu">
-                <li><a href="index.html">Home</a></li>
-                <li><a href="recipes.html">Recipes</a></li>
-                <li><a href="articles.html">Articles</a></li>
-                <li><a href="meal-planning.html">Trip Planner</a></li>
-                <li><a href="gear.html">Gear</a></li>
-            </ul>
-            <button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false">
-                <span></span>
-                <span></span>
-                <span></span>
-            </button>
-        </div>
-    </nav>
+    <script src="site-chrome.js"></script>
 """
-
-FOOTER = """
-    <footer>
-        <div class="footer-container">
-            <div class="footer-content">
-                <div class="footer-section">
-                    <h3>FeatherMeals</h3>
-                    <p>Backcountry culinary. Real food, dried at home, eaten where the trail stops.</p>
-                </div>
-                <div class="footer-section">
-                    <h3>Quick Links</h3>
-                    <ul>
-                        <li><a href="index.html">Home</a></li>
-                        <li><a href="recipes.html">Recipes</a></li>
-                        <li><a href="articles.html">Articles</a></li>
-                        <li><a href="meal-planning.html">Trip Planner</a></li>
-                        <li><a href="gear.html">Gear</a></li>
-                    </ul>
-                </div>
-            </div>
-            <div class="footer-bottom">
-                <p>&copy; 2026 FeatherMeals. All rights reserved.</p>
-                <p class="footer-legal"><a href="affiliate-disclosure.html">Affiliate disclosure</a> · <a href="privacy.html">Privacy</a></p>
-            </div>
-        </div>
-    </footer>
-"""
+FOOTER = '<script src="site-chrome.js"></script>'
 
 
 def head(recipe: dict, stats: dict) -> str:
@@ -773,6 +728,7 @@ def head(recipe: dict, stats: dict) -> str:
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
+    <link rel="icon" type="image/svg+xml" href="feather.svg">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{e(title)}</title>
@@ -783,11 +739,11 @@ def head(recipe: dict, stats: dict) -> str:
     <meta property="og:title" content="{e(title)}">
     <meta property="og:description" content="{e(desc)}">
     <meta property="og:url" content="{url}">
-    <meta property="og:image" content="{SITE}/{recipe['image']}">
+    <meta property="og:image" content="{SITE}/feather-share.png">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="{e(title)}">
     <meta name="twitter:description" content="{e(desc)}">
-    <meta name="twitter:image" content="{SITE}/{recipe['image']}">
+    <meta name="twitter:image" content="{SITE}/feather-share.png">
     <link rel="stylesheet" href="fonts.css">
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" media="print" onload="this.media='all'">
@@ -958,8 +914,10 @@ def page(recipe: dict, stats: dict) -> str:
             <div class="related-grid">{''.join(related)}</div>
         </div>
     </section>
-{FOOTER}
+    <script src="units.js"></script>
     <script src="script.js"></script>
+    <script src="portion.js"></script>
+    {FOOTER}
 </body>
 </html>
 """
@@ -1059,7 +1017,8 @@ def main() -> None:
         stats = analyze(recipe)
         analyzed.append((recipe, stats))
         path = ROOT / f"{recipe['slug']}.html"
-        path.write_text(page(recipe, stats), encoding="utf-8")
+        if recipe["slug"] not in {"egg-potato-scramble", "backcountry-egg-salad-wrap", "thanksgiving-casserole"}:
+            path.write_text(page(recipe, stats), encoding="utf-8")
         per = stats["per"]
         summary[recipe["slug"]] = {
             "kcal": round(per["kcal"]),

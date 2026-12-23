@@ -58,7 +58,7 @@ DESCRIPTIONS = {
     "article-is-feathermeals-worth-it.html": "A look at the cost of homemade backpacking meals compared with buying them.",
 }
 
-NOINDEX = {"recipe-template.html", "article-template.html", "images.html", "404.html"}
+NOINDEX = {"pantry.html", "about.html", "meal-builder.html", "article-is-feathermeals-worth-it.html", "recipe-template.html", "article-template.html", "images.html", "404.html"}
 
 SKIP_SCHEMA = {"recipe-template.html"}
 
@@ -82,15 +82,26 @@ def insert_head_tags(name: str, text: str) -> str:
             f'    <meta property="og:title" content="{escape(title_text, quote=True)}">\n'
             f'    <meta property="og:description" content="{escape(desc, quote=True)}">\n'
             f'    <meta property="og:url" content="{url}">\n'
-            f'    <meta property="og:image" content="{SITE}/images/photo-1557786372-6523bff1f99b.jpg">\n'
+            f'    <meta property="og:image" content="{SITE}/feather-share.png">\n'
             f'    <meta name="twitter:card" content="summary_large_image">\n'
             f'    <meta name="twitter:title" content="{escape(title_text, quote=True)}">\n'
             f'    <meta name="twitter:description" content="{escape(desc, quote=True)}">\n'
-            f'    <meta name="twitter:image" content="{SITE}/images/photo-1557786372-6523bff1f99b.jpg">\n'
+            f'    <meta name="twitter:image" content="{SITE}/feather-share.png">\n'
         )
         text = text.replace("</head>", block + "</head>", 1)
     elif name in NOINDEX and 'name="robots"' not in text:
         text = text.replace("</head>", '    <meta name="robots" content="noindex, follow">\n</head>', 1)
+    prefix = "/FeatherMeals/" if name == "404.html" else ""
+    tags = [
+        (r'<link[^>]+rel="icon"[^>]*>', f'<link rel="icon" href="{prefix}feather.svg" type="image/svg+xml">'),
+        (r'<meta[^>]+property="og:image"[^>]*>', f'<meta property="og:image" content="{SITE}/feather-share.png">'),
+        (r'<meta[^>]+name="twitter:image"[^>]*>', f'<meta name="twitter:image" content="{SITE}/feather-share.png">'),
+    ]
+    for pattern, tag in tags:
+        if re.search(pattern, text):
+            text = re.sub(pattern, tag, text)
+        else:
+            text = text.replace("</head>", tag + "\n</head>", 1)
     return text
 
 
@@ -128,33 +139,15 @@ def links(text: str) -> str:
     text = text.replace('<a href="#">Nutrition Calculator</a>', '<a href="meal-planning.html">Trip Planner</a>')
     text = text.replace('<a href="#">Packing Lists</a>', '<a href="gear.html">Gear</a>')
     text = text.replace("&copy; 2024", "&copy; 2026")
-    if "affiliate-disclosure.html" not in text and "footer-bottom" in text:
-        text = text.replace(
-            "</div>\n        </div>\n    </footer>",
-            '<p class="footer-legal"><a href="affiliate-disclosure.html">Affiliate disclosure</a> · <a href="privacy.html">Privacy</a></p>\n'
-            "            </div>\n        </div>\n    </footer>",
-            1,
-        )
     return text
 
 
 def nav_and_skip(text: str) -> str:
-    text = text.replace(
-        '<div class="nav-toggle">',
-        '<button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false">',
-    )
-    text = text.replace(
-        '<div class="nav-toggle" aria-label="Toggle navigation">',
-        '<button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false">',
-    )
-    # close the toggle element. The next </div> after the button's spans is the original close.
-    # Only replace the first closing div that follows a nav-toggle button and three spans.
-    text = re.sub(
-        r'(<button class="nav-toggle"[^>]*>\s*(?:<span></span>\s*){3})</div>',
-        r"\1</button>",
-        text,
-        count=1,
-    )
+    prefix = "/FeatherMeals/" if 'data-site-root="/FeatherMeals/"' in text else ""
+    script = f'<script src="{prefix}site-chrome.js"></script>'
+    # Use the same two calls as hand-authored pages. The second renders the footer.
+    text = re.sub(r'<nav class="navbar".*?</nav>', script, text, flags=re.S)
+    text = re.sub(r'<footer(?: [^>]*)?>.*?</footer>', script, text, flags=re.S)
     if 'class="skip-link"' not in text:
         text = text.replace("<body>", '<body>\n    <a class="skip-link" href="#content">Skip to content</a>', 1)
         if 'id="content"' not in text:
@@ -228,7 +221,7 @@ def add_schema(name: str, text: str) -> str:
     if not ingredients or not steps:
         return text
     image_m = re.search(r'src="(images/[^"]+)"', text) or re.search(r"url\('(images/[^']+)'\)", text)
-    image = f"{SITE}/{image_m.group(1)}" if image_m else f"{SITE}/images/photo-1557786372-6523bff1f99b.jpg"
+    image = f"{SITE}/{image_m.group(1)}" if image_m else f"{SITE}/feather-share.png"
     cal_m = re.search(r'(\d+)\s*cal', text, re.I)
     data = {
         "@context": "https://schema.org",
@@ -288,6 +281,11 @@ def sitemap() -> None:
 def main() -> None:
     for path in sorted(ROOT.glob("*.html")):
         text = path.read_text(encoding="utf-8")
+        if 'http-equiv="refresh"' in text or path.name in {
+            "article-dehydrate-eggs.html", "egg-potato-scramble.html",
+            "backcountry-egg-salad-wrap.html", "thanksgiving-casserole.html"
+        }:
+            continue
         original = text
         text = links(text)
         text = fonts(text)

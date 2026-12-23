@@ -41,12 +41,30 @@ with sync_playwright() as pw:
     L('.manual-meal input').nth(0).fill('Trail special')
     L('.manual-meal input').nth(1).fill('530')
     L('.manual-meal button').first.click()
+    assert 'Weight not entered' in L('.meal-stats').last.inner_text()
+    for selector in ['#day-0-balance', '#trip-weight']:
+        assert 'excludes meals without a weight' in L(selector).inner_text()
+    for fmt in ['csv', 'pdf']:
+        with page.expect_download() as export:
+            L('#download-plan-'+fmt).click()
+        data=export.value.path().read_bytes()
+        assert b'Weight not entered' in data and b'excludes meals without a weight' in data
+        if fmt=='csv':
+            import csv
+            rows=list(csv.DictReader(data.decode().splitlines()))
+            assert next(row for row in rows if row['meal']=='Trail special')['meal_grams']==''
     L('#share-trip').click()
     link=unquote(L('#share-panel textarea').input_value())
     assert 'Trail special' in link and '530' in link
     page.set_viewport_size({'width':375,'height':800})
     for name in ['index','articles','article-dehydrate-eggs','gear','recipes','drying-guide','ingredient-tomato','meal-planning','recipe-builder','thanksgiving-casserole']:
         go(name)
+        if name in ['articles','drying-guide']:
+            hero=L('.articles-header,.guide-heading')
+            assert 'Playfair Display' in hero.locator('h1').evaluate('(h)=>getComputedStyle(h).fontFamily')
+            assert hero.locator('h1').bounding_box()['x']==hero.locator('p').last.bounding_box()['x']
+        if name in ['articles','gear']:
+            assert L('img[src*="images/pexels-"]').count()==8
         assert not L('a[href="pantry.html"],a[href="about.html"]').count()
         assert L('.nav-logo img').count()==1
         if name=='recipes':assert not L('#unit-toggle').count()

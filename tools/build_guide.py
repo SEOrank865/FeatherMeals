@@ -182,9 +182,9 @@ for f in sorted(foods, key=lambda x: (x["id"] not in veg, x["name"])):
     )
 
 options = "".join(f"<option>{esc(c)}</option>" for c in categories)
-body = f"""<p class="fm-kicker">FEATHERMEALS / FIELD NOTES</p>
+body = f"""<header class="guide-heading"><p class="fm-kicker">FEATHERMEALS / FIELD NOTES</p>
 <h1>Drying and packing ingredients for the trail</h1>
-<p>What do you dry at home, and what goes straight into the bag? Look up any ingredient from the <a href="recipe-builder.html">Recipe Builder</a>. Select its name for portion weights, sources and meal ideas.</p>
+<p>What do you dry at home, and what goes straight into the bag? Look up any ingredient from the <a href="recipe-builder.html">Recipe Builder</a>. Select its name for portion weights, sources and meal ideas.</p></header>
 <div class="fm-box guide-search">
 <label>Find an ingredient<input type="search" id="veg" placeholder="Try carrots, rice or chicken"></label>
 <label>Food group<select id="food-group"><option value="">All groups</option>{options}</select></label>
