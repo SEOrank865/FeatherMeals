@@ -725,9 +725,8 @@ NAV = """
                 <li><a href="index.html">Home</a></li>
                 <li><a href="recipes.html">Recipes</a></li>
                 <li><a href="articles.html">Articles</a></li>
-                <li><a href="meal-planning.html">Meal Planning</a></li>
+                <li><a href="meal-planning.html">Trip Planner</a></li>
                 <li><a href="gear.html">Gear</a></li>
-                <li><a href="about.html">About</a></li>
             </ul>
             <button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false">
                 <span></span>
@@ -752,9 +751,8 @@ FOOTER = """
                         <li><a href="index.html">Home</a></li>
                         <li><a href="recipes.html">Recipes</a></li>
                         <li><a href="articles.html">Articles</a></li>
-                        <li><a href="meal-planning.html">Meal Planning</a></li>
+                        <li><a href="meal-planning.html">Trip Planner</a></li>
                         <li><a href="gear.html">Gear</a></li>
-                        <li><a href="about.html">About</a></li>
                     </ul>
                 </div>
             </div>

@@ -21,7 +21,7 @@ with sync_playwright() as pw:
     go('meal-planning')
     for slug,n in [('chicken-burrito-bowl',1),('thanksgiving-casserole',2),('backcountry-wraps',2)]:
         L('#days select').first.select_option('site:'+slug)
-        L('.meal-add input').first.fill(str(n))
+        L('.meal-add input[type=number]').first.fill(str(n))
         L('.meal-add button').first.click()
     L('#fm-shop').click()
     text=L('#fm-result').inner_text()
@@ -80,7 +80,7 @@ with sync_playwright() as pw:
     go('meal-planning')
     for ref in ['site:trail-mac-cheese','site:quinoa-breakfast-bowl','custom:dry-test']:
         L('#days select').first.select_option(ref)
-        L('.meal-add input').first.fill('1')
+        L('.meal-add input[type=number]').first.fill('1')
         L('.meal-add button').first.click()
     L('#fm-shop').click()
     text=L('#fm-result').inner_text()
@@ -97,7 +97,7 @@ with sync_playwright() as pw:
         assert 'For a kitchen test' in guide.read_text()
     go('drying-guide')
     cards=L('section[data-search]')
-    assert cards.count()==63
+    assert cards.count()==len(json.loads(Path("data/ingredients.json").read_text())["ingredients"])
     assert all(x.inner_text().strip()==x.locator('a').inner_text() for x in cards.all())
     urls=[x.text.split('/')[-1] for x in ElementTree.parse('sitemap.xml').iterfind('.//{*}loc')]
     for link in cards.locator('a').all():

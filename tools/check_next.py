@@ -62,14 +62,16 @@ with sync_playwright() as pw:
     guest.goto(base+'recipe-builder.html#fm1=bad')
     guest.get_by_text('Could not open this link').wait_for()
     guest.close()
-    L('#trail summary').click()
+    assert 'Wonderland Trail' in L('#route-status').inner_text()
+    assert L('#trail-map').is_visible()
     def track(xml):
         L('#track').set_input_files(dict(name='trip.gpx',mimeType='application/gpx+xml',buffer=xml.encode()))
     track('<wrong/>')
     page.get_by_text('Route unavailable.',exact=False).wait_for()
     track('<gpx><trk><trkseg><trkpt lat="0" lon="0"><ele>0</ele></trkpt><trkpt lat="0" lon="0.01"><ele>100</ele></trkpt><trkpt lat="0" lon="0.02"><ele>30</ele></trkpt></trkseg></trk></gpx>')
     L('#apply-leg').wait_for()
-    L('#stop-point').fill('1')
+    L('#stop-number').fill('2')
+    assert L('#stop-point').input_value()=='1'
     assert '328 ft gain' in L('#leg').inner_text()
     L('#apply-leg').click()
     L('#apply-leg').click()

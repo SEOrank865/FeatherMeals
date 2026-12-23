@@ -36,17 +36,15 @@ REPLACEMENTS = {
     "recipe-backcountry-wraps.html": "backcountry-wraps.html",
     "recipe-trail-mac-cheese.html": "trail-mac-cheese.html",
     "recipe-trail-oatmeal.html": "power-oatmeal.html",
-    "index.html#about": "about.html",
     'href="#gear"': 'href="gear.html"',
 }
 
 DESCRIPTIONS = {
-    "index.html": "Dehydrated backpacking meals made from real ingredients, plus a daily calorie calculator and a meal planner for miles and elevation.",
+    "index.html": "Dehydrated backpacking meals made from real ingredients, plus a daily calorie calculator and a Trip Planner for miles and elevation.",
     "recipes.html": "Backpacking recipes you cook and dehydrate at home: dinners, breakfasts, and snacks with weights and trail instructions.",
     "articles.html": "Notes from FeatherMeals on homemade backpacking food, cost, and cooking for the trail.",
     "meal-planning.html": "Estimate hiking calories with Mifflin-St Jeor, miles, and elevation, then compare them with the meals you plan to carry.",
     "gear.html": "Dehydrators, stoves, and trail-food brands FeatherMeals may affiliate later. Current links are placeholders with no affiliate id.",
-    "about.html": "FeatherMeals started because store-bought backpacking meals were expensive and tasted like cardboard.",
     "power-oatmeal.html": "A sweet, high-calorie backpacking oatmeal of quick oats, milk powder, nuts, and fruit that cold-soaks or takes hot water.",
     "quinoa-breakfast-bowl.html": "A backpacking quinoa breakfast bowl you can prep at home and rehydrate on the trail.",
     "recipe-biscuits-gravy.html": "A trail biscuits and gravy breakfast with home prep and camp instructions.",
@@ -122,15 +120,13 @@ def links(text: str) -> str:
     for old, new in REPLACEMENTS.items():
         text = text.replace(old, new)
     text = text.replace('<a href="#">Privacy Policy</a>', '<a href="privacy.html">Privacy Policy</a>')
-    text = text.replace('<a href="#">Contact</a>', '<a href="about.html">About</a>')
     text = text.replace('<a href="#">Cooking Guide</a>', '<a href="articles.html">Articles</a>')
-    text = text.replace('<a href="#">Nutrition Tips</a>', '<a href="meal-planning.html">Meal Planning</a>')
+    text = text.replace('<a href="#">Nutrition Tips</a>', '<a href="meal-planning.html">Trip Planner</a>')
     text = text.replace('<a href="#">Gear Reviews</a>', '<a href="gear.html">Gear</a>')
     text = text.replace('<a href="#">Trail Recipes</a>', '<a href="recipes.html">Recipes</a>')
     text = text.replace('<a href="#">Beginner\'s Guide</a>', '<a href="articles.html">Articles</a>')
-    text = text.replace('<a href="#">Nutrition Calculator</a>', '<a href="meal-planning.html">Meal Planning</a>')
+    text = text.replace('<a href="#">Nutrition Calculator</a>', '<a href="meal-planning.html">Trip Planner</a>')
     text = text.replace('<a href="#">Packing Lists</a>', '<a href="gear.html">Gear</a>')
-    text = text.replace('<a href="#">FAQ</a>', '<a href="about.html">About</a>')
     text = text.replace("&copy; 2024", "&copy; 2026")
     if "affiliate-disclosure.html" not in text and "footer-bottom" in text:
         text = text.replace(
