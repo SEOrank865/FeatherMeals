@@ -18,7 +18,7 @@
         "fiber": 0.0,
         "water": 74.78
       },
-      "note": "Cook to 165\u00b0F before drying. This library has a raw USDA row only; dehydrated figures are estimated from that water content.",
+      "note": "Cook to 165°F before drying. This library has a raw USDA row only; dehydrated figures are estimated from that water content.",
       "tags": [
         "chicken"
       ]
@@ -63,7 +63,7 @@
           "water": 65.29
         }
       },
-      "note": "Cook to 160\u00b0F and blot the fat before drying. Dehydrated figures use the cooked USDA row.",
+      "note": "Cook to 160°F and blot the fat before drying. Dehydrated figures use the cooked USDA row.",
       "tags": []
     },
     {
@@ -1259,6 +1259,101 @@
         "water": 0.5
       },
       "note": "Clarified butter. Fat does not dehydrate."
+    },
+    {
+      "id": "tomato",
+      "name": "Tomato",
+      "usdaName": "Tomatoes, red, ripe, raw, year round average",
+      "fdcId": 170457,
+      "category": "Vegetables",
+      "asIs": false,
+      "basis": "raw",
+      "per100g": {
+        "kcal": 18,
+        "protein": 0.88,
+        "fat": 0.2,
+        "carbohydrate": 3.89,
+        "fiber": 1.2,
+        "water": 94.52
+      },
+      "note": "Weigh trimmed tomato with the juice you plan to use.",
+      "tags": []
+    },
+    {
+      "id": "spinach",
+      "name": "Spinach",
+      "usdaName": "Spinach, raw",
+      "fdcId": 168462,
+      "category": "Vegetables",
+      "asIs": false,
+      "basis": "raw",
+      "per100g": {
+        "kcal": 23,
+        "protein": 2.86,
+        "fat": 0.39,
+        "carbohydrate": 3.63,
+        "fiber": 2.2,
+        "water": 91.4
+      },
+      "note": "Weigh spinach after removing tough stems and draining excess rinse water.",
+      "tags": []
+    },
+    {
+      "id": "broccoli",
+      "name": "Broccoli",
+      "usdaName": "Broccoli, raw",
+      "fdcId": 170379,
+      "category": "Vegetables",
+      "asIs": false,
+      "basis": "raw",
+      "per100g": {
+        "kcal": 34,
+        "protein": 2.82,
+        "fat": 0.37,
+        "carbohydrate": 6.64,
+        "fiber": 2.6,
+        "water": 89.3
+      },
+      "note": "Separate the florets and stems before weighing a serving of broccoli.",
+      "tags": []
+    },
+    {
+      "id": "zucchini",
+      "name": "Zucchini",
+      "usdaName": "Squash, summer, zucchini, includes skin, raw",
+      "fdcId": 169291,
+      "category": "Vegetables",
+      "asIs": false,
+      "basis": "raw",
+      "per100g": {
+        "kcal": 17,
+        "protein": 1.21,
+        "fat": 0.32,
+        "carbohydrate": 3.11,
+        "fiber": 1,
+        "water": 94.79
+      },
+      "note": "The raw weight here includes the skin of the zucchini.",
+      "tags": []
+    },
+    {
+      "id": "garlic_raw",
+      "name": "Garlic",
+      "usdaName": "Garlic, raw",
+      "fdcId": 169230,
+      "category": "Vegetables",
+      "asIs": false,
+      "basis": "raw",
+      "per100g": {
+        "kcal": 149,
+        "protein": 6.36,
+        "fat": 0.5,
+        "carbohydrate": 33.06,
+        "fiber": 2.1,
+        "water": 58.58
+      },
+      "note": "Weigh peeled cloves when entering fresh garlic.",
+      "tags": []
     }
   ]
 }

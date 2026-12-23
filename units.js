@@ -92,13 +92,13 @@
             '<button type="button" class="btn btn-outline btn-small' + (metricOn ? " is-on" : "") + '" data-units="metric" aria-pressed="' + (metricOn ? "true" : "false") + '">Grams</button>' +
             '<button type="button" class="btn btn-outline btn-small' + (!metricOn ? " is-on" : "") + '" data-units="imperial" aria-pressed="' + (!metricOn ? "true" : "false") + '">Ounces</button>' +
             "</div>" +
-            '<p class="unit-note">Grams is the default. Ounces switches weights to oz or lb, and liquids from milliliters to cups or fluid ounces. The amount of food does not change.</p>';
+            '<p class="unit-note">Switch units without changing the portions.</p>';
     }
 
     function mount() {
         if (!document.getElementById("unit-toggle") && document.querySelector(".measure")) {
             var list = document.querySelector(".ingredients-list");
-            var host = list ? list.closest("section") : document.querySelector(".recipe-filters, .recipes-section");
+            var host = list;
             if (host && host.parentNode) {
                 var wrap = document.createElement("div");
                 wrap.innerHTML = toggleHtml();

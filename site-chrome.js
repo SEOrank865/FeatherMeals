@@ -18,12 +18,10 @@
 
     var links = [
         ["recipes.html", "Recipes"],
-        ["meal-planning.html", "Meal Planner"],
+        ["meal-planning.html", "Trip Planner"],
         ["recipe-builder.html", "Recipe Builder"],
         ["articles.html", "Articles"],
-        ["pantry.html", "Pantry"],
         ["gear.html", "Gear"],
-        ["index.html#about", "About"]
     ];
 
     function items() {
@@ -36,7 +34,7 @@
     var header = '' +
         '<nav class="navbar">' +
         '<div class="nav-container">' +
-        '<a class="nav-logo" href="' + home() + '"><i class="fas fa-feather-alt" aria-hidden="true"></i><span>FeatherMeals</span></a>' +
+        '<a class="nav-logo" href="' + home() + '"><img src="' + href("feather.svg") + '" width="36" height="36" alt=""><span>FeatherMeals</span></a>' +
         '<ul class="nav-menu">' + items() + '</ul>' +
         '<button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>' +
         '</div></nav>';
@@ -47,7 +45,11 @@
         '<div class="footer-section"><h3>FeatherMeals</h3>' +
         '<p>Backcountry culinary. Real food, dried at home, eaten where the trail stops.</p></div>' +
         '<div class="footer-section"><h3>Quick Links</h3><ul>' + items() + '<li><a href="' + href("drying-guide.html") + '">Ingredient guide</a></li></ul></div>' +
-        '</div><div class="footer-bottom">' +
+        '</div><div class="updates-row"><form id="updates">' +
+        '<label for="updates-email">Email for occasional FeatherMeals updates</label>' +
+        '<input id="updates-email" type="email" autocomplete="email" required>' +
+        '<button type="submit">Sign up</button><span role="status"></span></form>' +
+        '<span>Support FeatherMeals · Coming soon</span></div><div class="footer-bottom">' +
         '<p>&copy; 2026 FeatherMeals. All rights reserved.</p>' +
         '<p class="footer-legal"><a href="' + href("affiliate-disclosure.html") + '">Affiliate disclosure</a> · <a href="' + href("privacy.html") + '">Privacy</a></p>' +
         '</div></div></footer>';
@@ -57,6 +59,31 @@
         document.write(header);
     } else {
         document.write(footer);
+        const form = document.getElementById("updates");
+        form.addEventListener("submit", async event => {
+            event.preventDefault();
+            const button = form.querySelector("button");
+            const status = form.querySelector('[role="status"]');
+            if (button.disabled) return;
+            button.disabled = true;
+            status.textContent = "Sending…";
+            try {
+                const response = await fetch("https://script.google.com/macros/s/AKfycbzTwkDEjoqkW6saX3hEQhJZ_29aBO70mNOs2-pGVHwV2G72Eh9Q00MR-7PAEWXwMPZ5/exec", {
+                    method: "POST", mode: "no-cors",
+                    body: JSON.stringify({
+                        email: form.querySelector("input").value.trim(),
+                        date: new Date().toISOString(), source: "newsletter"
+                    })
+                });
+                if (!response.ok && response.type !== "opaque") throw Error();
+                status.textContent = "Signup sent. We can’t confirm whether your address was saved.";
+                form.reset();
+            } catch {
+                status.textContent = "Signup failed. Please try again.";
+            } finally {
+                button.disabled = false;
+            }
+        });
     }
 })();
 
@@ -114,3 +141,68 @@ document.addEventListener("DOMContentLoaded", function feedback() {
         catch { status.textContent = "Could not clear local feedback."; }
     };
 });
+
+// Keep the authored links as a fallback when the catalog is unavailable.
+if (!window.fmRelated) {
+    window.fmRelated = true;
+    document.addEventListener("DOMContentLoaded", async () => {
+        const grid = document.querySelector(".related-grid");
+        if (!grid || document.body.classList.contains("article-template")) return;
+        const photos = {
+        "chicken-burrito-bowl.html": "images/dan-edwards-KwnMOxpHLE4-unsplash.jpg",
+        "thanksgiving-casserole.html": "images/photo-1557786372-6523bff1f99b.jpg",
+        "beef-potato-hash.html": "images/m-b-Tr-faG4v38w-unsplash.jpg",
+        "creamy-mushroom-pasta.html": "images/neom-0SUho_B0nus-unsplash.jpg",
+        "thai-peanut-noodles.html": "images/marissa-grootes-ck0i9Dnjtj0-unsplash.jpg",
+        "egg-potato-scramble.html": "images/dariusz-sankowski-3OiYMgDKJ6k-unsplash.jpg",
+        "red-lentil-curry.html": "images/dan-edwards-KwnMOxpHLE4-unsplash.jpg",
+        "power-oatmeal.html": "images/marissa-grootes-ck0i9Dnjtj0-unsplash.jpg",
+        "coffee-cake.html": "images/marissa-grootes-ck0i9Dnjtj0-unsplash.jpg",
+        "backcountry-egg-salad-wrap.html": "images/marissa-grootes-ck0i9Dnjtj0-unsplash.jpg",
+        "backcountry-wraps.html": "images/alina-fedorchenko-8YbwaNCRexI-unsplash.jpg",
+        "trail-mac-cheese.html": "images/dan-edwards-KwnMOxpHLE4-unsplash.jpg",
+        "trail-mix-energy-bites.html": "images/marissa-grootes-ck0i9Dnjtj0-unsplash.jpg",
+        "quinoa-breakfast-bowl.html": "images/alina-fedorchenko-8YbwaNCRexI-unsplash.jpg",
+        "recipe-biscuits-gravy.html": "images/alina-fedorchenko-8YbwaNCRexI-unsplash.jpg",
+        "southwest-zucchini-rice-bowl.html": "images/m-b-Tr-faG4v38w-unsplash.jpg",
+        "ridgeline-smoky-bbq-trail-sauce.html": "images/dariusz-sankowski-3OiYMgDKJ6k-unsplash.jpg",
+        "article-is-the-feathermeals-method-worth-it.html": "images/pexels-4015175.jpg",
+        "article-dehydrate-eggs.html": "images/pexels-4110225.jpg",
+        "article-rice-or-instant.html": "images/pexels-36346840.jpg",
+        "article-dehydrate-chicken.html": "images/pexels-8250430.jpg",
+        "article-maltodextrin-sauces.html": "images/pexels-5855238.jpg",
+        "article-cheese-on-the-trail.html": "images/pexels-36570893.jpg",
+        "article-plan-calories-and-weight.html": "images/pexels-9629915.jpg",
+        "article-rehydrate-trail-meals.html": "images/pexels-4909104.jpg"
+};
+        function pick(list, count) {
+            const pool = list.filter(item => photos[item.href] && !location.pathname.endsWith("/"+item.href));
+            const picks = [];
+            while (pool.length && picks.length < count) {
+                picks.push(...pool.splice(Math.floor(Math.random()*pool.length),1));
+            }
+            return picks;
+        }
+        try {
+            const [menu, reading] = await Promise.all(["site-recipes","articles"].map(file =>
+                fetch("data/"+file+".json").then(r=>r.json())));
+            const choices = [...pick(menu.recipes.filter(r=>!r.draft && r.status!=="draft"), 2), ...pick(reading.articles,1)];
+            if (!choices.length) return;
+            grid.replaceChildren(...choices.map(item=>{
+                const card = document.createElement("article");
+                card.className = "related-card";
+                const image = new Image();
+                image.src = photos[item.href];
+                image.alt = "";
+                const title = document.createElement("h3");
+                title.textContent = item.name || item.title;
+                const link = document.createElement("a");
+                link.href = item.href;
+                link.className = "btn btn-outline";
+                link.textContent = item.name ? "View recipe" : "Read article";
+                card.append(image,title,link);
+                return card;
+            }));
+        } catch { /* Static recommendations remain available. */ }
+    });
+}

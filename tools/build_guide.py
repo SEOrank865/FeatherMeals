@@ -21,7 +21,7 @@ assert not notes.keys() & veg.keys()
 assert set(notes) | set(veg) == {f["id"] for f in foods}
 assert len(foods) == len(notes) + len(veg)
 sources = """<p>See <a href="https://extension.missouri.edu/publications/gh1563">Missouri Extension, Table 2</a> for preparation and dehydrator times. See the <a href="https://nchfp.uga.edu/how/dry/">National Center for Home Food Preservation</a> for drying guidance. The <a href="https://extension.umn.edu/preserving-and-preparing/drying-food">Minnesota Extension oven range</a> applies to ovens only. Ovens can take two to three times as long.</p>"""
-image = base + "images/dariusz-sankowski-3OiYMgDKJ6k-unsplash.jpg"
+image = base + "feather-share.png"
 
 
 def page(file, title, desc, body, schema):
@@ -51,6 +51,7 @@ def page(file, title, desc, body, schema):
     (root / file).write_text(f"""<!DOCTYPE html>
 <html lang="en">
 <head>
+<link rel="icon" href="feather.svg" type="image/svg+xml">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(title)} | FeatherMeals</title>
@@ -62,6 +63,7 @@ def page(file, title, desc, body, schema):
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" media="print" onload="this.media='all'">
 <script type="application/ld+json">{structured}</script>
+<meta name="twitter:image" content="https://seorank865.github.io/FeatherMeals/feather-share.png">
 </head>
 <body>
 <a class="skip-link" href="#content">Skip to content</a>
@@ -180,9 +182,9 @@ for f in sorted(foods, key=lambda x: (x["id"] not in veg, x["name"])):
     )
 
 options = "".join(f"<option>{esc(c)}</option>" for c in categories)
-body = f"""<p class="fm-kicker">FEATHERMEALS / FIELD NOTES</p>
+body = f"""<header class="guide-heading"><p class="fm-kicker">FEATHERMEALS / FIELD NOTES</p>
 <h1>Drying and packing ingredients for the trail</h1>
-<p>What do you dry at home, and what goes straight into the bag? Look up any ingredient from the <a href="recipe-builder.html">Recipe Builder</a>. Select its name for portion weights, sources and meal ideas.</p>
+<p>What do you dry at home, and what goes straight into the bag? Look up any ingredient from the <a href="recipe-builder.html">Recipe Builder</a>. Select its name for portion weights, sources and meal ideas.</p></header>
 <div class="fm-box guide-search">
 <label>Find an ingredient<input type="search" id="veg" placeholder="Try carrots, rice or chicken"></label>
 <label>Food group<select id="food-group"><option value="">All groups</option>{options}</select></label>
