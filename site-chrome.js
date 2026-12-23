@@ -21,6 +21,7 @@
         ["meal-planning.html", "Meal Planner"],
         ["recipe-builder.html", "Recipe Builder"],
         ["articles.html", "Articles"],
+        ["pantry.html", "Pantry"],
         ["gear.html", "Gear"],
         ["index.html#about", "About"]
     ];
@@ -58,3 +59,57 @@
         document.write(footer);
     }
 })();
+
+// Feedback stays private until the site has a moderation service.
+document.addEventListener("DOMContentLoaded", function feedback() {
+    const main = document.querySelector("main.recipe-main .container");
+    if (!main || document.getElementById("recipe-feedback")) return;
+    const key = "fm-feedback-v1:" + location.pathname;
+    const form = document.createElement("form");
+    form.className = "fm-box";
+    form.id = "recipe-feedback";
+    form.innerHTML = `
+        <h2>How did this meal turn out?</h2>
+        <p>Private on this browser. Public ratings and moderated comments are not available yet.</p>
+        <fieldset><legend>Your rating</legend></fieldset>
+        <label>Comment draft<textarea rows="3" maxlength="1500" placeholder="What would you change next time?"></textarea></label>
+        <div><button>Save on this device</button><button type="reset">Clear feedback</button></div>
+        <span role="status"></span>`;
+    main.append(form);
+    const stars = form.querySelector("fieldset");
+    const note = form.querySelector("textarea");
+    const status = form.querySelector("span");
+    let rating = 0;
+    function paint(value) {
+        rating = value;
+        [...stars.querySelectorAll("button")].forEach((button, i) => {
+            button.textContent = i < rating ? "★" : "☆";
+            button.setAttribute("aria-pressed", i + 1 === value);
+        });
+        status.textContent = value ? value + " out of 5" : "";
+    }
+    for (let i = 1; i <= 5; i++) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.setAttribute("aria-label", i + (i === 1 ? " star" : " stars"));
+        button.onclick = () => paint(i);
+        stars.append(button);
+    }
+    paint(0);
+    try {
+        const data = JSON.parse(localStorage.getItem(key));
+        if (data) { paint(data.rating); note.defaultValue = data.comment; }
+    } catch { status.textContent = "Could not read local feedback."; }
+    form.onsubmit = event => {
+        event.preventDefault();
+        try {
+            localStorage.setItem(key, JSON.stringify({rating, comment: note.value}));
+            status.textContent = "Saved privately on this browser.";
+        } catch { status.textContent = "Storage unavailable. Changes were not saved."; }
+    };
+    form.onreset = event => {
+        event.preventDefault();
+        try { localStorage.removeItem(key); note.value = ""; paint(0); }
+        catch { status.textContent = "Could not clear local feedback."; }
+    };
+});

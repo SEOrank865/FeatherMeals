@@ -2333,3 +2333,18 @@ img,
 .ingredient-guide .guide-search label {flex:1 1 14rem; margin:0}
 .ingredient-guide .guide-search p {flex-basis:100%; margin:0}
 .ingredient-guide summary {cursor:pointer; font-weight:600}
+
+@media (min-width:769px) and (max-width:1080px) {
+    .nav-menu { gap: .7rem; font-size: .88rem }
+    .nav-logo { font-size: 1.15rem }
+}
+#recipe-feedback fieldset { border: 0 }
+#recipe-feedback fieldset button { font-size: 1.4rem; padding: .2rem .55rem }
+#recipe-feedback label, #pantry-form label { display: grid }
+#pantry-form, #household .field-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:.4rem }
+#stock article { border-top: 1px solid #bdcbbf; padding: .8rem 0 }
+#stock strong { color: #87401b }
+#trail-map { margin: 1rem 0 }
+#trail-map img.leaflet-tile { max-width:none }
+#share-panel { scroll-margin-top:6rem }
+#share-panel[hidden], #route-tools[hidden] { display:none }
