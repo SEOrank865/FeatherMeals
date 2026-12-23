@@ -622,6 +622,7 @@
             daysEl.appendChild(card);
         });
         daysEl.append(el("p", {id:"trip-weight", className:"balance", text:"Trip food weight: " + tripWeight()}));
+        renderTripArticles();
     }
 
     function dayField(index, key, value, attrs) {
@@ -672,6 +673,7 @@
             ? "Planned " + Math.round(eaten).toLocaleString() + " kcal and " + carried + ". Balance " + (gap >= 0 ? "+" : "") + Math.round(gap).toLocaleString() + " kcal."
             : "Planned " + Math.round(eaten).toLocaleString() + " kcal and " + carried + ". Fill in your body stats to compare.";
         balance.className = !need ? "balance" : gap < -100 ? "balance short" : gap > 100 ? "balance over" : "balance ok";
+        renderTripArticles();
     }
 
     function blankDay() {
@@ -895,6 +897,58 @@
         const picks = guidesForLines(lines);
         if (!picks.length) return;
         host.appendChild(el("h2", { id: "guides-heading", text: "Helpful guides for this recipe" }));
+        const list = el("ul", { className: "guide-list" });
+        picks.forEach((article) => {
+            const item = el("li");
+            item.appendChild(el("a", { href: article.href, text: article.title }));
+            if (article.blurb) item.appendChild(el("p", { className: "hint", text: article.blurb }));
+            list.appendChild(item);
+        });
+        host.appendChild(list);
+    }
+
+    function tripArticlePicks() {
+        if (!guideArticles.length || !plan || !Array.isArray(plan.days)) return [];
+        const profile = readProfile();
+        const days = plan.days;
+        const dayCount = days.length;
+        const people = Math.max(1, Number(profile.people) || 1);
+        const maxMiles = days.reduce((max, day) => Math.max(max, Number(day.miles) || 0), 0);
+        const totalMiles = days.reduce((sum, day) => sum + (Number(day.miles) || 0), 0);
+        const maxClimb = days.reduce((max, day) => Math.max(max, Number(day.elevation) || 0), 0);
+        const minPack = days.reduce((min, day) => Math.min(min, Number(day.pack) || 30), 30);
+        const wanted = [];
+        const add = (id) => {
+            if (wanted.indexOf(id) === -1) wanted.push(id);
+        };
+        add("plan");
+        add("rehydrate");
+        if (dayCount >= 2 || maxMiles >= 10 || totalMiles >= 16) add("hike-length");
+        if (maxClimb >= 2000) add("elevation");
+        if (people >= 3) add("groups");
+        if (minPack > 0 && minPack <= 25) add("ultralight");
+        if (dayCount >= 3) add("cheese");
+        return wanted.map((id) => guideArticles.find((article) => article.id === id)).filter(Boolean);
+    }
+
+    function renderTripArticles() {
+        const host = document.getElementById("trip-articles");
+        if (!host) return;
+        const picks = tripArticlePicks();
+        host.replaceChildren();
+        if (!picks.length) {
+            host.hidden = true;
+            return;
+        }
+        host.hidden = false;
+        const days = plan.days.length;
+        const people = Math.max(1, Number(readProfile().people) || 1);
+        const miles = plan.days.reduce((sum, day) => sum + (Number(day.miles) || 0), 0);
+        host.appendChild(el("h2", { id: "trip-articles-heading", text: "Articles for this trip" }));
+        host.appendChild(el("p", {
+            className: "hint",
+            text: days + (days === 1 ? " day" : " days") + ", " + miles + " miles total, " + people + (people === 1 ? " person" : " people") + ". These notes match the trip as it stands now."
+        }));
         const list = el("ul", { className: "guide-list" });
         picks.forEach((article) => {
             const item = el("li");
@@ -1288,6 +1342,7 @@
         const caret = active && typeof active.selectionStart === "number" ? active.selectionStart : null;
         renderReadout();
         renderDays();
+        renderTripArticles();
         renderView();
         renderBuilder();
         renderSaved();
@@ -1650,6 +1705,7 @@
         savePlan();
         renderReadout();
         renderDays();
+        renderTripArticles();
     });
 
     if (librarySearch) librarySearch.addEventListener("input", renderLibrary);
@@ -1733,7 +1789,7 @@
                     daysEl.appendChild(el("p", { className: "hint", text: "Custom recipes need the ingredient library, and that file did not load. FeatherMeals recipes can still be added." }));
                 }
             }));
-            if (builderForm) {
+            if (builderForm || daysEl) {
                 jobs.push(fetchJson("data/articles.json").then((catalog) => {
                     guideArticles = (catalog && catalog.articles) || [];
                 }).catch(() => {

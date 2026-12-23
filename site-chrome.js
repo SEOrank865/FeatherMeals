@@ -173,7 +173,11 @@ if (!window.fmRelated) {
         "article-maltodextrin-sauces.html": "images/pexels-5855238.jpg",
         "article-cheese-on-the-trail.html": "images/pexels-36570893.jpg",
         "article-plan-calories-and-weight.html": "images/pexels-9629915.jpg",
-        "article-rehydrate-trail-meals.html": "images/pexels-4909104.jpg"
+        "article-rehydrate-trail-meals.html": "images/pexels-4909104.jpg",
+        "article-daily-hike-length.html": "images/pexels-15882637.jpg",
+        "article-heavy-elevation-gain.html": "images/pexels-15605681.jpg",
+        "article-hiking-in-large-groups.html": "images/pexels-20315033.jpg",
+        "article-ultralight-backpacking.html": "images/pexels-14897550.jpg"
 };
         function pick(list, count) {
             const pool = list.filter(item => photos[item.href] && !location.pathname.endsWith("/"+item.href));

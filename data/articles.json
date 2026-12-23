@@ -48,6 +48,34 @@
       "href": "article-rehydrate-trail-meals.html",
       "blurb": "Heat puts water back faster. Once a meal is wet, eat it while it is still a meal.",
       "tags": ["always"]
+    },
+    {
+      "id": "hike-length",
+      "title": "How long a hiking day should be",
+      "href": "article-daily-hike-length.html",
+      "blurb": "Miles on a map are a start. Time, climb, food, and daylight decide whether the day is honest.",
+      "tags": ["distance"]
+    },
+    {
+      "id": "elevation",
+      "title": "Hiking with heavy elevation gain",
+      "href": "article-heavy-elevation-gain.html",
+      "blurb": "Climbing spends time and energy the mileage number never shows.",
+      "tags": ["elevation"]
+    },
+    {
+      "id": "groups",
+      "title": "Hiking and cooking in a large group",
+      "href": "article-hiking-in-large-groups.html",
+      "blurb": "A group moves at the pace of the slowest person, and dinner has to feed everyone.",
+      "tags": ["group"]
+    },
+    {
+      "id": "ultralight",
+      "title": "Ultralight backpacking food without a miserable dinner",
+      "href": "article-ultralight-backpacking.html",
+      "blurb": "A lighter pack is useful. A dinner you do not want to eat is a different kind of weight.",
+      "tags": ["ultralight"]
     }
   ]
 }
