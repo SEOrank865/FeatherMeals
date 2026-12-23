@@ -47,6 +47,7 @@
             </header>
             <section class="planner-card" aria-labelledby="builder-heading">
                 <h2 id="builder-heading">Build a recipe</h2>
+                <p class="hint"><a href="drying-guide.html">Ingredient guide</a> · Look up drying times, packing tips and example portions.</p>
                 <div id="unit-toggle" class="unit-toggle" role="group" aria-label="Measurement units">
                     <button type="button" class="btn btn-outline btn-small is-on" data-units="metric" aria-pressed="true">Grams</button>
                     <button type="button" class="btn btn-outline btn-small" data-units="imperial" aria-pressed="false">Ounces</button>
@@ -92,7 +93,9 @@
                     <div class="planner-actions">
                         <button class="btn btn-primary btn-small" type="submit">Save recipe</button>
                     </div>
-                </form>
+                </form><section class="fm-box"><h2>Shopping and drying</h2>
+ <button id="fm-shop" type="button">Shopping list and drying schedule</button>
+ <div id="fm-result" aria-live="polite"></div></section>
                 <div id="builder-totals" style="margin-top: 1rem;"></div>
             </section>
             <section class="planner-card" aria-labelledby="saved-heading">

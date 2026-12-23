@@ -2295,3 +2295,41 @@ img,
 .article-template .recipe-section p:last-child {
     margin-bottom: 0;
 }
+.fm-paper { width:min(100% - 2rem, 46rem); margin:6.5rem auto 6rem; line-height:1.75; overflow-wrap:anywhere }
+.fm-paper h1 {font-size:clamp(2rem,5vw,3.2rem);line-height:1.12; margin:.7em 0;color:#244537}
+.fm-paper h2 {margin:1.6em 0 .5em;font-size:1.55rem}
+.fm-paper p,.fm-box p {margin:.8em 0}
+.fm-paper ul,.fm-box ul {padding-left:1.3rem; list-style:disc}
+.fm-kicker {font-weight:bold;letter-spacing:.14em;color:#70502c;font-size:.8rem}
+.fm-box {padding:1rem; margin:1rem auto; border:1px solid #bdcbbf; border-radius:12px; background:#f6f8f2;color:#243d30;line-height:1.55; overflow-wrap:anywhere;min-width:0;max-width:100%}
+.fm-box summary {font-weight:bold;cursor:pointer}
+.fm-box label {display:inline-grid;gap:.2em;margin:.35rem .5rem .35rem 0;max-width:100%}
+.fm-box input,.fm-box select,.fm-box textarea,.fm-box button {background:white;color:#234732;border:1px solid #819987;padding:.55rem;font:inherit;border-radius:6px;min-width:0;max-width:100%}
+.fm-box button {background:#26543f;color:white;cursor:pointer;margin:.35rem .4rem .35rem 0}
+.fm-box button:hover {background:#163524}
+.fm-box [aria-pressed=true]{background:#854825}
+.fm-box textarea {width:100%}
+.fm-box a,.fm-paper a {text-decoration:underline}
+.fm-box .fm-label {display:inline-block;vertical-align:top;border:1px dashed #344a35;padding:12px;margin:4px;width:18rem;max-width:100%;break-inside:avoid}
+.fm-box [hidden],.recipe-card[hidden]{display:none!important}
+.fm-detail {font-size:.92rem;margin:.5em 0;color:#31543c}
+.fm-label input {width:100%}
+@media print {
+ body.fm-print * {visibility:hidden}
+ body.fm-print .fm-target,body.fm-print .fm-target * {visibility:visible}
+ body.fm-print .fm-target {position:absolute;top:0;left:0;width:100%;color:black}
+ body.fm-print > :not(.fm-target) {display:none!important}
+}
+.fm-box .fm-convert {font-size:.86rem; margin-bottom:.55rem}
+.fm-box .fm-convert summary {color:#385d48; font-weight:400}
+@media print { .fm-convert {display:none} }
+
+.ingredient-guide section, #ingredient-search {scroll-margin-top: 7rem}
+.ingredient-guide .fm-box h2 {margin: 0 0 .4rem; line-height: 1.25}
+.ingredient-guide .fm-box h2 a {color:#234732; text-decoration-thickness:1px; text-underline-offset:.19em}
+.ingredient-guide .fm-box h2 a:hover {color:#854825}
+.ingredient-guide .fm-box:target {border-color:#854825}
+.ingredient-guide .guide-search {display:flex; flex-wrap:wrap; gap:.5rem}
+.ingredient-guide .guide-search label {flex:1 1 14rem; margin:0}
+.ingredient-guide .guide-search p {flex-basis:100%; margin:0}
+.ingredient-guide summary {cursor:pointer; font-weight:600}

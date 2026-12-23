@@ -159,8 +159,14 @@
         };
     }
 
+    // Legacy "dry" meant cook and dry the entered starting weight.
+    // An explicit saved view identifies the weight basis on newer lines.
+    function weightBasis(line, view) {
+        return line?.legacyBasis || line?.view || view;
+    }
+
     function lineTotals(food, grams, line, view) {
-        if (line && (line.mode === "pack" || line.mode === "dry")) {
+        if (line && (line.mode === "pack" || (line.mode === "dry" && !weightBasis(line, view)))) {
             const factor = grams / 100;
             const p = food.per100g;
             return {
@@ -173,7 +179,7 @@
                 formGrams: grams
             };
         }
-        const chosen = view || (line && line.view) || plan.view || "dehydrated";
+        const chosen = weightBasis(line, view) || plan.view || "dehydrated";
         const info = nutrientsFor(food, chosen);
         const factor = grams / 100;
         const p = info.per100g;
@@ -243,7 +249,7 @@
         (lines || []).forEach((line) => {
             const food = findFood(line);
             if (!food || !(line.grams > 0)) return;
-            const part = lineTotals(food, line.grams, line, view);
+            const part = lineTotals(food, line.grams, line, view || (line.mode ? undefined : "dehydrated"));
             Object.keys(total).forEach((key) => {
                 total[key] += part[key];
             });
@@ -252,7 +258,7 @@
     }
 
     function recipePerServing(recipe) {
-        const batch = sumLines(recipe.lines, recipe.view || "dehydrated");
+        const batch = sumLines(recipe.lines, recipe.view);
         const servings = Math.max(1, recipe.servings || 1);
         const packed = batch.packed / servings;
         const kcal = batch.kcal / servings;
@@ -334,10 +340,141 @@
         });
     }
 
+    function siteMeal(m) {
+        return siteRecipes.find(r => r.href === m.href || 'site:'+r.id === m.ref);
+    }
+    function usable(r) {
+        return r && !r.draft && r.status !== 'draft' && r.grams > 0 && r.kcal > 0;
+    }
+    function excluded(m) {
+        return (m.href || m.ref?.startsWith('site:')) && !usable(siteMeal(m));
+    }
+    function mealFacts(m) {
+        if (excluded(m)) return 'Unavailable · excluded from totals';
+        return (siteMeal(m)?.method || 'Custom') + ' · ' +
+            (m.grams > 0 ? Math.round(28.3495*m.kcal/m.grams)+' kcal/oz' : 'Check weight');
+    }
+    function packing(labels, saved) {
+        const out = document.getElementById('fm-result');
+        out.replaceChildren();
+        const groceries = new Map(), batches = new Map(), notes = new Set();
+        const fmt = n => Number(n.toFixed(2));
+        const aliases = {
+            'boneless skinless chicken breast':'Chicken breast', '93% lean ground beef':'Lean ground beef (93%)',
+            'potato, skin on':'Potato', 'cheddar cheese':'Cheddar', 'ground cumin':'Cumin',
+            'olive oil, packed separately':'Olive oil', 'instant white rice, dry':'Instant white rice',
+            'cooked black beans, no salt added':'Black beans', 'dry red lentils':'Red lentils',
+            'jarred salsa':'Salsa', 'unsweetened canned coconut milk':'Coconut milk (canned)',
+            'tamari soy sauce':'Soy sauce (tamari)', 'dry rice noodles, the thin kind':'Rice noodles',
+            'smooth peanut butter':'Peanut butter', 'nonfat dry milk':'Nonfat milk powder',
+            'grated parmesan':'Parmesan', 'beef jerky, chopped':'Beef jerky', 'almonds, chopped':'Almonds',
+            'small dry pasta (ditalini or stars)':'Pasta', 'chopped walnuts':'Walnuts', 'chopped dates':'Dates'
+        };
+        function add(map,name,qty,unit) {
+            if (!(qty>0)) { notes.add('Check recipe for '+name); return; }
+            const key=name.toLowerCase();
+            if (!map.has(key)) map.set(key,{name,amounts:{}});
+            const amounts=map.get(key).amounts;
+            amounts[unit]=(amounts[unit]||0)+qty;
+        }
+        function item(name,qty,unit,dry,id) {
+            name=aliases[name.toLowerCase()]||name;
+            if (name.startsWith('Baking mix (')) name='Baking mix';
+            const buy = name === 'Black beans' ? 'Canned black beans (drained weight)'
+                : ['Pinto beans','Kidney beans','Chickpeas','White beans (navy)'].includes(name)
+                    ? name + ' (cooked, drained weight)'
+                    : name === 'Refried beans' ? name + ' (cooked weight)' : name;
+            add(groceries,buy,qty,unit);
+            if (id==='egg-potato-scramble' && ['Large eggs','Cheddar'].includes(name)) {
+                notes.add('Check the egg and cheese methods separately before packing.');
+            }
+            if (!dry) return;
+            let temp='Check method';
+            if (['Carrot','Onion','Potato','Green bell pepper','White mushrooms'].includes(name)) {
+                temp = '135°F';
+            } else if (id) {
+                if (name==='Lean ground beef (93%)'||name==='Black beans'||(name==='Chicken breast' && id==='chicken-burrito-bowl')) temp='145°F';
+                else if (['Lime juice','Soy sauce (tamari)','Chicken breast','Red lentils','Coconut milk (canned)','Pasta','Salsa','Macaroni','Quinoa, dry grain (½ cup)'].includes(name)
+                    || (id==='chicken-burrito-bowl' && name==='Cheddar')) temp='135°F';
+            }
+            add(batches,temp+' · '+name,qty,unit);
+        }
+        function custom(recipe,scale) {
+            for (const line of recipe.lines) {
+                const f=findFood(line);
+                if (!f) {notes.add('Missing ingredient. Check '+(recipe.name||'builder'));continue;}
+                let g=line.grams*scale;
+                const view = weightBasis(line, recipe.view) ||
+                    (line.mode === 'dry' ? f.basis : recipe === plan.draft ? plan.view : 'dehydrated');
+                if (!f.asIs && line.mode !== "pack" && view==='dehydrated') {
+                    const water=(f.cooked?.per100g||f.per100g).water;
+                    g=g*(1-RESIDUAL)/(1-water/100);
+                }
+                const cooked= !f.asIs && line.mode !== "pack" && view!=='raw' && f.cooked;
+                if(cooked && f.raw) g*= (100-f.cooked.per100g.water)/(100-f.raw.per100g.water);
+                item(f.name,g,'g',!f.asIs && line.mode!=='pack');
+            }
+        }
+        if(builderForm) custom(saved||plan.draft,1);
+        else plan.days.forEach((day,index)=>day.meals.forEach(m=>{
+            const r=siteMeal(m), n=m.servings;
+            if(excluded(m)){notes.add('Excluded · '+m.name);return;}
+            if(labels) {
+                const tag=el('section',{className:'fm-label'});
+                const water=r?.water.replace(/([0-9.]+)(?:–([0-9.]+))? ml/g,(_,a,b)=>fmt(a*n)+(b?'–'+fmt(b*n):'')+' ml');
+                const date=el('input',{type:'date',value:m.dried||''});
+                date.onchange=()=>{m.dried=date.value;savePlan();};
+                tag.append(el('strong',{text:'Day '+(index+1)+' · '+m.name}),
+                    el('p',{text:n+' serving(s) · '+fmt(n*m.grams)+' g · '+Math.round(n*m.kcal)+' kcal'}),
+                    el('p',{text:'Water · '+(water||'________ ml')}),
+                    el('p',{text:'Steep / cook · '+(r?.rest||'________ min')}),
+                    el('label',{text:'Date dried '},[date]));
+                out.append(tag);
+            } else if(r) {
+                for(const [name,g,u,dry] of r.items) item(name,g*n,u,dry,r.id);
+            } else {
+                const matches=customRecipes.filter(c=>m.ref?'custom:'+c.id===m.ref:c.name===m.name);
+                if(matches.length===1) custom(matches[0],n/matches[0].servings);
+                else notes.add('Check saved ingredients for '+m.name);
+            }
+        }));
+        function list(title,map) {
+            if (!map.size) return;
+            const ul=el('ul');
+            for (const {name,amounts} of [...map.values()].sort((a,b)=>a.name.localeCompare(b.name))) {
+                ul.append(el('li',{text:name+' · '+Object.entries(amounts).map(([u,g])=>fmt(g)+' '+u).join(' + ')}));
+            }
+            out.append(el('h3',{text:title}),ul);
+        }
+        if (!labels && groceries.size) {
+            out.append(el('p',{text:'Buy these amounts before drying. Allow extra for trim. Estimates use edible weights, drained beans and the builder’s moisture model. Add volume and weight portions separately.'}));
+            list('Shopping list',groceries);
+            list('Drying loads by setting and food',batches);
+            if (batches.size) out.append(el('p',{text:'Run each temperature group separately. Start with the longest drying food. Check each tray independently. Quantities are starting amounts, before prep.'}));
+            if (batches.size) out.append(el('p',{text:'Keep foods on separate trays. Follow each recipe for cooking, timing and doneness. Check method means no automatic setting. Skip home drying when a tested method is unavailable.'}),el('a',{href:'drying-guide.html',text:'Ingredient guide'}));
+        }
+        for(const text of notes) out.append(el('p',{text}));
+        if (!out.children.length) {out.textContent=builderForm?'Add an ingredient first.':'Add a meal first.';return;}
+        const print=el('button',{type:'button',text:'Print or save PDF'});
+        print.onclick=()=>{
+            const copy=out.cloneNode(true);
+            copy.className='fm-box fm-target';
+            copy.querySelector('button').remove();
+            copy.querySelectorAll('input').forEach((d,i)=>d.replaceWith(out.querySelectorAll('input')[i].value||'____________'));
+            document.body.append(copy);
+            document.body.classList.add('fm-print');
+            window.addEventListener('afterprint',()=>{copy.remove();document.body.classList.remove('fm-print');},{once:true});
+            window.print();
+        };
+        out.append(print);
+    }
+    document.getElementById('fm-shop')?.addEventListener('click',()=>packing(false));
+    document.getElementById('fm-label')?.addEventListener('click',()=>packing(true));
+
     function mealOptions() {
         const options = [el("option", { value: "", text: "Add a meal…" })];
         const groups = [
-            ["FeatherMeals recipes", siteRecipes.map((recipe) => ({ id: "site:" + recipe.id, name: recipe.name }))],
+            ["FeatherMeals recipes", siteRecipes.filter(usable).map((recipe) => ({ id: "site:" + recipe.id, name: recipe.name }))],
             ["Your recipes", customRecipes.map((recipe) => ({ id: "custom:" + recipe.id, name: recipe.name }))]
         ];
         groups.forEach(([label, items]) => {
@@ -368,8 +505,8 @@
         daysEl.replaceChildren();
         plan.days.forEach((day, index) => {
             const need = dayNeed(profile, day);
-            const eaten = day.meals.reduce((sum, meal) => sum + meal.kcal * meal.servings, 0);
-            const carried = day.meals.reduce((sum, meal) => sum + meal.grams * meal.servings, 0);
+            const eaten = day.meals.filter(m=>!excluded(m)).reduce((sum, meal) => sum + meal.kcal * meal.servings, 0);
+            const carried = day.meals.filter(m=>!excluded(m)).reduce((sum, meal) => sum + meal.grams * meal.servings, 0);
             const target = need ? need.group : 0;
             const gap = eaten - target;
             const card = el("article", { className: "planner-card" });
@@ -407,7 +544,7 @@
                 const name = meal.href
                     ? el("a", { href: meal.href, text: meal.name })
                     : el("span", { text: meal.name });
-                row.appendChild(name);
+                row.appendChild(el("div", {}, [name, el("br"), el("small", { className: "fm-detail", text: mealFacts(meal) })]));
                 const servingsInput = numInput(meal.servings, { id: "day-" + index + "-meal-" + mealIndex + "-servings", min: "0.25", step: "0.25" });
                 servingsInput.addEventListener("input", () => {
                     const next = parseLoose(servingsInput.value);
@@ -424,7 +561,7 @@
                     refreshDayMath(index);
                 });
                 row.appendChild(field("Servings", servingsInput));
-                row.appendChild(el("span", { className: "meal-stats", id: "day-" + index + "-meal-" + mealIndex + "-stats", text: Math.round(meal.kcal * meal.servings) + " kcal · " + weightText(meal.grams * meal.servings) }));
+                row.appendChild(el("span", { className: "meal-stats", id: "day-" + index + "-meal-" + mealIndex + "-stats", text: excluded(meal) ? "—" : Math.round(meal.kcal * meal.servings) + " kcal · " + weightText(meal.grams * meal.servings) }));
                 row.appendChild(el("button", {
                     className: "btn btn-outline btn-small",
                     type: "button",
@@ -451,6 +588,7 @@
                     const found = lookupMeal(select.value);
                     if (!found) return;
                     day.meals.push({
+                        ref: select.value,
                         name: found.name,
                         kcal: found.kcal,
                         grams: found.grams,
@@ -493,12 +631,13 @@
     }
 
     function refreshDayMath(index) {
+        document.getElementById("fm-result")?.replaceChildren();
         const profile = readProfile();
         const day = plan.days[index];
         if (!day) return;
         const need = dayNeed(profile, day);
-        const eaten = day.meals.reduce((sum, meal) => sum + meal.kcal * meal.servings, 0);
-        const carried = day.meals.reduce((sum, meal) => sum + meal.grams * meal.servings, 0);
+        const eaten = day.meals.filter(m=>!excluded(m)).reduce((sum, meal) => sum + meal.kcal * meal.servings, 0);
+        const carried = day.meals.filter(m=>!excluded(m)).reduce((sum, meal) => sum + meal.grams * meal.servings, 0);
         const target = need ? need.group : 0;
         const gap = eaten - target;
         const peopleLabel = profile.people === 1 ? "1 person" : profile.people + " people";
@@ -510,7 +649,7 @@
         }
         day.meals.forEach((meal, mealIndex) => {
             const stats = document.getElementById("day-" + index + "-meal-" + mealIndex + "-stats");
-            if (stats) stats.textContent = Math.round(meal.kcal * meal.servings) + " kcal · " + weightText(meal.grams * meal.servings);
+            if (stats) stats.textContent = excluded(meal) ? "—" : Math.round(meal.kcal * meal.servings) + " kcal · " + weightText(meal.grams * meal.servings);
         });
         const balance = document.getElementById("day-" + index + "-balance");
         if (!balance) return;
@@ -733,6 +872,7 @@
     }
 
     function renderBuilderTotals() {
+        document.getElementById("fm-result")?.replaceChildren();
         if (!builderTotals) return;
         const draft = plan.draft;
         const per = recipePerServing({
@@ -792,6 +932,7 @@
                     render();
                 }
             }));
+            row.append(el("button",{type:"button",text:"Shopping list",onclick:()=>{packing(false,recipe);document.getElementById("fm-result").scrollIntoView();}}));
             savedList.appendChild(row);
         });
     }
@@ -846,6 +987,7 @@
     }
 
     function render() {
+        document.getElementById("fm-result")?.replaceChildren();
         const active = document.activeElement;
         const activeId = active && active.id ? active.id : "";
         const caret = active && typeof active.selectionStart === "number" ? active.selectionStart : null;
@@ -965,6 +1107,7 @@
                 rows.push([index + 1, day.miles, day.elevation, day.pack, day.temp, need ? need.group : "", "", "", "", ""].join(","));
             }
             day.meals.forEach((meal) => {
+                if (excluded(meal)) return;
                 rows.push([
                     index + 1,
                     day.miles,
@@ -1002,6 +1145,7 @@
             if (need) blocks.push("Needed for the group: " + Math.round(need.group) + " kcal");
             if (!day.meals.length) blocks.push("No meals added.");
             day.meals.forEach((meal) => {
+                if (excluded(meal)) return;
                 blocks.push(meal.name + ": " + meal.servings + " serving" + (meal.servings === 1 ? "" : "s") + ", " + Math.round(meal.kcal * meal.servings) + " kcal, " + Math.round(meal.grams * meal.servings) + " g packed");
             });
         });
@@ -1015,7 +1159,7 @@
         return (recipe.lines || []).map((line) => {
             const food = findFood(line);
             if (!food) return null;
-            const part = lineTotals(food, line.grams, line, view);
+            const part = lineTotals(food, line.grams, line, line.mode ? recipe.view : view);
             const form = line.mode === "pack" ? "as packed" : line.mode === "dry" ? "cook and dry" : viewLabel(line.legacyBasis || view);
             const cited = identity(food, line.legacyBasis || view);
             return { food, part, form, usdaName: cited.usdaName, fdcId: cited.fdcId };
@@ -1309,6 +1453,16 @@
             if (plan.view !== "raw" && plan.view !== "cooked" && plan.view !== "dehydrated") plan.view = "dehydrated";
             applySavedProfile();
             render();
+            if (builderForm && ingredientSearch) {
+                const id = new URLSearchParams(location.search).get("ingredient");
+                const food = ingredients.find(item => item.id === id);
+                if (food) {
+                    pickedId = food.id;
+                    ingredientSearch.value = food.name;
+                    ingredientSearch.focus({preventScroll: true});
+                    renderSuggest();
+                }
+            }
         });
     }
 
