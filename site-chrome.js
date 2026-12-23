@@ -62,6 +62,7 @@
 
 // Feedback stays private until the site has a moderation service.
 document.addEventListener("DOMContentLoaded", function feedback() {
+    if (document.body.classList.contains("article-template")) return;
     const main = document.querySelector("main.recipe-main .container");
     if (!main || document.getElementById("recipe-feedback")) return;
     const key = "fm-feedback-v1:" + location.pathname;
