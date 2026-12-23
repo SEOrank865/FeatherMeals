@@ -1,7 +1,6 @@
 // DOM Elements
 const emailPopup = document.getElementById('emailPopup');
 const emailForm = document.getElementById('emailForm');
-const successMessage = document.getElementById('successMessage');
 const navToggle = document.querySelector('.nav-toggle');
 const navMenu = document.querySelector('.nav-menu');
 const navbar = document.querySelector('.navbar');
@@ -9,7 +8,6 @@ const navbar = document.querySelector('.navbar');
 // Initialize
 document.addEventListener('DOMContentLoaded', function() {
     // Show popup after 5 seconds - DISABLED
-    // setTimeout(showPopup, 5000);
     
     // Setup event listeners
     setupEventListeners();
@@ -52,12 +50,6 @@ function setupEventListeners() {
         });
     }
     
-    // Newsletter form in footer
-    const newsletterForm = document.querySelector('.newsletter-form');
-    if (newsletterForm) {
-        newsletterForm.addEventListener('submit', handleNewsletterSubmit);
-    }
-    
     // Escape key to close popup
     document.addEventListener('keydown', function(e) {
         if (e.key === 'Escape' && emailPopup && emailPopup.classList.contains('active')) {
@@ -66,166 +58,18 @@ function setupEventListeners() {
     });
 }
 
-// Show email popup
-function showPopup() {
-    emailPopup.classList.add('active');
-    document.body.style.overflow = 'hidden';
-}
-
-// Close email popup
 function closePopup() {
     emailPopup.classList.remove('active');
-    document.body.style.overflow = 'auto';
 }
 
-// Open meal planner (button click)
 function openMealPlanner() {
-    showPopup();
+    location.href = 'meal-planning.html';
 }
 
-// Handle email form submission
 function handleEmailSubmit(e) {
     e.preventDefault();
-    
-    const formData = new FormData(emailForm);
-    const email = formData.get('email');
-    
-    // Validate form
-    if (!email) {
-        showNotification('Please enter your email address', 'error');
-        return;
-    }
-    
-    // Validate email format
-    if (!isValidEmail(email)) {
-        showNotification('Please enter a valid email address', 'error');
-        return;
-    }
-    
-    // Simulate API call (in real implementation, this would be an actual API call)
-    simulateEmailCapture(email);
-}
-
-// Handle newsletter form submission
-function handleNewsletterSubmit(e) {
-    e.preventDefault();
-    
-    const email = e.target.querySelector('input[type="email"]').value;
-    
-    if (!email || !isValidEmail(email)) {
-        showNotification('Please enter a valid email address', 'error');
-        return;
-    }
-    
-    // Simulate newsletter subscription
-    simulateNewsletterSubscription(email);
-}
-
-// Validate email format
-function isValidEmail(email) {
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    return emailRegex.test(email);
-}
-
-// Send email to Google Sheet
-function simulateEmailCapture(email) {
-    // Show loading state
-    const submitBtn = emailForm.querySelector('button[type="submit"]');
-    const originalText = submitBtn.textContent;
-    submitBtn.textContent = 'Sending...';
-    submitBtn.disabled = true;
-    
-    // Send data to Google Sheet
-    const data = {
-        email: email,
-        date: new Date().toISOString(),
-        source: 'popup'
-    };
-    
-    fetch('https://script.google.com/macros/s/AKfycbzTwkDEjoqkW6saX3hEQhJZ_29aBO70mNOs2-pGVHwV2G72Eh9Q00MR-7PAEWXwMPZ5/exec', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(data),
-        mode: 'no-cors'
-    })
-    .then(() => {
-        // Show success message
-        showSuccessMessage();
-        
-        // Reset form
-        emailForm.reset();
-        submitBtn.textContent = originalText;
-        submitBtn.disabled = false;
-        
-        // Close popup
-        setTimeout(() => {
-            closePopup();
-        }, 2000);
-        
-        console.log('Email sent to Google Sheet:', { email });
-    })
-    .catch((error) => {
-        console.error('Error sending to Google Sheet:', error);
-        
-        // Still show success to user even if there's an error
-        showSuccessMessage();
-        
-        // Reset form
-        emailForm.reset();
-        submitBtn.textContent = originalText;
-        submitBtn.disabled = false;
-        
-        // Close popup
-        setTimeout(() => {
-            closePopup();
-        }, 2000);
-    });
-}
-
-// Send newsletter subscription to Google Sheet
-function simulateNewsletterSubscription(email) {
-    const data = {
-        email: email,
-        date: new Date().toISOString(),
-        source: 'newsletter'
-    };
-    
-    fetch('https://script.google.com/macros/s/AKfycbzTwkDEjoqkW6saX3hEQhJZ_29aBO70mNOs2-pGVHwV2G72Eh9Q00MR-7PAEWXwMPZ5/exec', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(data),
-        mode: 'no-cors'
-    })
-    .then(() => {
-        showNotification('Successfully subscribed to newsletter!', 'success');
-        
-        // Reset form
-        document.querySelector('.newsletter-form').reset();
-        
-        console.log('Newsletter subscription sent to Google Sheet:', email);
-    })
-    .catch((error) => {
-        console.error('Error sending newsletter to Google Sheet:', error);
-        
-        // Still show success to user even if there's an error
-        showNotification('Successfully subscribed to newsletter!', 'success');
-        
-        // Reset form
-        document.querySelector('.newsletter-form').reset();
-    });
-}
-
-// Show success message
-function showSuccessMessage() {
-    successMessage.classList.add('show');
-    
-    setTimeout(() => {
-        successMessage.classList.remove('show');
-    }, 5000);
+    closePopup();
+    document.getElementById('updates-email')?.focus();
 }
 
 // Show notification (for errors and other messages)

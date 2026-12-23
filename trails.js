@@ -6,16 +6,16 @@ window.setupTrails = (plan, blankDay, save) => {
     `
  <p>GPX files stay in your browser. Named searches go to <a href="https://hiking.waymarkedtrails.org/">Waymarked Trails</a>. Map tiles from OpenStreetMap reveal the area you view. Use a GPX track with elevation for the best estimates.</p>
  <label>GPX track or route<input type="file" accept=".gpx" id="track"></label>
- <form id="trail-search"><label>Hike name<input required maxlength="100" placeholder="Wonderland Trail"></label><button>Search trails</button></form>
- <div id="matches"></div><p role="status" id="route-status"></p>
+ <form id="trail-search"><label>Hike name<input required maxlength="100" value="Wonderland Trail"></label><button>Search trails</button></form>
+ <small>Maps © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></small><div id="matches"></div><p role="status" id="route-status"></p>
  <div id="route-tools" hidden>
  <div id="trail-map" style="height:340px;isolation:isolate"></div>
- <p>Move the sliders or select a marker and tap the route. Apply one day at a time. Reloading clears the map, but applied totals stay on this device.</p>
+ <p>Move the sliders or select a marker and tap the route. Apply one day at a time. Reloading restores the example, but applied totals stay on this device.</p>
  <label>Day number<input id="trail-day" type="number" min="1" value="1"></label>
  <label>Place on map<select id="pin"><option>Start</option><option>Stop</option></select></label>
- <label>Start point<input id="start-point" type="range" min="0"></label>
- <label>Stop point<input id="stop-point" type="range" min="0"></label>
- <p id="leg" aria-live="polite"></p><button type="button" id="apply-leg">Apply to day</button></div>`,
+ <label>Start point<input id="start-point" type="range" min="0"></label><input aria-label="Start point number" type="number" min="1" id="start-number">
+ <label>Stop point<input id="stop-point" type="range" min="0"></label><input aria-label="Stop point number" type="number" min="1" id="stop-number">
+ <div id="profile"></div><p id="leg" aria-live="polite"></p><button type="button" id="apply-leg">Apply to day</button></div>`,
   );
   const $ = (s) => host.querySelector(s),
     status = $("#route-status"),
@@ -82,6 +82,20 @@ window.setupTrails = (plan, blankDay, save) => {
     map
       .invalidateSize()
       .fitBounds(layer.getBounds(), { padding: [20, 20], maxZoom: 16 });
+    $("#start-number").max = $("#stop-number").max = points.length;
+    const profile = $("#profile");
+    profile.textContent = "No complete elevation profile available. Load a GPX with elevation.";
+    if (points.every(p=>Number.isFinite(p.ele))) {
+      const feet = points.map(p=>Math.round(p.ele/0.3048));
+      const low = Math.min(...feet), high = Math.max(...feet);
+      const line = feet.map((h,i) =>
+        (i && points[i-1].segment===points[i].segment ? "L":"M") +
+        (600*i/(feet.length-1)).toFixed(2)+" "+(95-90*(h-low)/(high-low||1)).toFixed(1)
+      ).join(" ");
+      profile.innerHTML = `Elevation by track point · ${low} to ${high} ft
+        <svg viewBox="0 0 600 100" role="img" aria-label="Elevation across the route">
+        <path stroke="#28614d" stroke-width="2" fill="none" d="${line}"/></svg>`;
+    }
     start.max = stop.max = points.length - 1;
     start.value = 0;
     stop.value = stop.max;
@@ -94,6 +108,8 @@ window.setupTrails = (plan, blankDay, save) => {
     measure();
   }
   function measure() {
+    $("#start-number").value = +start.value+1;
+    $("#stop-number").value = +stop.value+1;
     markers.forEach((m) => m.remove());
     const a = +start.value,
       b = +stop.value;
@@ -138,6 +154,15 @@ window.setupTrails = (plan, blankDay, save) => {
         ? "Elevation missing. Existing gain stays unchanged. Enter gain manually."
         : leg.elevation + " ft gain");
     apply.disabled = !leg.miles;
+  }
+  for (const [box,slider] of [[$("#start-number"),start],[$("#stop-number"),stop]]) {
+    box.oninput = () => {
+      if (box.value && box.validity.valid) {
+        slider.value = box.valueAsNumber-1;
+        measure();
+      }
+    };
+    box.onchange = measure;
   }
   start.oninput = stop.oninput = measure;
   apply.onclick = () => {
@@ -233,13 +258,12 @@ window.setupTrails = (plan, blankDay, save) => {
         const button = document.createElement("button");
         button.type = "button";
         button.textContent = r.name + " · " + r.id;
-        button.onclick = async () => {
-          const current = ++ticket;
-          $("#route-tools").hidden = true;
-          status.textContent = "Loading route…";
-          try {
-            const data = await api("details/" + r.type + "/" + r.id);
-            if (current !== ticket) return;
+        const preview = document.createElement("div");
+        preview.className = "route-preview";
+        preview.textContent = "Loading preview…";
+        button.prepend(preview);
+        let request;
+        const load = () => request ||= api("details/" + r.type + "/" + r.id).then(data => {
             const paths = [];
             function collect(node) {
               if (node.geometry?.type === "LineString") {
@@ -260,17 +284,33 @@ window.setupTrails = (plan, blankDay, save) => {
               } else (node.main || node.ways || []).forEach(collect);
             }
             collect(data.route);
-            show(
-              paths.map((path, segment) =>
-                path.map(([x, y]) => ({
-                  ...L.Projection.SphericalMercator.unproject(L.point(x, y)),
-                  segment,
-                })),
-              ),
-              r.name + " · Waymarked Trails / OpenStreetMap",
-            );
+            return paths.map((path,segment)=>path.map(([x,y])=>({
+              ...L.Projection.SphericalMercator.unproject(L.point(x,y)),segment
+            })));
+        });
+        const observer = new IntersectionObserver(entries=>{
+          if (!entries.some(entry=>entry.isIntersecting)) return;
+          observer.disconnect();
+          load().then(rows=>{
+            if (!preview.isConnected) return;
+            preview.textContent="";
+            const mini = L.map(preview,{interactive:false,zoomControl:false,attributionControl:false,
+              dragging:false,scrollWheelZoom:false,doubleClickZoom:false,keyboard:false,touchZoom:false,boxZoom:false});
+            const line = L.polyline(rows,{color:"#853916",weight:3,interactive:false}).addTo(mini);
+            mini.fitBounds(line.getBounds(),{padding:[6,6],maxZoom:15});
+            L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png").addTo(mini);
+          }).catch(()=>{preview.textContent="Preview unavailable";request=null;});
+        });
+        observer.observe(preview);
+        button.onclick = async () => {
+          const current = ++ticket;
+          status.textContent = "Loading route…";
+          try {
+            const rows = await load();
+            if (current!==ticket) return;
+            show(rows,r.name+" · Waymarked Trails / OpenStreetMap");
           } catch {
-            if (current === ticket) fail();
+            if (current===ticket) fail();
           }
         };
         matches.append(button);
@@ -282,4 +322,8 @@ window.setupTrails = (plan, blankDay, save) => {
       if (id === ticket) fail();
     }
   };
+  if (window.wonderland && window.L) {
+    show(window.wonderland.map((row,segment)=>row.map(([lat,lng])=>({lat,lng,segment}))),
+      "Wonderland Trail example · Waymarked Trails / OpenStreetMap");
+  }
 };

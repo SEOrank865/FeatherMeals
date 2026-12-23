@@ -2348,3 +2348,55 @@ img,
 #trail-map img.leaflet-tile { max-width:none }
 #share-panel { scroll-margin-top:6rem }
 #share-panel[hidden], #route-tools[hidden] { display:none }
+
+/* Shared trail mastheads and compact navigation */
+.nav-logo img {flex:none}
+body footer {padding:1rem 0}
+footer .footer-content, footer .footer-bottom, footer .footer-section ul {
+ display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center;
+ gap:.5rem 1.2rem; margin:0; padding:0
+}
+footer .footer-content {margin-bottom:.65rem}
+footer .footer-bottom {padding-top:.65rem}
+footer .footer-section h3, footer .footer-section ul li, footer .footer-bottom p {margin:0}
+footer .footer-section h3 {font-size:1.1rem}
+footer .footer-section p, footer .footer-section:nth-child(2) h3 {display:none}
+body .hero, body .recipe-hero, body .planner-grid > header, body .articles-header,
+.fm-paper > h1, .prose-page h1 {
+ color:#fff; background:#143e34; border-bottom:5px solid #dfac65;
+}
+body .hero,.recipe-hero .recipe-hero-image,body .planner-grid > header,body .articles-header,.fm-paper > h1,.prose-page h1 {
+ background:linear-gradient(105deg,#0d332dfa,#173e32b8),url("images/alina-fedorchenko-8YbwaNCRexI-unsplash.jpg") center 54% / cover;
+}
+body .hero {height:auto; min-height:25rem; padding:8rem 1rem 4rem}
+body .hero-photo {opacity:.25}
+body .planner-grid > header, body .articles-header, .fm-paper > h1, .prose-page h1 {
+ border-radius:1rem; padding:clamp(1.4rem,5vw,3.25rem); text-align:left; margin-bottom:1rem
+}
+body .planner-grid > header :is(h1,p,a),body .articles-header :is(h1,p),body .hero :is(h1,p),
+.recipe-hero :is(.recipe-title,.recipe-subtitle) {color:white}
+body .recipe-hero,body .recipe-hero-image,body .recipe-hero-overlay {
+ position:relative; height:auto; min-height:0; inset:auto
+}
+body .recipe-hero-image > img {opacity:.32}
+body .recipe-hero-overlay {padding:8rem 0 3rem; background:linear-gradient(100deg,#10382fe6,#10382f55)}
+body .recipe-hero-content {text-align:left; max-width:52rem}
+body .recipe-hero .recipe-title,body .articles-header h1,body .planner-grid header h1 {
+ font-size:clamp(2rem,4vw,3.5rem); line-height:1.1; letter-spacing:-.025em; margin:0 0 1rem
+}
+.article-template .recipe-hero-content:before {content:"FEATHERMEALS   /   FIELD NOTES";display:block;letter-spacing:.16em;color:#ffe1a6;font-weight:bold;margin-bottom:1rem;font-size:.78rem}
+.related-card img,.gear-card img {width:100%;height:10rem;object-fit:cover;border-radius:.6rem;margin-bottom:.75rem}
+.ingredient-guide:has(.guide-search) {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(13rem,100%),1fr));gap:.8rem}
+.ingredient-guide:has(.guide-search)>:not(section) {grid-column:1/-1}
+.ingredient-guide section[data-search] {margin:0;padding:0;border-radius:.8rem;overflow:hidden}
+.ingredient-guide section[data-search] h2 {margin:0;font-size:1.1rem}
+.ingredient-guide section[data-search] a {display:block;padding:1.15rem;text-decoration:none;border-left:4px solid #cd9752}
+.ingredient-guide section[data-search] a:hover {background:#fff4e2}
+.ingredient-guide .fm-box table {display:block;overflow:auto}
+.updates-row,#updates {display:flex;flex-wrap:wrap;align-items:center;gap:.45rem .8rem;font-size:.88rem}
+.updates-row {justify-content:space-between;padding:.5rem 0 .85rem}
+#updates {flex:1 1 35rem;min-width:0}
+#updates input,#updates button {max-width:100%;padding:.55rem;border:0;border-radius:.4rem}
+#updates button {background:#ffda90;color:#173d32;font-weight:bold;cursor:pointer}
+#updates [role=status]:empty {display:none}
+@media print { .updates-row {display:none} }

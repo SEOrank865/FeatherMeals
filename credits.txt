@@ -1,0 +1,12 @@
+FeatherMeals illustration credits
+
+Font Awesome Free 6.5.2, © 2024 Fonticons, Inc.
+https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/sprites/solid.svg
+https://fontawesome.com/license/free
+Icons licensed under Creative Commons Attribution 4.0
+https://creativecommons.org/licenses/by/4.0/
+
+feather.svg and feather-share.png use feather-pointed, recolored and framed.
+Each field-ICON.svg uses the corresponding solid ICON, recolored and placed over an original mountain landscape.
+Article illustrations in display order — mountain-sun, egg, bowl-rice, drumstick-bite, bottle-droplet, cheese, weight-hanging, mug-hot
+Gear illustrations in display order — layer-group, weight-scale, bag-shopping, fire-burner, fire-flame-curved, kitchen-set, box-open, bag-shopping
