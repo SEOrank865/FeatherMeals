@@ -14,6 +14,7 @@
       "priority",
     ];
   let rows = [],
+    unread = [],
     editing = null;
   function validDate(s) {
     return (
@@ -53,11 +54,17 @@
       throw Error(
         "Duplicate ingredient and batch ID. Edit the existing batch.",
       );
-    localStorage.setItem(key, JSON.stringify(next));
+    localStorage.setItem(key, JSON.stringify(next.concat(unread)));
     rows = next;
     form.reset();
     render();
-    notice.textContent = msg;
+    notice.textContent = unread.length
+      ? msg +
+        " " +
+        (unread.length === 1
+          ? "One stored batch still could not be read."
+          : unread.length + " stored batches still could not be read.")
+      : msg;
   }
   function button(title, action) {
     const b = document.createElement("button");
@@ -152,8 +159,24 @@
     }
   };
   try {
-    rows = JSON.parse(localStorage.getItem(key) || "[]").map(normalize);
+    const stored = JSON.parse(localStorage.getItem(key) || "[]");
+    if (!Array.isArray(stored)) throw Error("Inventory is not a list of batches.");
+    rows = [];
+    unread = [];
+    stored.forEach((item) => {
+      try {
+        rows.push(normalize({ ...item }));
+      } catch {
+        unread.push(item);
+      }
+    });
     render();
+    if (unread.length)
+      notice.textContent =
+        unread.length === 1
+          ? "One stored batch could not be read. The other batches are still shown, and you can export them as a backup."
+          : unread.length +
+            " stored batches could not be read. The readable batches are still shown, and you can export them as a backup.";
   } catch {
     notice.textContent =
       "Cannot read this inventory. Check browser storage before continuing.";
