@@ -78,7 +78,9 @@ function showNotification(message, type = 'info') {
     notification.className = `notification notification-${type}`;
     notification.innerHTML = `
         <div class="notification-content">
-            <i class="fas ${type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle'}"></i>
+            ${type === 'error'
+                ? '<svg class="icon icon-exclamation-circle" viewBox="0 0 24 24" width="1em" height="1em" focusable="false" aria-hidden="true"><circle cx="12" cy="12" r="8.25"/><path d="M12 8v5"/><path d="M12 16h.01"/></svg>'
+                : '<svg class="icon icon-info-circle" viewBox="0 0 24 24" width="1em" height="1em" focusable="false" aria-hidden="true"><circle cx="12" cy="12" r="8.25"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg>'}
             <span>${message}</span>
         </div>
     `;

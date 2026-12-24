@@ -43,7 +43,7 @@
         '<footer>' +
         '<div class="footer-container"><div class="footer-content">' +
         '<div class="footer-section"><h3>FeatherMeals</h3>' +
-        '<p>Backcountry culinary. Real food, dried at home, eaten where the trail stops.</p></div>' +
+        '<p>Backcountry meals, made at home. Real food, dried at home, eaten where the trail stops.</p></div>' +
         '<div class="footer-section"><h3>Quick Links</h3><ul>' + items() + '<li><a href="' + href("pantry-meal-plan.html") + '">Free meal plan</a></li><li><a href="' + href("drying-guide.html") + '">Ingredient guide</a></li></ul></div>' +
         '</div><div class="updates-row"><form id="updates">' +
         '<label for="updates-email">Email for occasional FeatherMeals updates</label>' +
@@ -179,6 +179,9 @@ if (!window.fmRelated) {
         "article-hiking-in-large-groups.html": "images/pexels-20315033.jpg",
         "article-ultralight-backpacking.html": "images/pexels-14897550.jpg"
 };
+        function cardPhoto(src) {
+            return src.replace(/(\.[a-z]+)$/i, "-800$1");
+        }
         function pick(list, count) {
             const pool = list.filter(item => photos[item.href] && !location.pathname.endsWith("/"+item.href));
             const picks = [];
@@ -196,8 +199,10 @@ if (!window.fmRelated) {
                 const card = document.createElement("article");
                 card.className = "related-card";
                 const image = new Image();
-                image.src = photos[item.href];
+                image.src = cardPhoto(photos[item.href]);
                 image.alt = "";
+                image.loading = "lazy";
+                image.decoding = "async";
                 const title = document.createElement("h3");
                 title.textContent = item.name || item.title;
                 const link = document.createElement("a");

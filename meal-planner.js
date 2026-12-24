@@ -476,6 +476,21 @@
         return weightSummary(plan.days.flatMap(day => day.meals), metric);
     }
 
+    function dayBalance(mealCount, need, eaten, carried, gap) {
+        if (!mealCount) {
+            return {
+                text: "No meals added yet. Add a recipe or a custom meal to compare this day.",
+                className: "balance"
+            };
+        }
+        return {
+            text: need
+                ? "Planned " + Math.round(eaten).toLocaleString() + " kcal and " + carried + ". Balance " + (gap >= 0 ? "+" : "") + Math.round(gap).toLocaleString() + " kcal."
+                : "Planned " + Math.round(eaten).toLocaleString() + " kcal and " + carried + ". Fill in your body stats to compare.",
+            className: !need ? "balance" : gap < -100 ? "balance short" : gap > 100 ? "balance over" : "balance ok"
+        };
+    }
+
     function renderDays() {
         if (!daysEl) return;
         const profile = readProfile();
@@ -614,11 +629,8 @@
             card.append(el("details",{},[el("summary",{text:"Enter a custom meal"}),manual,
                 el("small",{text:"Use your label for one serving. Weight totals exclude meals without a weight."})]));
 
-            const balanceText = need
-                ? "Planned " + Math.round(eaten).toLocaleString() + " kcal and " + carried + ". Balance " + (gap >= 0 ? "+" : "") + Math.round(gap).toLocaleString() + " kcal."
-                : "Planned " + Math.round(eaten).toLocaleString() + " kcal and " + carried + ". Fill in your body stats to compare.";
-            const balanceClass = !need ? "balance" : gap < -100 ? "balance short" : gap > 100 ? "balance over" : "balance ok";
-            card.appendChild(el("p", { className: balanceClass, id: "day-" + index + "-balance", text: balanceText }));
+            const balanceState = dayBalance(day.meals.length, need, eaten, carried, gap);
+            card.appendChild(el("p", { className: balanceState.className, id: "day-" + index + "-balance", text: balanceState.text }));
             daysEl.appendChild(card);
         });
         daysEl.append(el("p", {id:"trip-weight", className:"balance", text:"Trip food weight: " + tripWeight()}));
@@ -669,10 +681,9 @@
         document.getElementById("trip-weight").textContent = "Trip food weight: " + tripWeight();
         const balance = document.getElementById("day-" + index + "-balance");
         if (!balance) return;
-        balance.textContent = need
-            ? "Planned " + Math.round(eaten).toLocaleString() + " kcal and " + carried + ". Balance " + (gap >= 0 ? "+" : "") + Math.round(gap).toLocaleString() + " kcal."
-            : "Planned " + Math.round(eaten).toLocaleString() + " kcal and " + carried + ". Fill in your body stats to compare.";
-        balance.className = !need ? "balance" : gap < -100 ? "balance short" : gap > 100 ? "balance over" : "balance ok";
+        const balanceState = dayBalance(day.meals.length, need, eaten, carried, gap);
+        balance.textContent = balanceState.text;
+        balance.className = balanceState.className;
         renderTripArticles();
     }
 
