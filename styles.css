@@ -2422,10 +2422,13 @@ body .articles-header p, .ingredient-guide .guide-heading p {
 .ingredient-guide .guide-heading a {color: white}
 .ingredient-guide .guide-heading .fm-kicker {color:#ffe1a6;margin-bottom:1rem}
 
+.meal-plan-table-wrap {
+    overflow-x: auto;
+    margin: 0.6rem 0 0.8rem;
+}
 .meal-plan-page .meal-plan-day table {
     width: 100%;
     border-collapse: collapse;
-    margin: 0.6rem 0 0.8rem;
     font-size: 0.95rem;
 }
 .meal-plan-page .meal-plan-day th,
@@ -2447,6 +2450,47 @@ body .articles-header p, .ingredient-guide .guide-heading p {
 .meal-plan-page .meal-plan-day tfoot td {
     font-weight: 700;
     border-bottom: 0;
+}
+@media (max-width: 640px) {
+    .meal-plan-table-wrap {
+        overflow-x: visible;
+    }
+    .meal-plan-page .meal-plan-day table,
+    .meal-plan-page .meal-plan-day tbody,
+    .meal-plan-page .meal-plan-day tfoot,
+    .meal-plan-page .meal-plan-day tr,
+    .meal-plan-page .meal-plan-day th,
+    .meal-plan-page .meal-plan-day td {
+        display: block;
+        width: 100%;
+    }
+    .meal-plan-page .meal-plan-day thead {
+        display: none;
+    }
+    .meal-plan-page .meal-plan-day tr {
+        border-bottom: 1px solid #bdcbbf;
+        padding: 0.55rem 0;
+    }
+    .meal-plan-page .meal-plan-day th,
+    .meal-plan-page .meal-plan-day td,
+    .meal-plan-page .meal-plan-day th:nth-child(2),
+    .meal-plan-page .meal-plan-day td:nth-child(2),
+    .meal-plan-page .meal-plan-day th:nth-child(3),
+    .meal-plan-page .meal-plan-day td:nth-child(3),
+    .meal-plan-page .meal-plan-day tfoot td {
+        text-align: left;
+        white-space: normal;
+        border-bottom: 0;
+        padding: 0.12rem 0;
+    }
+    .meal-plan-page .meal-plan-day td:nth-child(2)::before {
+        content: "Calories: ";
+        font-weight: 600;
+    }
+    .meal-plan-page .meal-plan-day td:nth-child(3)::before {
+        content: "Cost: ";
+        font-weight: 600;
+    }
 }
 .meal-plan-offer label {
     display: grid;
@@ -2470,8 +2514,17 @@ body .articles-header p, .ingredient-guide .guide-heading p {
     padding: 3.5rem 0;
     background: #f6f8f2;
 }
+.meal-plan-home .section-header {
+    margin-bottom: 1.4rem;
+}
 .meal-plan-home .about-copy {
-    max-width: 42rem;
+    max-width: 46rem;
+    margin: 0 auto;
+    text-align: center;
+}
+.meal-plan-home .about-copy p {
+    color: var(--text-light);
+    margin-bottom: 0.9rem;
 }
 .meal-plan-home .btn {
     margin-top: 0.4rem;
