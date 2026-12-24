@@ -61,7 +61,6 @@ def page(file, title, desc, body, schema):
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="styles.css">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" media="print" onload="this.media='all'">
 <script type="application/ld+json">{structured}</script>
 <meta name="twitter:image" content="https://seorank865.github.io/FeatherMeals/feather-share.png">
 </head>

@@ -1,4 +1,4 @@
-# FeatherMeals: Backcountry Culinary
+# FeatherMeals: Backcountry meals, made at home
 
 Static recipe site for backpackers. Plain HTML, CSS, and JavaScript, meant to be hosted on GitHub Pages.
 

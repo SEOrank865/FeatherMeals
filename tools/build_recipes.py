@@ -723,7 +723,7 @@ FOOTER = '<script src="site-chrome.js"></script>'
 def head(recipe: dict, stats: dict) -> str:
     per = stats["per"]
     url = f"{SITE}/{recipe['slug']}.html"
-    title = f"{recipe['title']} - FeatherMeals: Backcountry Culinary"
+    title = f"{recipe['title']} - FeatherMeals"
     desc = recipe["description"]
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -746,13 +746,30 @@ def head(recipe: dict, stats: dict) -> str:
     <meta name="twitter:image" content="{SITE}/feather-share.png">
     <link rel="stylesheet" href="fonts.css">
     <link rel="stylesheet" href="styles.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" media="print" onload="this.media='all'">
-    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"></noscript>
     <script type="application/ld+json">
 {json_ld(recipe, stats)}
     </script>
 </head>
 """
+
+
+ICON_PATHS = {
+    "clock": '<circle cx="12" cy="12" r="8.25"/><path d="M12 7.5V12l3.2 2"/>',
+    "weight": '<path d="M8.2 8.2h7.6l1.7 11.3H6.5L8.2 8.2z"/><path d="M9.4 8.2a2.6 2.6 0 1 1 5.2 0"/>',
+    "fire": '<path d="M12 3.5c1.8 2.4 2.2 4.2 1.4 6.1 1.7-.4 3.4.6 4.1 2.4.9 2.3-.1 5.1-2.4 6.4A6.4 6.4 0 0 1 5.6 16c-.8-2.2.1-4.5 1.8-5.7.4 1.6 1.5 2.5 2.7 2.6C9.4 10.4 10.2 7.4 12 3.5z"/>',
+    "signal": '<path d="M5 16.5v3"/><path d="M9.5 13v6.5"/><path d="M14 9.5V19.5"/><path d="M18.5 6v13.5"/>',
+    "utensils": '<path d="M8 3.5v7.2c0 1.3-.9 2.3-2 2.3S4 12 4 10.7V3.5"/><path d="M6 13v7.5"/><path d="M16.5 3.5c2.2 1.4 3.2 3.6 3.2 6.2 0 2.2-1.2 3.6-3.2 4.1V20.5"/>',
+    "mountain": '<path d="m3.5 18.5 6.2-10 3.1 4.6 2.1-2.8 5.6 8.2H3.5z"/>',
+    "balance-scale": '<path d="M12 4.5v15"/><path d="M7 19.5h10"/><path d="M5 8.5h14"/><path d="M5 8.5 2.8 14h4.4L5 8.5z"/><path d="M19 8.5 16.8 14h4.4L19 8.5z"/>',
+    "check": '<path d="M5 12.5 9.5 17 19 7.5"/>',
+}
+
+
+def icon(name: str) -> str:
+    return (
+        f'<svg class="icon icon-{name}" viewBox="0 0 24 24" width="1em" height="1em" '
+        f'focusable="false" aria-hidden="true">{ICON_PATHS[name]}</svg>'
+    )
 
 
 def steps_html(pairs) -> str:
@@ -777,7 +794,7 @@ def page(recipe: dict, stats: dict) -> str:
     highlights = []
     for title, text in recipe["highlights"]:
         highlights.append(
-            f'<div class="highlight-item"><i class="fas fa-check" aria-hidden="true"></i><div><strong>{e(title)}</strong><p>{e(text)}</p></div></div>'
+            f'<div class="highlight-item">{icon("check")}<div><strong>{e(title)}</strong><p>{e(text)}</p></div></div>'
         )
     tips = []
     for title, text in recipe["tips"]:
@@ -817,10 +834,10 @@ def page(recipe: dict, stats: dict) -> str:
                         <h1 class="recipe-title">{e(recipe['title'])}</h1>
                         <p class="recipe-subtitle">{e(recipe['subtitle'])}</p>
                         <div class="recipe-stats">
-                            <span><i class="fas fa-clock" aria-hidden="true"></i> {e(recipe['trail_label'])}</span>
-                            <span><i class="fas fa-weight" aria-hidden="true"></i> {per['packed']:.0f} g dry</span>
-                            <span><i class="fas fa-fire" aria-hidden="true"></i> {per['kcal']:.0f} cal</span>
-                            <span><i class="fas fa-signal" aria-hidden="true"></i> {e(recipe['difficulty'])}</span>
+                            <span>{icon("clock")} {e(recipe['trail_label'])}</span>
+                            <span>{icon("weight")} {per['packed']:.0f} g dry</span>
+                            <span>{icon("fire")} {per['kcal']:.0f} cal</span>
+                            <span>{icon("signal")} {e(recipe['difficulty'])}</span>
                         </div>
                         <p class="photo-caption">{e(recipe['caption'])}</p>
                     </div>
@@ -834,12 +851,12 @@ def page(recipe: dict, stats: dict) -> str:
                 <aside class="recipe-sidebar">
                     <div class="recipe-info-card">
                         <h2>Recipe Details</h2>
-                        <div class="info-item"><i class="fas fa-utensils" aria-hidden="true"></i><div><strong>Servings</strong><p>{e(recipe['yield'])}. Numbers in the sidebar are for one serving.</p></div></div>
-                        <div class="info-item"><i class="fas fa-clock" aria-hidden="true"></i><div><strong>Home prep</strong><p>{e(recipe['prep_label'])}, then {e(recipe['dry_label'])} of mostly unattended drying.</p></div></div>
-                        <div class="info-item"><i class="fas fa-mountain" aria-hidden="true"></i><div><strong>On trail</strong><p>{e(recipe['trail_label'])}</p></div></div>
-                        <div class="info-item"><i class="fas fa-weight" aria-hidden="true"></i><div><strong>Dry weight</strong><p>{per['packed']:.0f} g ({per['ounces']:.1f} oz) per serving</p></div></div>
-                        <div class="info-item"><i class="fas fa-fire" aria-hidden="true"></i><div><strong>Calories</strong><p>{per['kcal']:.0f} kcal per serving</p></div></div>
-                        <div class="info-item"><i class="fas fa-balance-scale" aria-hidden="true"></i><div><strong>Calories per ounce</strong><p>{per['kcal_per_oz']:.0f} kcal/oz</p></div></div>
+                        <div class="info-item">{icon("utensils")}<div><strong>Servings</strong><p>{e(recipe['yield'])}. Numbers in the sidebar are for one serving.</p></div></div>
+                        <div class="info-item">{icon("clock")}<div><strong>Home prep</strong><p>{e(recipe['prep_label'])}, then {e(recipe['dry_label'])} of mostly unattended drying.</p></div></div>
+                        <div class="info-item">{icon("mountain")}<div><strong>On trail</strong><p>{e(recipe['trail_label'])}</p></div></div>
+                        <div class="info-item">{icon("weight")}<div><strong>Dry weight</strong><p>{per['packed']:.0f} g ({per['ounces']:.1f} oz) per serving</p></div></div>
+                        <div class="info-item">{icon("fire")}<div><strong>Calories</strong><p>{per['kcal']:.0f} kcal per serving</p></div></div>
+                        <div class="info-item">{icon("balance-scale")}<div><strong>Calories per ounce</strong><p>{per['kcal_per_oz']:.0f} kcal/oz</p></div></div>
                     </div>
                     <div class="recipe-info-card">
                         <h2>Per serving</h2>

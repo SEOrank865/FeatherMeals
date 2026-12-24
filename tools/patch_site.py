@@ -118,12 +118,6 @@ def fonts(text: str) -> str:
             '    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
         )
         text = re.sub(r'(\s*<link[^>]+fonts\.googleapis\.com/css2)', "\n" + pre + r"\1", text, count=1)
-    fa = 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css'
-    text = text.replace(
-        '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">',
-        f'<link rel="stylesheet" href="{fa}" media="print" onload="this.media=\'all\'">\n'
-        f'    <noscript><link rel="stylesheet" href="{fa}"></noscript>',
-    )
     return text
 
 
