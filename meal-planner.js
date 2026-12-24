@@ -907,8 +907,16 @@
         host.appendChild(list);
     }
 
+    function tripDetailsEntered() {
+        try {
+            return Boolean(localStorage.getItem(STORAGE_PLAN));
+        } catch (err) {
+            return false;
+        }
+    }
+
     function tripArticlePicks() {
-        if (!guideArticles.length || !plan || !Array.isArray(plan.days)) return [];
+        if (!tripDetailsEntered() || !guideArticles.length || !plan || !Array.isArray(plan.days)) return [];
         const profile = readProfile();
         const days = plan.days;
         const dayCount = days.length;
