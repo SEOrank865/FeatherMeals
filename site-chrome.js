@@ -34,7 +34,7 @@
     var header = '' +
         '<nav class="navbar">' +
         '<div class="nav-container">' +
-        '<a class="nav-logo" href="' + home() + '"><img src="' + href("feather.svg") + '" width="36" height="36" alt=""><span>FeatherMeals</span></a>' +
+        '<a class="nav-logo" href="' + home() + '"><img src="' + href("feather-mark.svg") + '" width="36" height="36" alt=""><span>FeatherMeals</span></a>' +
         '<ul class="nav-menu">' + items() + '</ul>' +
         '<button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>' +
         '</div></nav>';
