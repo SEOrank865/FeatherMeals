@@ -1087,98 +1087,191 @@
     }
 
     function parseShare(hash) {
-      function check(ok) {
-        if (!ok) throw Error("Invalid, incomplete or oversized share link.");
+      function fail(message) {
+        throw Error(message);
       }
-      function num(n, min = 0, max = 1000000) {
-        check(Number.isFinite(n) && n >= min && n <= max);
+      function check(ok, message) {
+        if (!ok) fail(message);
+      }
+      function num(n, label, min, max) {
+        check(Number.isFinite(n), label + " is not a number.");
+        if (min != null && n < min)
+          fail(label + " must be at least " + min + ".");
+        if (max != null && n > max)
+          fail(label + " must be at most " + max + ".");
         return n;
       }
-      function list(a, max) {
-        check(Array.isArray(a) && a.length <= max);
+      function list(a, label) {
+        check(Array.isArray(a), label + " is missing or unreadable.");
         return a;
       }
-      function basis(v) {
-        check(v == null || ["raw", "cooked", "dehydrated"].includes(v));
+      function basis(v, label) {
+        check(
+          v == null || ["raw", "cooked", "dehydrated"].includes(v),
+          label + " is not a recognized ingredient form.",
+        );
         return v;
       }
-      check(hash.length <= 64000);
-      const data = JSON.parse(decodeURIComponent(hash.slice(5)));
-      check(data.kind === (builderForm ? "recipe" : "trip"));
-      const copies = list(data.recipes, 100).map(
-        ([name, servings, view, lines]) => {
+      check(
+        hash.length <= 64000,
+        "This share link is too long to open (over 64,000 characters).",
+      );
+      let data;
+      try {
+        data = JSON.parse(decodeURIComponent(hash.slice(5)));
+      } catch {
+        fail("This share link is incomplete or could not be decoded.");
+      }
+      check(
+        data && typeof data === "object",
+        "This share link is incomplete or could not be decoded.",
+      );
+      check(
+        data.kind === (builderForm ? "recipe" : "trip"),
+        builderForm
+          ? "This link is not a shared recipe."
+          : "This link is not a shared trip.",
+      );
+      const copies = list(data.recipes, "Shared recipes").map(
+        ([name, servings, view, lines], recipeIndex) => {
+          const recipeLabel = "Recipe " + (recipeIndex + 1);
           check(
-            typeof name === "string" &&
-              name.trim() &&
-              name.length <= 200 &&
-              list(lines, 200).length,
+            typeof name === "string" && name.trim() && name.length <= 200,
+            recipeLabel + " needs a name of 1 to 200 characters.",
+          );
+          check(
+            list(lines, recipeLabel + " ingredients").length,
+            recipeLabel + " has no ingredients.",
           );
           return {
             id: uid(),
             name,
-            servings: num(servings, 1, 10000),
-            view: basis(view),
+            servings: num(servings, recipeLabel + " servings", 1),
+            view: basis(view, recipeLabel + " form"),
             createdAt: new Date().toISOString(),
-            lines: lines.map(([ingredientId, grams, mode, v, legacyBasis]) => {
+            lines: lines.map(([ingredientId, grams, mode, v, legacyBasis], lineIndex) => {
+              const lineLabel =
+                recipeLabel + " ingredient " + (lineIndex + 1);
               check(
-                ingredients.some((f) => f.id === ingredientId) &&
-                  (mode == null || mode === "pack" || mode === "dry"),
+                ingredients.some((f) => f.id === ingredientId),
+                lineLabel + " is not in the ingredient library.",
+              );
+              check(
+                mode == null || mode === "pack" || mode === "dry",
+                lineLabel + " has an unrecognized packing mode.",
               );
               return {
                 ingredientId,
-                grams: num(grams, 0.001),
+                grams: num(grams, lineLabel + " grams", 0.001),
                 mode,
-                view: basis(v),
-                legacyBasis: basis(legacyBasis),
+                view: basis(v, lineLabel + " form"),
+                legacyBasis: basis(legacyBasis, lineLabel + " saved form"),
               };
             }),
           };
         },
       );
       if (builderForm) {
-        check(copies.length === 1);
+        check(copies.length === 1, "A recipe link must contain exactly one recipe.");
         return { copies };
       }
-      const people = num(data.people, 1, 12);
-      check(Number.isInteger(people) && list(data.days, 100).length);
-      const days = data.days.map(([miles, elevation, pack, temp, meals]) => ({
-        miles: num(miles),
-        elevation: num(elevation),
-        pack: num(pack),
-        temp: num(temp, -150, 180),
-        meals: list(meals, 100).map(([key, count]) => {
-          const servings = num(count, 0.25, 10000);
-          if (Array.isArray(key)) {
-            const [name,kcal,grams] = key;
-            check(typeof name==="string" && name.trim() && name.length<=150);
-            return {ref:"manual",name,kcal:num(kcal,1,100000),grams:grams == null ? null : num(grams,0,100000),servings,href:""};
-          }
-          if (typeof key === "string") {
-            check(siteRecipes.some((r) => r.id === key));
-            return { ...lookupMeal("site:" + key), ref: "site:" + key, servings };
-          }
-          check(Number.isInteger(key) && !!copies[key]);
-          const r = copies[key],
-            per = recipePerServing(r);
+      const people = num(data.people, "Group size", 1);
+      const days = list(data.days, "Trip days");
+      check(days.length, "This trip link has no days.");
+      return {
+        copies,
+        people,
+        days: days.map((day, dayIndex) => {
+          const dayLabel = "Day " + (dayIndex + 1);
+          check(
+            Array.isArray(day) && day.length >= 5,
+            dayLabel + " is incomplete.",
+          );
+          const [miles, elevation, pack, temp, meals] = day;
           return {
-            ref: "custom:" + r.id,
-            name: r.name,
-            grams: per.grams,
-            kcal: per.kcal,
-            href: "",
-            servings,
+            miles: num(miles, dayLabel + " miles"),
+            elevation: num(elevation, dayLabel + " elevation"),
+            pack: num(pack, dayLabel + " pack weight"),
+            temp: num(temp, dayLabel + " temperature"),
+            meals: list(meals, dayLabel + " meals").map((meal, mealIndex) => {
+              const mealLabel = dayLabel + " meal " + (mealIndex + 1);
+              check(
+                Array.isArray(meal) && meal.length >= 2,
+                mealLabel + " is incomplete.",
+              );
+              const [key, count] = meal;
+              const servings = num(count, mealLabel + " servings", 0.25);
+              if (Array.isArray(key)) {
+                const [name, kcal, grams] = key;
+                check(
+                  typeof name === "string" && name.trim() && name.length <= 150,
+                  mealLabel + " needs a name of 1 to 150 characters.",
+                );
+                return {
+                  ref: "manual",
+                  name,
+                  kcal: num(kcal, mealLabel + " calories", 1, 100000),
+                  grams:
+                    grams == null
+                      ? null
+                      : num(grams, mealLabel + " packed grams", 0, 100000),
+                  servings,
+                  href: "",
+                };
+              }
+              if (typeof key === "string") {
+                check(
+                  siteRecipes.some((r) => r.id === key),
+                  mealLabel + " refers to a recipe that is not on this site.",
+                );
+                return {
+                  ...lookupMeal("site:" + key),
+                  ref: "site:" + key,
+                  servings,
+                };
+              }
+              check(
+                Number.isInteger(key) && !!copies[key],
+                mealLabel + " refers to a shared recipe that is missing.",
+              );
+              const r = copies[key],
+                per = recipePerServing(r);
+              return {
+                ref: "custom:" + r.id,
+                name: r.name,
+                grams: per.grams,
+                kcal: per.kcal,
+                href: "",
+                servings,
+              };
+            }),
           };
         }),
-      }));
-      return { copies, days, people };
+      };
     }
 
     function setupSharing() {
       const trip = document.getElementById("share-trip");
       if (trip) trip.onclick = () => shareLink();
       if (!location.hash.startsWith("#fm1=")) return;
+      const shareFlag = "fm-share-recipes:" + location.hash;
+      const flagGet = () => {
+        try {
+          return sessionStorage.getItem(shareFlag) === "1";
+        } catch {
+          return false;
+        }
+      };
+      const flagSet = (on) => {
+        try {
+          if (on) sessionStorage.setItem(shareFlag, "1");
+          else sessionStorage.removeItem(shareFlag);
+        } catch {}
+      };
+      let recipesWrittenForShare = flagGet();
       try {
         const { copies, days, people } = parseShare(location.hash);
+        const showPreview = () => {
         showShare(
           days ? "Shared trip" : "Shared recipe",
           days
@@ -1227,8 +1320,7 @@
             }),
           ),
         );
-        panel.append(
-          el("button", {
+        const importButton = el("button", {
             type: "button",
             text: days
               ? "Replace my trip and add recipe copies"
@@ -1241,26 +1333,108 @@
                 )
               )
                 return;
-              customRecipes.push(...copies);
-              saveRecipes();
-              if (days) {
-                plan.days = days;
-                profileForm.elements.people.value = people;
-                savePlan();
+              const previousRecipes = customRecipes.slice();
+              const previousDays = plan.days;
+              const previousPeople = profileForm
+                ? profileForm.elements.people.value
+                : null;
+              const previousRecipesJson = localStorage.getItem(STORAGE_RECIPES);
+              const previousPlanJson = localStorage.getItem(STORAGE_PLAN);
+              const restoreValue = (storageKey, previous) => {
+                try {
+                  if (previous == null) localStorage.removeItem(storageKey);
+                  else localStorage.setItem(storageKey, previous);
+                  return localStorage.getItem(storageKey) === previous;
+                } catch {
+                  return false;
+                }
+              };
+              try {
+                if (!recipesWrittenForShare) {
+                  customRecipes = previousRecipes.concat(copies);
+                  saveRecipes();
+                  recipesWrittenForShare = copies.length > 0;
+                  if (recipesWrittenForShare) flagSet(true);
+                }
+                if (days) {
+                  plan.days = days;
+                  profileForm.elements.people.value = people;
+                  savePlan();
+                }
+                flagSet(false);
+                history.replaceState(null, "", location.pathname);
+                render();
+                showShare(
+                  "Saved on this device",
+                  days ? "Your trip is ready." : "See Your recipes below.",
+                );
+              } catch (err) {
+                const recipesUnchanged =
+                  localStorage.getItem(STORAGE_RECIPES) === previousRecipesJson;
+                const planUnchanged =
+                  !days || localStorage.getItem(STORAGE_PLAN) === previousPlanJson;
+                const recipesRestored = recipesUnchanged
+                  ? true
+                  : recipesWrittenForShare
+                    ? restoreValue(STORAGE_RECIPES, previousRecipesJson)
+                    : true;
+                const planRestored = planUnchanged
+                  ? true
+                  : days
+                    ? restoreValue(STORAGE_PLAN, previousPlanJson)
+                    : true;
+                if (recipesRestored) {
+                  customRecipes = previousRecipes;
+                  recipesWrittenForShare = false;
+                  flagSet(false);
+                } else {
+                  customRecipes = loadJson(STORAGE_RECIPES, previousRecipes);
+                  recipesWrittenForShare = true;
+                  flagSet(true);
+                }
+                if (planRestored) {
+                  plan.days = previousDays;
+                  if (profileForm && previousPeople != null)
+                    profileForm.elements.people.value = previousPeople;
+                } else if (days) {
+                  const storedPlan = loadJson(STORAGE_PLAN, null);
+                  if (storedPlan && Array.isArray(storedPlan.days))
+                    plan.days = storedPlan.days;
+                }
+                render();
+                if (recipesRestored && planRestored) {
+                  showShare(
+                    "Could not save this import",
+                    "Browser storage is full or unavailable. The shared recipes were not saved, and your trip was not replaced. Nothing from this link was kept, so you can retry after freeing space.",
+                  );
+                } else {
+                  showShare(
+                    "Could not finish this import",
+                    (recipesRestored
+                      ? "The shared recipes were not saved. "
+                      : "The shared recipes were saved on this device. ") +
+                      (days
+                        ? planRestored
+                          ? "Your trip was not replaced. "
+                          : "Your trip may have changed. "
+                        : "") +
+                      "Retrying will not add another copy of those recipes.",
+                  );
+                }
+                panel.append(importButton);
               }
-              history.replaceState(null, "", location.pathname);
-              render();
-              showShare(
-                "Saved on this device",
-                days ? "Your trip is ready." : "See Your recipes below.",
-              );
             },
-          }),
-        );
-      } catch {
+          });
+        panel.append(importButton);
+        };
+        showPreview();
+      } catch (err) {
         showShare(
           "Could not open this link",
-          "Check that the entire link was copied and the ingredient library loaded. Nothing was imported.",
+          (err && err.message
+            ? err.message + " "
+            : "Check that the entire link was copied and the ingredient library loaded. ") +
+            "Nothing was imported.",
         );
       }
     }
