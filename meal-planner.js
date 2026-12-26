@@ -2025,8 +2025,8 @@
             }
             if (!plan.draft) plan.draft = { servings: 1, lines: [] };
             if (plan.view !== "raw" && plan.view !== "cooked" && plan.view !== "dehydrated") plan.view = "dehydrated";
-            refreshSavedSiteMeals();
             applySavedProfile();
+            refreshSavedSiteMeals();
             setupSharing();
             if (daysEl) window.setupTrails?.(plan, blankDay, () => { savePlan(); render(); });
             render();
