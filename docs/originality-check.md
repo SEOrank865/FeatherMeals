@@ -9,7 +9,7 @@ Related pages do exist. People already dry salsa, warn that cream of coconut is 
 | Recipe | Exact query | What the search returned |
 | --- | --- | --- |
 | Chicken Burrito Bowl | "The salsa is dried into a sheet so you are not carrying a leaking jar" | Pages about drying salsa as a leather (Trail Cooking, Dehydrator Chef, The Purposeful Pantry, Small Boats). None use this sentence or the burrito-bowl method around it. |
-| Red Lentil Curry | "Do not use sweetened cream of coconut. That is a dessert product and it dries sticky." | Explainers on coconut milk versus cream of coconut (Kitchn, Epicurious, America's Test Kitchen). None are a dehydrated lentil curry, and none use this sentence. |
+| Lentil Curry | "Do not use sweetened cream of coconut. That is a dessert product and it dries sticky." | Explainers on coconut milk versus cream of coconut (Kitchn, Epicurious, America's Test Kitchen). None are a dehydrated lentil curry, and none use this sentence. |
 | Beef & Potato Hash | "Fattier beef looks juicy in the pan and then weeps in the dehydrator" | Jerky forum posts and lean-beef jerky notes. None use this sentence or this hash. |
 | Creamy Mushroom Pasta | "Pasta boiled to mush dries into tiles." | Pasta-science and overcooked-pasta explainers. None use this sentence or this dried mushroom pasta. |
 | Thai Peanut Noodles | "Peanut fat smeared on stiff noodles coats them and the middles stay raw." | Peanut-sauce technique notes about sauce seizing. None use this sentence or this cold-soak rice-noodle bag. |

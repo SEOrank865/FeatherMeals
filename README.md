@@ -27,7 +27,7 @@ Open http://127.0.0.1:8765/
 These were written for this site from USDA FoodData Central math. They have not been cooked and dried as a batch yet. Cook one serving, weigh the dry bag, and change the label if your weight is far from the printed one before you rely on it for a trip.
 
 - Chicken Burrito Bowl
-- Red Lentil Curry (the previous short version was replaced)
+- Lentil Curry (the previous short version was replaced)
 - Beef & Potato Hash
 - Creamy Mushroom Pasta
 - Thai Peanut Noodles

@@ -155,7 +155,7 @@ if (!window.fmRelated) {
         "creamy-mushroom-pasta.html": "images/neom-0SUho_B0nus-unsplash.jpg",
         "thai-peanut-noodles.html": "images/marissa-grootes-ck0i9Dnjtj0-unsplash.jpg",
         "egg-potato-scramble.html": "images/dariusz-sankowski-3OiYMgDKJ6k-unsplash.jpg",
-        "red-lentil-curry.html": "images/dan-edwards-KwnMOxpHLE4-unsplash.jpg",
+        "lentil-curry.html": "images/dan-edwards-KwnMOxpHLE4-unsplash.jpg",
         "power-oatmeal.html": "images/marissa-grootes-ck0i9Dnjtj0-unsplash.jpg",
         "coffee-cake.html": "images/marissa-grootes-ck0i9Dnjtj0-unsplash.jpg",
         "backcountry-egg-salad-wrap.html": "images/marissa-grootes-ck0i9Dnjtj0-unsplash.jpg",

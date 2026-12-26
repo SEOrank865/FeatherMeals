@@ -298,7 +298,9 @@
     }
 
     function siteMeal(m) {
-        return siteRecipes.find(r => r.href === m.href || 'site:'+r.id === m.ref);
+        const href = m.href === 'red-lentil-curry.html' ? 'lentil-curry.html' : m.href;
+        const ref = m.ref === 'site:red-lentil-curry' ? 'site:lentil-curry' : m.ref;
+        return siteRecipes.find(r => r.href === href || 'site:'+r.id === ref);
     }
     function usable(r) {
         return r && !r.draft && r.status !== 'draft' && r.grams > 0 && r.kcal > 0;
@@ -320,7 +322,7 @@
             'boneless skinless chicken breast':'Chicken breast', '93% lean ground beef':'Lean ground beef (93%)',
             'potato, skin on':'Potato', 'cheddar cheese':'Cheddar', 'ground cumin':'Cumin',
             'olive oil, packed separately':'Olive oil', 'instant white rice, dry':'Instant white rice',
-            'cooked black beans, no salt added':'Black beans', 'dry red lentils':'Red lentils',
+            'cooked black beans, no salt added':'Black beans', 'dry lentils':'Lentils', 'dry red lentils':'Lentils',
             'jarred salsa':'Salsa', 'unsweetened canned coconut milk':'Coconut milk (canned)',
             'tamari soy sauce':'Soy sauce (tamari)', 'dry rice noodles, the thin kind':'Rice noodles',
             'smooth peanut butter':'Peanut butter', 'nonfat dry milk':'Nonfat milk powder',
@@ -351,7 +353,7 @@
                 temp = '135°F';
             } else if (id) {
                 if (name==='Lean ground beef (93%)'||name==='Black beans'||(name==='Chicken breast' && id==='chicken-burrito-bowl')) temp='145°F';
-                else if (['Lime juice','Soy sauce (tamari)','Chicken breast','Red lentils','Coconut milk (canned)','Pasta','Salsa','Macaroni','Quinoa, dry grain (½ cup)'].includes(name)
+                else if (['Lime juice','Soy sauce (tamari)','Chicken breast','Lentils','Red lentils','Coconut milk (canned)','Pasta','Salsa','Macaroni','Quinoa, dry grain (½ cup)'].includes(name)
                     || (id==='chicken-burrito-bowl' && name==='Cheddar')) temp='135°F';
             }
             add(batches,temp+' · '+name,qty,unit);
@@ -448,7 +450,7 @@
     function lookupMeal(ref) {
         const [kind, id] = ref.split(":");
         if (kind === "site") {
-            const recipe = siteRecipes.find((item) => item.id === id);
+            const recipe = siteRecipes.find((item) => item.id === id || (id === "red-lentil-curry" && item.id === "lentil-curry"));
             if (!recipe) return null;
             return { name: recipe.name, kcal: recipe.kcal, grams: recipe.grams, href: recipe.href || "" };
         }
@@ -1232,7 +1234,7 @@
               }
               if (typeof key === "string") {
                 check(
-                  siteRecipes.some((r) => r.id === key),
+                  siteRecipes.some((r) => r.id === key || (key === "red-lentil-curry" && r.id === "lentil-curry")),
                   mealLabel + " refers to a recipe that is not on this site.",
                 );
                 return {

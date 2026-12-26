@@ -162,7 +162,7 @@ RECIPES = [
         "shelf": "The dried chicken, rice, beans, vegetables, and salsa sheet keep for a few months in a mylar bag with an oxygen absorber, stored cool and dark. That is a planning estimate, not a lab test. The cheddar shortens it: two to three weeks in a pack that does not bake in a car, or swap in the same weight of freeze-dried cheddar for a longer trip. Keep the olive oil packet out of the bag until you pack for the hike.",
         "keywords": "dehydrated chicken burrito bowl, backpacking burrito, homemade freeze dried alternative",
         "related": [
-            ("red-lentil-curry.html", "Red Lentil Curry"),
+            ("lentil-curry.html", "Lentil Curry"),
             ("beef-potato-hash.html", "Beef & Potato Hash"),
             ("thai-peanut-noodles.html", "Thai Peanut Noodles"),
         ],
@@ -220,8 +220,8 @@ RECIPES = [
         ],
     },
     {
-        "slug": "red-lentil-curry",
-        "title": "Red Lentil Curry",
+        "slug": "lentil-curry",
+        "title": "Lentil Curry",
         "category": "Dinner",
         "cuisine": "Indian",
         "badges": ["Vegetarian", "Cold-soak friendly"],
@@ -230,7 +230,7 @@ RECIPES = [
         "image_h": 1067,
         "alt": "Landscape photo used as the curry page backdrop",
         "caption": "This photo is scenery, not the curry. Replace it with your pot once you have cooked the recipe.",
-        "description": "A vegetarian backpacking curry of red lentils cooked and dried at home, with instant rice and coconut milk dried into a spiced sheet so it reheats with one cup of water.",
+        "description": "A vegetarian backpacking curry of lentils cooked and dried at home, with instant rice and coconut milk dried into a spiced sheet so it reheats with 1¼ cups of water.",
         "subtitle": "A thick, coconut-scented lentil pot for cold camps. The coconut is dried from the can, not scooped from a jar of sweetened cream.",
         "yield": "2 servings",
         "prep_iso": "PT40M",
@@ -243,25 +243,25 @@ RECIPES = [
         "diet": "https://schema.org/VegetarianDiet",
         "water_ml": 300,
         "water_text": "1¼ cups (300 ml) boiling water per serving",
-        "cold_soak": "This one will cold-soak. Stir in 1¼ cups of cool water per serving, wait 30 minutes, stir again, and give it another 15 if the lentils still have a raw dot in the center. It will not be as silky as the hot version.",
+        "cold_soak": "This one will cold-soak if the lentils were cooked fully at home. Stir in 1¼ cups of cool water per serving, wait 30 minutes, stir again, and give split red or yellow lentils another 15 if they still have a raw dot in the center. Whole green or brown lentils often need a longer soak, closer to an hour, and they will not soften if they went into the dryer undercooked. It will not be as silky as the hot version.",
         "shelf": "Without cheese or fresh oil, this is the keeper of the set. Sealed in mylar with an oxygen absorber and kept cool, plan on several months. A zip bag in a cupboard is a few weeks. Check the coconut sheet: if it smells like old oil, compost it.",
-        "keywords": "dehydrated red lentil curry, vegetarian backpacking dinner, coconut lentil trail meal",
+        "keywords": "dehydrated lentil curry, vegetarian backpacking dinner, coconut lentil trail meal, green lentils, brown lentils, red lentils",
         "related": [
             ("chicken-burrito-bowl.html", "Chicken Burrito Bowl"),
             ("thai-peanut-noodles.html", "Thai Peanut Noodles"),
             ("creamy-mushroom-pasta.html", "Creamy Mushroom Pasta"),
         ],
         "about": [
-            "Red lentils are the backpacker's friend because they are already split. Cook them, dry them, and they come back in the time it takes to pull your shoes off. The body of the sauce is a thin sheet of canned coconut milk dried with the curry spices, so you are not depending on a mystery tub of coconut milk powder.",
+            "Use the lentils you already buy. Split red or yellow lentils cook faster, about 15–20 minutes, and slump into a creamier, thicker curry. Whole green or brown lentils take longer, about 25–35 minutes, and hold their shape for a heartier bowl. Either way, cook them fully at home before you dry them. The body of the sauce is a thin sheet of canned coconut milk dried with the curry spices, so you are not depending on a mystery tub of coconut milk powder.",
             "There is a little instant rice in the bag for bulk. Leave it out if you want a stricter dal and you do not mind a hungrier hour later.",
         ],
         "highlights": [
             ("Coconut from the can", "Dried into a sheet so the fat is real coconut, measured."),
             ("No meat to babysit", "Vegetable drying temperature is enough."),
-            ("Hot water or a cold soak", "The lentils are already cooked once at home."),
+            ("Hot water or a cold soak", "The lentils are already cooked once at home. Whole lentils need to be fully tender before they dry."),
         ],
         "ingredients": [
-            line("lentils", 80, "dry", "Dry red lentils", "about ⅓ cup plus a spoon"),
+            line("lentils", 80, "dry", "Dry lentils", "your choice of red, yellow, green, or brown; about ⅓ cup plus a spoon"),
             line("rice_instant", 45, "pack", "Instant white rice, dry", "about ¼ cup"),
             line("coconut", 70, "dry", "Unsweetened canned coconut milk", "about ¼ cup plus a spoon"),
             line("carrot", 40, "dry", "Carrot", "a small carrot, sliced thin"),
@@ -273,10 +273,10 @@ RECIPES = [
             line("salt", 1.4, "pack", "Salt", "about ¼ teaspoon"),
         ],
         "home_steps": [
-            ("Simmer the lentils", "Rinse the lentils until the water runs mostly clear. Cover them with plenty of unsalted water and simmer until they slump and a rubbed lentil has no chalky center, about 8–12 minutes. They should not be a smooth puree. Drain them well."),
+            ("Simmer the lentils", "Rinse the lentils until the water runs mostly clear. Cover them with plenty of unsalted water. Split red or yellow lentils usually need 15–20 minutes; cook them until they slump and thicken the pot, without turning them into a smooth puree. Whole green or brown lentils usually need 25–35 minutes; cook them until a lentil mashes easily and has no chalky or pale center. Whole lentils that are only half-cooked stay hard after drying and come back poorly on trail. Drain them well."),
             ("Cook the coconut down to a paintable sauce", "Stir the coconut milk with the curry powder, cumin, garlic powder, and chili in a small pan. Simmer 3–4 minutes until it is a thick paste you can spread. Do not use sweetened cream of coconut. That is a dessert product and it dries sticky."),
             ("Load the trays", "Spread the lentils, the coconut paste, the thin carrot coins, and the onion so nothing is stacked. The coconut paste wants a liner or it will drip through the mesh."),
-            ("Dry and test", "Set the dehydrator to 135°F (57°C). The coconut sheet is done when it flexes once and then cracks, often around 6 hours. Lentils are done when a cooled spoonful rattles, not clumps, and a crushed lentil is dry in the middle. Onions and carrots should snap. Give the batch 6–8 hours and rotate trays if your machine has a hot spot."),
+            ("Dry and test", "Set the dehydrator to 135°F (57°C). The coconut sheet is done when it flexes once and then cracks, often around 6 hours. Lentils are done when a cooled spoonful rattles, not clumps, and a crushed lentil is dry in the middle. Whole green or brown lentils need that same test: a cooled lentil that still feels dense in the middle is not ready for the bag. Onions and carrots should snap. Give the batch 6–8 hours and rotate trays if your machine has a hot spot."),
             ("Bag it", "Break the coconut sheet into chips so it does not land as one chewy tile. Mix lentils, coconut chips, vegetables, instant rice, and salt. One bag per serving. The rice stays raw and dry; do not cook it first or you will dry it twice for no gain."),
         ],
         "pack_steps": [
@@ -285,16 +285,16 @@ RECIPES = [
         ],
         "trail_steps": [
             ("Pour and stir", "Add 1¼ cups (300 ml) of boiling water per serving. Stir so the coconut chips are not stuck to the bottom in a lump."),
-            ("Rest", "Cover 10–12 minutes. Stir once halfway. The curry should look thick, not like soup and not like damp gravel."),
+            ("Rest", "Cover 10–12 minutes. Stir once halfway. Split red or yellow lentils usually thicken in that window. Whole green or brown lentils may want 3 more minutes; they should be tender, not chalky. The curry should look thick, not like soup and not like damp gravel."),
             ("Fix the texture", "Too thick: a spoon of water. Too thin: wait three more minutes with the lid off. Salt only after that. Cold-soak directions are in the note under the steps."),
         ],
         "tips": [
-            ("Red lentils, not brown", "Brown lentils stay pebbles unless you give them a much longer second soak. This recipe is written for the split red ones."),
+            ("Pick the lentil for the bowl you want", "Split red or yellow lentils cook in about 15–20 minutes and make a creamier, thicker curry. Whole green or brown lentils take about 25–35 minutes and keep more of their shape. Cook whole lentils until they mash under a spoon before you dry them, or they stay hard on trail."),
             ("Taste the curry powder at home", "A mild jar and a hot jar are not the same teaspoon. Cook one serving in your kitchen pot before you trust a week of bags."),
             ("A lime wedge is optional weight", "If you have a lemon or lime packet you already carry for water, a drop at the end wakes the coconut up."),
         ],
         "safety": [
-            "This pot has no meat and no fresh dairy. The risk is under-dried lentils that mold in the bag. If a cooled lentil bends or feels cool in the center, it is not done.",
+            "This pot has no meat and no fresh dairy. The risk is under-dried lentils that mold in the bag. If a cooled lentil bends or feels cool in the center, it is not done. Whole green or brown lentils also have to be fully tender before drying; a firm center will not finish cooking in the dehydrator or in a short trail soak.",
             "Coconut milk is high in fat. Fat does not mold the way wet vegetables do, but it does go stale. Smell the sheet before a long trip.",
             "Use unsweetened canned coconut milk. Sweetened cream of coconut is a different food and will not match these numbers.",
             "Cold-soaked or hot, boil or treat the water first if the source is not one you already trust to drink.",
@@ -410,7 +410,7 @@ RECIPES = [
         "keywords": "dehydrated mushroom pasta, backpacking creamy pasta, milk powder trail dinner",
         "related": [
             ("thai-peanut-noodles.html", "Thai Peanut Noodles"),
-            ("red-lentil-curry.html", "Red Lentil Curry"),
+            ("lentil-curry.html", "Lentil Curry"),
             ("chicken-burrito-bowl.html", "Chicken Burrito Bowl"),
         ],
         "about": [
@@ -487,7 +487,7 @@ RECIPES = [
         "shelf": "The dried noodles and vegetables keep well. Peanut butter is half oil. In the same bag it perfumes everything and ages faster, so the paste lives in a small leakproof tube or jar you finish over a couple of weeks. The dried tamari-lime sheet can stay with the noodles for a few months in mylar.",
         "keywords": "dehydrated thai peanut noodles, cold soak backpacking noodles, peanut sauce trail dinner",
         "related": [
-            ("red-lentil-curry.html", "Red Lentil Curry"),
+            ("lentil-curry.html", "Lentil Curry"),
             ("creamy-mushroom-pasta.html", "Creamy Mushroom Pasta"),
             ("chicken-burrito-bowl.html", "Chicken Burrito Bowl"),
         ],
