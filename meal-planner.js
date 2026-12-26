@@ -302,6 +302,25 @@
         const ref = m.ref === 'site:red-lentil-curry' ? 'site:lentil-curry' : m.ref;
         return siteRecipes.find(r => r.href === href || 'site:'+r.id === ref);
     }
+    function refreshSavedSiteMeals() {
+        if (!plan || !Array.isArray(plan.days)) return;
+        let changed = false;
+        plan.days.forEach((day) => {
+            (day.meals || []).forEach((meal) => {
+                const recipe = siteMeal(meal);
+                if (!recipe) return;
+                const href = recipe.href || "";
+                const ref = "site:" + recipe.id;
+                if (meal.name !== recipe.name || meal.href !== href || meal.ref !== ref) {
+                    meal.name = recipe.name;
+                    meal.href = href;
+                    meal.ref = ref;
+                    changed = true;
+                }
+            });
+        });
+        if (changed) savePlan();
+    }
     function usable(r) {
         return r && !r.draft && r.status !== 'draft' && r.grams > 0 && r.kcal > 0;
     }
@@ -2006,6 +2025,7 @@
             }
             if (!plan.draft) plan.draft = { servings: 1, lines: [] };
             if (plan.view !== "raw" && plan.view !== "cooked" && plan.view !== "dehydrated") plan.view = "dehydrated";
+            refreshSavedSiteMeals();
             applySavedProfile();
             setupSharing();
             if (daysEl) window.setupTrails?.(plan, blankDay, () => { savePlan(); render(); });
