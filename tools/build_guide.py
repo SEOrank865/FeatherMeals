@@ -1,6 +1,7 @@
 """Run python tools/build_guide.py after editing the recipe catalog or guide notes."""
 
 import json
+from packing_advice import advice
 import re
 import html
 from pathlib import Path
@@ -118,12 +119,14 @@ for f in sorted(foods, key=lambda x: (x["id"] not in veg, x["name"])):
             extra = f"<p>The builder counts {sample} g of {esc(name.lower())} as {sample} g in the bag. Add any packaging separately. Follow the label for storage and preparation.</p>"
         else:
             extra = f'<p>The values here use the {esc(f["basis"])} ingredient. If you choose a commercial dried substitute, use its package values. A weight estimate alone cannot establish a safe home drying method.</p>'
-    if k == "chicken_raw":
-        body = '<p>Weigh the trimmed breast raw. For home preparation follow the chicken article. Cook poultry to 165°F internally before drying. Once cooked, shred the meat evenly and keep the dehydrator at 130 to 140°F. The casserole uses 135°F for the shreds. There is no tested water ratio for these shreds here. Try a small portion at home and record how much hot water it takes to soften the center of the thickest pieces. The <a href="https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/meat-fish/jerky">USDA FSIS jerky guidance</a> explains the heating step. Its storage guidance does not establish a shelf life for a mixed meal.</p>'
-    if k == "cheddar":
-        body = '<p>For a snack, pack a piece of hard block cheddar and slice it as you go. Keep it cool. Shredded cheddar needs refrigeration and does not get the same storage guidance as a hard block.</p><p>For the burrito bowl, treat home-dried shreds as a short-trip food. Keep them refrigerated until departure and cold in transit. Drying does not establish a safe shelf life at room temperature. For a predictable dry mix, use commercial cheddar powder and recalculate from its label. See <a href="https://nchfp.uga.edu/how/dry/packaging-and-storing-dried-foods">NCHFP storage guidance</a> for general handling.</p>'
-    if k == "egg":
-        body += '<p><a href="https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/eggs/shell-eggs-farm-table">USDA FSIS egg handling guidance</a></p>'
+    if k in {"tomato","spinach","broccoli","zucchini","garlic_raw"}:
+        extra += sources
+    if k in {"salmon", "tuna", "chicken_pouch"}:
+        desc = f"Choosing a pouch or freeze-dried alternative for {name.lower()}."
+        body = "<p>Use the edible portion for nutrition and weigh the sealed pouch for your pack.</p>"
+    body += f"""<h2>What to pack</h2><p>{esc(advice(k, k in veg))}</p>
+<p>Check <a href="https://nchfp.uga.edu/how/dry/">NCHFP drying methods</a> for tested preparation and storage instructions. A dry texture alone cannot establish shelf life.
+See also <a href="https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/meat-fish/jerky">USDA meat drying guidance</a> and the <a href="https://www.fda.gov/food/buy-store-serve-safe-food/safe-food-handling">FDA safe handling guide</a>.</p>"""
     if not (root / (target + ".html")).exists():
         target = "article-plan-calories-and-weight"
     file = slug + ".html"

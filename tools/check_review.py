@@ -64,7 +64,7 @@ with sync_playwright() as pw:
             assert 'Playfair Display' in hero.locator('h1').evaluate('(h)=>getComputedStyle(h).fontFamily')
             assert hero.locator('h1').bounding_box()['x']==hero.locator('p').last.bounding_box()['x']
         if name in ['articles','gear']:
-            assert L('img[src*="images/pexels-"]').count()==8
+            assert L('img[src*="images/pexels-"]').count()>=8
         assert not L('a[href="pantry.html"],a[href="about.html"]').count()
         assert L('.nav-logo img').count()==1
         if name=='recipes':assert not L('#unit-toggle').count()

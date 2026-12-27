@@ -28,10 +28,10 @@ with sync_playwright() as pw:
     page.get_by_text('Share recipe',exact=True).click()
     recipe=L('#share-panel textarea').input_value()
     go('meal-planning')
-    L('[name=people]').fill('3')
-    L('#days select').first.select_option(index=0)
-    ref=L('#days select option[value^="custom:"]').first.get_attribute('value')
-    L('#days select').first.select_option(ref)
+    L('#add-hiker').click()
+    L('#add-hiker').click()
+    L('.meal-picker input').first.fill('Soup')
+    L('.meal-results button').filter(has_text='Soup & crème').first.click()
     L('.meal-add button').first.click()
     L('#share-trip').click()
     trip=L('#share-panel textarea').input_value()
@@ -46,18 +46,18 @@ with sync_playwright() as pw:
     guest.get_by_text('Save recipe copy').click()
     guest.goto(base+'meal-planning.html')
     guest.locator('#add-day').click()
-    guest.locator('#days select').nth(1).wait_for()
+    guest.locator('.meal-picker input').nth(1).wait_for()
     guest.goto(trip)
     guest.wait_for_load_state("networkidle")
     accept=guest.get_by_text('Replace my trip and add recipe copies')
     accept.wait_for()
-    assert guest.locator('#days select').count()==2
+    assert guest.locator('.meal-picker input').count()==2
     guest.once('dialog',lambda d:d.dismiss())
     accept.click()
-    assert guest.locator('#days select').count()==2
+    assert guest.locator('.meal-picker input').count()==2
     guest.once('dialog',lambda d:d.accept())
     accept.click()
-    assert guest.locator('#days select').count()==1 and guest.locator('[name=people]').input_value()=='3'
+    assert guest.locator('.meal-picker input').count()==1 and guest.locator('#profile-form fieldset').count()==3
     assert 'Soup & crème' in guest.locator('#days').inner_text()
     guest.goto(base+'recipe-builder.html#fm1=bad')
     guest.get_by_text('Could not open this link').wait_for()
