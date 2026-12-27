@@ -5,7 +5,13 @@
    and 10 kcal per 100 ft of gain scaled the same way, then a temperature factor.
 */
 (function () {
-    const dayNeed = window.featherDayNeed;
+    function dayNeed(profile, day) {
+        const needs = (profile.hikers || [profile]).map(h => window.featherDayNeed(h, day));
+        if (needs.some(n => !n)) return null;
+        const sum = key => needs.reduce((total, n) => total + n[key], 0);
+        return {bmr:sum("bmr"), maintenance:sum("maintenance"), group:sum("group"),
+            detail:needs.map((n,i) => "Hiker " + (i+1) + " · " + n.group.toLocaleString() + " kcal").join(", ")};
+    }
     const RESIDUAL = 0.05;
     const STORAGE_PLAN = "feathermeals-plan-v1";
     const STORAGE_RECIPES = "feathermeals-custom-recipes-v1";
@@ -57,16 +63,38 @@
         if (!profileForm) {
             return plan.profile || { sex: "female", age: 0, weightLb: 0, heightIn: 0, activity: "moderate", people: 1 };
         }
-        const data = new FormData(profileForm);
-        return {
-            sex: data.get("sex") || "female",
-            age: Number(data.get("age")) || 0,
-            weightLb: Number(data.get("weight")) || 0,
-            heightIn: Number(data.get("height")) || 0,
-            activity: data.get("activity") || "moderate",
-            people: Math.max(1, Number(data.get("people")) || 1)
-        };
+        const hikers = Array.from(profileForm.querySelectorAll("fieldset"), row => {
+            const f = row.elements;
+            return {sex:f.sex.value, age:+f.age.value, weightLb:+f.weight.value,
+                heightIn:+f.height.value, activity:f.activity.value, people:1};
+        });
+        return {...hikers[0], people:hikers.length, hikers};
     }
+
+    const addHiker = document.getElementById("add-hiker");
+    const template = profileForm?.querySelector("fieldset").cloneNode(true);
+    function setHikers(hikers) {
+        profileForm.querySelectorAll("fieldset").forEach(row => row.remove());
+        hikers.forEach((h,i) => {
+            const row = template.cloneNode(true);
+            row.querySelector("legend").textContent = "Hiker " + (i+1);
+            const fields = {sex:h.sex, age:h.age, weight:h.weightLb, height:h.heightIn, activity:h.activity};
+            for (const [key,value] of Object.entries(fields)) {
+                if (value != null) row.elements[key].value = value;
+            }
+            if (hikers.length > 1) row.append(el("button",{type:"button",text:"Remove hiker " + (i+1),onclick:()=>{
+                setHikers(readProfile().hikers.filter((_,j)=>j!==i));
+                profileForm.dispatchEvent(new Event("input"));
+            }}));
+            addHiker.before(row);
+        });
+        addHiker.disabled = hikers.length >= 12;
+    }
+    addHiker?.addEventListener("click",()=>{
+        setHikers([...readProfile().hikers, {}]);
+        profileForm.dispatchEvent(new Event("input"));
+        addHiker.previousElementSibling.elements.sex.focus();
+    });
 
     function packedGrams(food, grams, mode) {
         if (mode === "pack" || food.asIs) return grams;
@@ -282,12 +310,14 @@
             readout.appendChild(el("p", { text: "Add sex, age, weight, and height to see a calorie estimate." }));
             return;
         }
-        const {bmr: base, maintenance} = dayNeed(profile, {});
+        const total = dayNeed(profile, {});
+        if (!total) { readout.textContent="Complete each hiker’s details."; return; }
+        const {bmr: base, maintenance} = total;
         const peopleLabel = profile.people === 1 ? "1 person" : profile.people + " people";
         [
-            ["BMR", base + " kcal", "Mifflin-St Jeor, before activity or miles"],
-            ["Daily base", maintenance + " kcal", "BMR × activity. Hiking is added on each day."],
-            ["People", peopleLabel, "Each day multiplies that person's total by this count."]
+            ["Group BMR", base + " kcal", "Mifflin-St Jeor, before activity or miles"],
+            ["Group daily base", maintenance + " kcal", "BMR × activity. Hiking is added on each day."],
+            ["People", peopleLabel, "Totals include each hiker’s individual estimate."]
         ].forEach(([title, value, note]) => {
             readout.appendChild(el("div", {}, [
                 el("span", { text: title }),
@@ -314,7 +344,7 @@
     function packing(labels, saved) {
         const out = document.getElementById('fm-result');
         out.replaceChildren();
-        const groceries = new Map(), batches = new Map(), notes = new Set();
+        const groceries = new Map(), notes = new Set();
         const fmt = n => Number(n.toFixed(2));
         const aliases = {
             'boneless skinless chicken breast':'Chicken breast', '93% lean ground beef':'Lean ground beef (93%)',
@@ -323,7 +353,7 @@
             'cooked black beans, no salt added':'Black beans', 'dry red lentils':'Red lentils',
             'jarred salsa':'Salsa', 'unsweetened canned coconut milk':'Coconut milk (canned)',
             'tamari soy sauce':'Soy sauce (tamari)', 'dry rice noodles, the thin kind':'Rice noodles',
-            'smooth peanut butter':'Peanut butter', 'nonfat dry milk':'Nonfat milk powder',
+            'smooth peanut butter':'Peanut butter', 'nonfat dry milk':'Milk powder',
             'grated parmesan':'Parmesan', 'beef jerky, chopped':'Beef jerky', 'almonds, chopped':'Almonds',
             'small dry pasta (ditalini or stars)':'Pasta', 'chopped walnuts':'Walnuts', 'chopped dates':'Dates'
         };
@@ -345,16 +375,6 @@
             if (id==='egg-potato-scramble' && ['Large eggs','Cheddar'].includes(name)) {
                 notes.add('Check the egg and cheese methods separately before packing.');
             }
-            if (!dry) return;
-            let temp='Check method';
-            if (['Carrot','Onion','Potato','Green bell pepper','White mushrooms'].includes(name)) {
-                temp = '135°F';
-            } else if (id) {
-                if (name==='Lean ground beef (93%)'||name==='Black beans'||(name==='Chicken breast' && id==='chicken-burrito-bowl')) temp='145°F';
-                else if (['Lime juice','Soy sauce (tamari)','Chicken breast','Red lentils','Coconut milk (canned)','Pasta','Salsa','Macaroni','Quinoa, dry grain (½ cup)'].includes(name)
-                    || (id==='chicken-burrito-bowl' && name==='Cheddar')) temp='135°F';
-            }
-            add(batches,temp+' · '+name,qty,unit);
         }
         function custom(recipe,scale) {
             for (const line of recipe.lines) {
@@ -408,9 +428,6 @@
         if (!labels && groceries.size) {
             out.append(el('p',{text:'Buy these amounts before drying. Allow extra for trim. Estimates use edible weights, drained beans and the builder’s moisture model. Add volume and weight portions separately.'}));
             list('Shopping list',groceries);
-            list('Drying loads by setting and food',batches);
-            if (batches.size) out.append(el('p',{text:'Run each temperature group separately. Start with the longest drying food. Check each tray independently. Quantities are starting amounts, before prep.'}));
-            if (batches.size) out.append(el('p',{text:'Keep foods on separate trays. Follow each recipe for cooking, timing and doneness. Check method means no automatic setting. Skip home drying when a tested method is unavailable.'}),el('a',{href:'drying-guide.html',text:'Ingredient guide'}));
         }
         for(const text of notes) out.append(el('p',{text}));
         if (!out.children.length) {out.textContent=builderForm?'Add an ingredient first.':'Add a meal first.';return;}
@@ -430,6 +447,24 @@
     document.getElementById('fm-shop')?.addEventListener('click',()=>packing(false));
     document.getElementById('fm-label')?.addEventListener('click',()=>packing(true));
 
+    const thumbnails = {
+        "chicken-burrito-bowl.html": "images/dan-edwards-KwnMOxpHLE4-unsplash-800.jpg",
+        "thanksgiving-casserole.html": "images/photo-1557786372-6523bff1f99b-800.jpg",
+        "beef-potato-hash.html": "images/m-b-Tr-faG4v38w-unsplash-800.jpg",
+        "creamy-mushroom-pasta.html": "images/neom-0SUho_B0nus-unsplash-800.jpg",
+        "thai-peanut-noodles.html": "images/marissa-grootes-ck0i9Dnjtj0-unsplash-800.jpg",
+        "egg-potato-scramble.html": "images/dariusz-sankowski-3OiYMgDKJ6k-unsplash-800.jpg",
+        "red-lentil-curry.html": "images/dan-edwards-KwnMOxpHLE4-unsplash-800.jpg",
+        "power-oatmeal.html": "images/marissa-grootes-ck0i9Dnjtj0-unsplash-800.jpg",
+        "coffee-cake.html": "images/marissa-grootes-ck0i9Dnjtj0-unsplash-800.jpg",
+        "backcountry-egg-salad-wrap.html": "images/marissa-grootes-ck0i9Dnjtj0-unsplash-800.jpg",
+        "backcountry-wraps.html": "images/alina-fedorchenko-8YbwaNCRexI-unsplash-800.jpg",
+        "trail-mac-cheese.html": "images/dan-edwards-KwnMOxpHLE4-unsplash-800.jpg",
+        "trail-mix-energy-bites.html": "images/marissa-grootes-ck0i9Dnjtj0-unsplash-800.jpg",
+        "quinoa-breakfast-bowl.html": "images/alina-fedorchenko-8YbwaNCRexI-unsplash-800.jpg",
+        "southwest-zucchini-rice-bowl.html": "images/m-b-Tr-faG4v38w-unsplash-800.jpg",
+        "ridgeline-smoky-bbq-trail-sauce.html": "images/dariusz-sankowski-3OiYMgDKJ6k-unsplash-800.jpg"
+};
     function mealOptions() {
         const options = [el("option", { value: "", text: "Add a meal…" })];
         const groups = [
@@ -527,7 +562,7 @@
 
             const peopleLabel = profile.people === 1 ? "1 person" : profile.people + " people";
             const needText = need
-                ? "One person needs about " + need.one.toLocaleString() + " kcal (" + need.maintenance.toLocaleString() + " base + " + need.hike.toLocaleString() + " hiking). For " + peopleLabel + " with this profile: " + need.group.toLocaleString() + " kcal."
+                ? need.detail + ". Total for " + peopleLabel + " · " + need.group.toLocaleString() + " kcal."
                 : "Add sex, age, weight, and height to compare this day.";
             card.appendChild(el("p", { className: "hint", id: "day-" + index + "-need", text: needText }));
 
@@ -572,11 +607,9 @@
             const servings = el("input", { type: "number", value: "1", min: "0.25", step: "0.25", "aria-label": "Servings to add" });
             const search = el("input", {type:"search",placeholder:"Search meals or ingredients"});
             const results = el("div", {className:"meal-results"});
-            search.oninput = () => {
-                select.value = "";
+            const showMatches = () => {
                 results.replaceChildren();
                 const q = search.value.trim().toLowerCase();
-                if (!q) return;
                 for (const opt of select.options) {
                     if (!opt.value) continue;
                     const [kind,id] = opt.value.split(":");
@@ -584,14 +617,26 @@
                         : customRecipes.find(r=>r.id===id)?.lines.map(l=>findFood(l)?.name);
                     if (![opt.text,...(names||[])].join(" ").toLowerCase().includes(q)) continue;
                     const item = lookupMeal(opt.value);
-                    results.append(el("button",{type:"button",text:opt.text+" · "+Math.round(item.kcal)+" kcal",
+                    const photo = thumbnails[siteRecipes.find(r=>r.id===id)?.href];
+                    results.append(el("button",{type:"button",text:opt.text+" · "+Math.round(item.kcal)+" kcal · "+mealWeight({...item, servings:1}),
                         onclick:()=>{select.value=opt.value;search.value=opt.text;results.replaceChildren();}}));
-                    if (results.children.length === 8) break;
+                    if (photo) results.lastChild.prepend(el("img",{src:photo,alt:"",loading:"lazy"}));
                 }
                 if (!results.children.length) results.textContent="No matches. Enter a custom meal below.";
             };
-            select.onchange = () => { search.value = select.value ? select.selectedOptions[0].text : ""; results.replaceChildren(); };
-            const picker = el("div",{className:"meal-picker"},[field("Find a meal",search),results,select]);
+            const picker = el("div",{className:"meal-picker"},[field("Find a meal",search),results]);
+            search.oninput = () => { select.value=""; showMatches(); };
+            search.onfocus = search.onclick = showMatches;
+            picker.onfocusout = e => { if (!picker.contains(e.relatedTarget)) results.replaceChildren(); };
+            picker.onkeydown = e => {
+                if (e.key==="Escape") { search.focus(); results.replaceChildren(); }
+                if (e.key==="ArrowDown" || e.key==="ArrowUp") {
+                    e.preventDefault();
+                    if (!results.children.length) showMatches();
+                    const next = e.key==="ArrowDown" ? (e.target===search ? results.firstElementChild : e.target.nextElementSibling) : e.target.previousElementSibling;
+                    (next || search).focus();
+                }
+            };
             add.appendChild(picker);
             add.appendChild(field("Servings", servings));
             add.appendChild(el("button", {
@@ -671,7 +716,7 @@
         const needEl = document.getElementById("day-" + index + "-need");
         if (needEl) {
             needEl.textContent = need
-                ? "One person needs about " + need.one.toLocaleString() + " kcal (" + need.maintenance.toLocaleString() + " base + " + need.hike.toLocaleString() + " hiking). For " + peopleLabel + " with this profile: " + need.group.toLocaleString() + " kcal."
+                ? need.detail + ". Total for " + peopleLabel + " · " + need.group.toLocaleString() + " kcal."
                 : "Add sex, age, weight, and height to compare this day.";
         }
         day.meals.forEach((meal, mealIndex) => {
@@ -963,7 +1008,7 @@
         const days = plan.days.length;
         const people = Math.max(1, Number(readProfile().people) || 1);
         const miles = plan.days.reduce((sum, day) => sum + (Number(day.miles) || 0), 0);
-        host.appendChild(el("h2", { id: "trip-articles-heading", text: "Articles for this trip" }));
+        host.appendChild(el("h2", { id: "trip-articles-heading", text: "Helpful Hints for this Trip" }));
         host.appendChild(el("p", {
             className: "hint",
             text: days + (days === 1 ? " day" : " days") + ", " + miles + " miles total, " + people + (people === 1 ? " person" : " people") + ". These notes match the trip as it stands now."
@@ -1187,6 +1232,7 @@
         return { copies };
       }
       const people = num(data.people, "Group size", 1);
+      check(Number.isInteger(people) && people <= 12, "Choose between 1 and 12 hikers.");
       const days = list(data.days, "Trip days");
       check(days.length, "This trip link has no days.");
       return {
@@ -1347,7 +1393,7 @@
               const previousRecipes = customRecipes.slice();
               const previousDays = plan.days;
               const previousPeople = profileForm
-                ? profileForm.elements.people.value
+                ? readProfile().hikers
                 : null;
               const previousRecipesJson = localStorage.getItem(STORAGE_RECIPES);
               const previousPlanJson = localStorage.getItem(STORAGE_PLAN);
@@ -1369,7 +1415,7 @@
                 }
                 if (days) {
                   plan.days = days;
-                  profileForm.elements.people.value = people;
+                  setHikers(Array.from({length:people},(_,i)=>previousPeople[i] || {}));
                   savePlan();
                 }
                 flagSet(false);
@@ -1406,7 +1452,7 @@
                 if (planRestored) {
                   plan.days = previousDays;
                   if (profileForm && previousPeople != null)
-                    profileForm.elements.people.value = previousPeople;
+                    setHikers(previousPeople);
                 } else if (days) {
                   const storedPlan = loadJson(STORAGE_PLAN, null);
                   if (storedPlan && Array.isArray(storedPlan.days))
@@ -1679,7 +1725,7 @@
             ""
         ];
         if (profile && profile.age && profile.weightLb && profile.heightIn) {
-            blocks.push("Profile: " + profile.sex + ", age " + profile.age + ", " + profile.weightLb + " lb, " + profile.heightIn + " in, " + profile.activity + ", " + profile.people + " people");
+            profile.hikers.forEach((h,i)=>blocks.push("Hiker "+(i+1)+" · "+h.sex+", age "+h.age+", "+h.weightLb+" lb, "+h.heightIn+" in, "+h.activity));
             const sample = dayNeed(profile, plan.days[0] || blankDay());
             if (sample) blocks.push("BMR " + Math.round(sample.bmr) + " kcal. Daily base before hiking " + Math.round(sample.maintenance) + " kcal.");
         }
@@ -1933,18 +1979,8 @@
 
     function applySavedProfile() {
         if (!plan || !plan.profile || !profileForm) return;
-        const fields = {
-            sex: plan.profile.sex,
-            age: plan.profile.age,
-            weight: plan.profile.weightLb,
-            height: plan.profile.heightIn,
-            activity: plan.profile.activity,
-            people: plan.profile.people
-        };
-        Object.entries(fields).forEach(([name, value]) => {
-            const input = profileForm.elements[name];
-            if (input && value !== undefined && value !== null) input.value = value;
-        });
+        const p = plan.profile;
+        setHikers(p.hikers?.length ? p.hikers : Array(Math.min(12, Math.max(1, +p.people || 1))).fill(p));
     }
 
     function setLibraryStatus(message, retry) {

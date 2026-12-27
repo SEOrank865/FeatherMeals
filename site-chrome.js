@@ -44,7 +44,7 @@
         '<div class="footer-container"><div class="footer-content">' +
         '<div class="footer-section"><h3>FeatherMeals</h3>' +
         '<p>Backcountry meals, made at home. Real food, dried at home, eaten where the trail stops.</p></div>' +
-        '<div class="footer-section"><h3>Quick Links</h3><ul>' + items() + '<li><a href="' + href("pantry-meal-plan.html") + '">Free meal plan</a></li><li><a href="' + href("drying-guide.html") + '">Ingredient guide</a></li></ul></div>' +
+        '<div class="footer-section"><h3>Quick Links</h3><ul>' + items() + '<li><a href="' + "#meal-plan" + '">Free meal plan</a></li><li><a href="' + href("drying-guide.html") + '">Ingredient guide</a></li></ul></div>' +
         '</div><div class="updates-row"><form id="updates">' +
         '<label for="updates-email">Email for occasional FeatherMeals updates</label>' +
         '<input id="updates-email" type="email" autocomplete="email" required>' +
@@ -59,6 +59,7 @@
         document.write(header);
     } else {
         document.write(footer);
+        document.write('<script src="' + href("meal-plan-signup.js") + '"><\/script>');
         const form = document.getElementById("updates");
         form.addEventListener("submit", async event => {
             event.preventDefault();
