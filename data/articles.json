@@ -98,6 +98,33 @@
       "tags": [
         "ultralight"
       ]
+    },
+    {
+      "id": "water-treatment",
+      "title": "Where will you get water on the trail?",
+      "href": "article-water-treatment.html",
+      "blurb": "Plan where to refill and how to treat water for meals.",
+      "tags": [
+        "water-treatment"
+      ]
+    },
+    {
+      "id": "first-night-dinner",
+      "title": "Steak on the first night of a backpacking trip",
+      "href": "article-first-night-dinner.html",
+      "blurb": "Keep dinner cold on the way to your first campsite.",
+      "tags": [
+        "first-night-dinner"
+      ]
+    },
+    {
+      "id": "trail-meal-portions",
+      "title": "One pot or a bag for each hiker?",
+      "href": "article-trail-meal-portions.html",
+      "blurb": "Choose between a shared pot and individually packed portions.",
+      "tags": [
+        "trail-meal-portions"
+      ]
     }
   ]
 }

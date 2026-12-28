@@ -65,14 +65,16 @@
                 </div>`;
         document.body.append(offer);
         let shown = false;
-        function openPlan() {
+        function openPlan(fromLink = false) {
             try { shown ||= sessionStorage.getItem("fm-plan-shown") === "1"; } catch {}
-            if (shown) {
+            if (shown || fromLink) {
                 // Subsequent requests use the same form inline without a second popup.
                 offer.setAttribute("open","");
                 offer.style.position="static";
                 offer.scrollIntoView({block:"center"});
             } else {
+                offer.close();
+                offer.style.removeProperty("position");
                 offer.showModal();
                 shown = true;
                 try { sessionStorage.setItem("fm-plan-shown","1"); } catch {}
@@ -83,7 +85,7 @@
         document.querySelectorAll('a[href="#meal-plan"]').forEach(link => {
             link.onclick = event => { event.preventDefault(); openPlan(); };
         });
-        if (location.hash === "#meal-plan") openPlan();
+        if (location.hash === "#meal-plan") openPlan(true);
         var form = document.getElementById("meal-plan-signup");
         var panel = document.getElementById("meal-plan-download");
         if (!form || !panel) return;

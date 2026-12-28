@@ -520,3 +520,6 @@
 .meal-results:not(:empty) {position:absolute;top:100%;left:0;right:0;background:white;box-shadow:0 5px 18px #0002;max-height:min(18rem,45vh);overflow:auto;z-index:8}
 .meal-results button {display:flex;align-items:center;gap:.6rem}
 .meal-results img {width:46px;height:46px;object-fit:cover;border-radius:6px}
+@media (max-width: 600px) {
+    .meal-results:not(:empty) { position: static; max-height: 32vh; }
+}

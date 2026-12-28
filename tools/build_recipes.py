@@ -198,9 +198,6 @@ RECIPES = [
             ("Pack it so the dry parts stay dry", "For each serving, bag the rice, dried chicken, dried beans, dried vegetables, salsa broken into chips, spices, and salt. Put the cheddar in a small paper or parchment fold inside the bag if the trip is longer than a weekend, so any leftover oil does not soften the chicken. Tape a 1-teaspoon olive oil packet to the outside. Label the bag with the water amount."),
         ],
         "pack_steps": [
-            "One serving is one bag plus its oil packet. A two-serving cook is two bags in one pot if you want to share a spoon.",
-            "Write the water line on the bag before you leave the kitchen. On a cold morning you will not remember which dinner wanted a full cup.",
-            "The instant rice is still uncooked dry rice. It does not go through the dehydrator.",
         ],
         "trail_steps": [
             ("Add the water", "Boil 1 cup (240 ml) of water per serving. Stir the dry bag into the pot, or pour the water into the bag if you use a freezer-bag cozy. Add the oil."),

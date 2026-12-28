@@ -30,12 +30,13 @@ with sync_playwright() as pw:
     go('meal-planning')
     L('#add-hiker').click()
     L('#add-hiker').click()
+    L('[name=weight]').last.fill('201')
     L('.meal-picker input').first.fill('Soup')
     L('.meal-results button').filter(has_text='Soup & crème').first.click()
     L('.meal-add button').first.click()
     L('#share-trip').click()
     trip=L('#share-panel textarea').input_value()
-    assert 'weightLb' not in trip
+    assert 'weightLb' in trip and 'weightLb' not in recipe
     guest=browser.new_page()
     guest.set_default_timeout(4000)
     guest.route('**/*',lambda r:r.continue_() if r.request.url.startswith(base) else r.abort())
@@ -58,6 +59,7 @@ with sync_playwright() as pw:
     guest.once('dialog',lambda d:d.accept())
     accept.click()
     assert guest.locator('.meal-picker input').count()==1 and guest.locator('#profile-form fieldset').count()==3
+    assert guest.locator('[name=weight]').evaluate_all('rows => rows.map(r => r.value)') == ['140','140','201']
     assert 'Soup & crème' in guest.locator('#days').inner_text()
     guest.goto(base+'recipe-builder.html#fm1=bad')
     guest.get_by_text('Could not open this link').wait_for()

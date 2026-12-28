@@ -113,8 +113,11 @@ with sync_playwright() as pw:
     for name in ['beef-potato-hash','red-lentil-curry','chicken-burrito-bowl']:
         go(name)
         L('.fm-box summary').first.click()
+        assert L('.fm-box details strong').inner_text().startswith('1 serving')
         page.get_by_text('2×',exact=True).click()
-        assert '4 serving' in L('.fm-box details strong').inner_text()
+        if name=='chicken-burrito-bowl':
+            assert '280 g' in L('.fm-box details ul').inner_text()
+        assert '2 serving' in L('.fm-box details strong').inner_text()
     go('recipes')
     L('.recipe-filters input[type=search]').fill('burrito')
     assert L('.recipe-card:visible').count()==1
