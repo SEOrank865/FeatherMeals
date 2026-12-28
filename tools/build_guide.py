@@ -112,6 +112,11 @@ for f in sorted(foods, key=lambda x: (x["id"] not in veg, x["name"])):
     else:
         sample, intro, text, target = notes[k]
         slug = "ingredient-" + re.sub("[^a-z0-9]+", "-", name.lower()).strip("-")
+        # Keep existing indexed URLs when a builder label changes.
+        slug = {"milk": "ingredient-nonfat-milk-powder",
+                "chicken_pouch": "ingredient-canned-chicken",
+                "salmon": "ingredient-salmon-canned",
+                "tuna": "ingredient-tuna-canned-in-water"}.get(k, slug)
         title = name + " for backpacking"
         desc = intro
         body = f"<p>{esc(intro)}</p><p>{esc(text)}</p>"
@@ -122,7 +127,7 @@ for f in sorted(foods, key=lambda x: (x["id"] not in veg, x["name"])):
     if k in {"tomato","spinach","broccoli","zucchini","garlic_raw"}:
         extra += sources
     if k in {"salmon", "tuna", "chicken_pouch"}:
-        desc = f"Choosing a pouch or freeze-dried alternative for {name.lower()}."
+        desc = f"How to pack shelf-stable {name.lower()} and compare freeze-dried alternatives."
         body = "<p>Use the edible portion for nutrition and weigh the sealed pouch for your pack.</p>"
     body += f"""<h2>What to pack</h2><p>{esc(advice(k, k in veg))}</p>
 <p>Check <a href="https://nchfp.uga.edu/how/dry/">NCHFP drying methods</a> for tested preparation and storage instructions. A dry texture alone cannot establish shelf life.
