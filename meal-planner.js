@@ -328,7 +328,28 @@
     }
 
     function siteMeal(m) {
-        return siteRecipes.find(r => r.href === m.href || 'site:'+r.id === m.ref);
+        const href = m.href === 'red-lentil-curry.html' ? 'lentil-curry.html' : m.href;
+        const ref = m.ref === 'site:red-lentil-curry' ? 'site:lentil-curry' : m.ref;
+        return siteRecipes.find(r => r.href === href || 'site:'+r.id === ref);
+    }
+    function refreshSavedSiteMeals() {
+        if (!plan || !Array.isArray(plan.days)) return;
+        let changed = false;
+        plan.days.forEach((day) => {
+            (day.meals || []).forEach((meal) => {
+                const recipe = siteMeal(meal);
+                if (!recipe) return;
+                const href = recipe.href || "";
+                const ref = "site:" + recipe.id;
+                if (meal.name !== recipe.name || meal.href !== href || meal.ref !== ref) {
+                    meal.name = recipe.name;
+                    meal.href = href;
+                    meal.ref = ref;
+                    changed = true;
+                }
+            });
+        });
+        if (changed) savePlan();
     }
     function usable(r) {
         return r && !r.draft && r.status !== 'draft' && r.grams > 0 && r.kcal > 0;
@@ -350,7 +371,7 @@
             'boneless skinless chicken breast':'Chicken breast', '93% lean ground beef':'Lean ground beef (93%)',
             'potato, skin on':'Potato', 'cheddar cheese':'Cheddar', 'ground cumin':'Cumin',
             'olive oil, packed separately':'Olive oil', 'instant white rice, dry':'Instant white rice',
-            'cooked black beans, no salt added':'Black beans', 'dry red lentils':'Red lentils',
+            'cooked black beans, no salt added':'Black beans', 'dry lentils':'Lentils', 'dry red lentils':'Lentils',
             'jarred salsa':'Salsa', 'unsweetened canned coconut milk':'Coconut milk (canned)',
             'tamari soy sauce':'Soy sauce (tamari)', 'dry rice noodles, the thin kind':'Rice noodles',
             'smooth peanut butter':'Peanut butter', 'nonfat dry milk':'Milk powder',
@@ -484,7 +505,7 @@
     function lookupMeal(ref) {
         const [kind, id] = ref.split(":");
         if (kind === "site") {
-            const recipe = siteRecipes.find((item) => item.id === id);
+            const recipe = siteRecipes.find((item) => item.id === id || (id === "red-lentil-curry" && item.id === "lentil-curry"));
             if (!recipe) return null;
             return { name: recipe.name, kcal: recipe.kcal, grams: recipe.grams, href: recipe.href || "" };
         }
@@ -1321,7 +1342,7 @@
               }
               if (typeof key === "string") {
                 check(
-                  siteRecipes.some((r) => r.id === key),
+                  siteRecipes.some((r) => r.id === key || (key === "red-lentil-curry" && r.id === "lentil-curry")),
                   mealLabel + " refers to a recipe that is not on this site.",
                 );
                 return {
@@ -2086,6 +2107,7 @@
             if (!plan.draft) plan.draft = { servings: 1, lines: [] };
             if (plan.view !== "raw" && plan.view !== "cooked" && plan.view !== "dehydrated") plan.view = "dehydrated";
             applySavedProfile();
+            refreshSavedSiteMeals();
             setupSharing();
             if (daysEl) window.setupTrails?.(plan, blankDay, () => { savePlan(); render(); });
             render();

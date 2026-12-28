@@ -130,20 +130,20 @@
       "rest": "Cover 10–12 min"
     },
     {
-      "id": "red-lentil-curry",
-      "name": "Red Lentil Curry",
+      "id": "lentil-curry",
+      "name": "Lentil Curry",
       "category": "dinner",
       "kcal": 636,
       "grams": 156,
       "protein": 25.3,
       "fat": 17.7,
       "carb": 98.3,
-      "href": "red-lentil-curry.html",
+      "href": "lentil-curry.html",
       "source": "USDA per-serving totals in docs/nutrition-calculations.md",
       "method": "Hot soak",
       "items": [
         [
-          "Dry red lentils",
+          "Dry lentils",
           80,
           "g",
           true

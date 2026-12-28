@@ -46,13 +46,13 @@ One serving. Water on trail: 1 cup (240 ml) boiling water per serving.
 Worked example for the first dried or cooked row, so the formula is visible:
 - Chicken, breast, boneless, skinless, raw (FDC 2646170): kcal/100 g = 106.03. 140 g × 106.03 / 100 = 148.4 kcal. Bag weight = 140 × (1 − 74.78/100) / 0.95 = 37.2 g.
 
-## Red Lentil Curry
+## Lentil Curry
 
 One serving. Water on trail: 1¼ cups (300 ml) boiling water per serving.
 
 | Ingredient | FDC | Start g | Mode | Water % | Bag g | kcal | Protein g | Fat g | Carb g | Fiber g |
 | --- | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Dry red lentils | 174284 | 80.0 | dried to ~5% water | 7.82 | 77.6 | 286.4 | 19.13 | 1.74 | 50.48 | 8.64 |
+| Dry lentils | 174284 | 80.0 | dried to ~5% water | 7.82 | 77.6 | 286.4 | 19.13 | 1.74 | 50.48 | 8.64 |
 | Instant white rice, dry | 169709 | 45.0 | packed as-is | 8.38 | 45.0 | 171.1 | 3.52 | 0.42 | 37.04 | 0.85 |
 | Unsweetened canned coconut milk | 170173 | 70.0 | dried to ~5% water | 72.88 | 20.0 | 137.9 | 1.41 | 14.93 | 1.97 | 0.00 |
 | Carrot | 170393 | 40.0 | dried to ~5% water | 88.29 | 4.9 | 16.4 | 0.37 | 0.10 | 3.83 | 1.12 |
@@ -68,7 +68,7 @@ One serving. Water on trail: 1¼ cups (300 ml) boiling water per serving.
 - 115.5 kcal per ounce.
 
 Worked example for the first dried or cooked row, so the formula is visible:
-- Lentils, pink or red, raw (FDC 174284): kcal/100 g = 358.03. 80 g × 358.03 / 100 = 286.4 kcal. Bag weight = 80 × (1 − 7.82/100) / 0.95 = 77.6 g.
+- Lentils, pink or red, raw (FDC 174284): kcal/100 g = 358.03. 80 g × 358.03 / 100 = 286.4 kcal. Bag weight = 80 × (1 − 7.82/100) / 0.95 = 77.6 g. The recipe lets you choose red, yellow, green, or brown lentils; the printed serving stays on this red-lentil row so the 636 kcal total does not move.
 
 ## Beef & Potato Hash
 
