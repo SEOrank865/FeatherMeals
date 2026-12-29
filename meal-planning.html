@@ -32,14 +32,14 @@
         <div class="container planner-grid">
             <header>
                 <h1>Trip Planner</h1>
-                <p class="planner-lead">One profile, then each day: miles, climb, and the meals you will actually carry. The estimate uses body size, activity, and the hike. Pack extra food. Build your own recipes on the <a href="recipe-builder.html">Recipe Builder</a>. A free meal plan made with ingredients found in most pantries is on the <a href="pantry-meal-plan.html">free meal plan</a> page.</p>
+                <p class="planner-lead">Enter each hiker’s details, then plan each day’s miles, climb, and the meals you will actually carry. The estimate uses body size, activity, and the hike. Pack extra food. Build your own recipes on the <a href="recipe-builder.html">Recipe Builder</a>.</p>
             </header>
             <section id="share-panel" class="fm-box" hidden aria-live="polite"></section>
 
             <section class="planner-card" aria-labelledby="you-heading">
                 <h2 id="you-heading">Who is walking</h2>
                 <p class="hint">Activity is your day before the miles are added. Moderate is a useful start for a hiking trip. Pack weight starts at 30 lb and is added to body weight for the hiking calories.</p>
-                <form id="profile-form">
+                <form id="profile-form"><fieldset><legend>Hiker 1</legend>
                     <div class="field-row">
                         <label>Sex
                             <select name="sex">
@@ -65,17 +65,15 @@
                                 <option value="extra">Extra × 1.9</option>
                             </select>
                         </label>
-                        <label>People with this profile
-                            <input name="people" type="number" min="1" max="12" value="1">
-                        </label>
-                    </div>
+                    </div></fieldset>
+                    <button type="button" id="add-hiker">Add hiker</button>
                 </form>
                 <div id="readout" class="readout" aria-live="polite"></div>
             </section>
 
             <section class="fm-box">
                     <button type="button" id="share-trip">Share trip</button>
-                    <p>Includes days, group size, meals and their recipes. Body measurements and GPX coordinates stay off the link.</p>
+                    <p>Includes days, group size, meals and their recipes. Trip links include each hiker’s sex, age, weight, height and activity. Ask before sharing anyone’s details. GPS tracks stay off the link.</p>
                     <details id="trail" open><summary>Plan days on a map · GPX or named hike</summary></details>
                 </section>
                 <section aria-labelledby="days-heading">
@@ -85,8 +83,8 @@
                 </div>
                 <div id="days" class="planner-grid"></div>
                 <section id="trip-articles" class="fm-box recipe-guides" hidden aria-labelledby="trip-articles-heading"></section>
-                <section class="fm-box"><h2>Shopping and drying</h2>
- <button id="fm-shop" type="button">Shopping list and drying schedule</button><button id="fm-label" type="button">Make bag labels</button>
+                <section class="fm-box"><h2>Shopping List and Meal Labels</h2>
+ <button id="fm-shop" type="button">Shopping List</button><button id="fm-label" type="button">Make bag labels</button>
  <div id="fm-result" aria-live="polite"></div></section>
                 <div class="planner-actions">
                     <button id="download-plan-csv" class="btn btn-primary" type="button">Download trip plan (CSV)</button>

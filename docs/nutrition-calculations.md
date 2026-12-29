@@ -13,7 +13,7 @@ These are planning estimates for the recipes added or replaced in this change. T
 - Foods marked dried: packed grams = start grams × (1 − water%) / 0.95. The 0.95 is a 5% residual moisture target. Calories stay with the food; drying removes water, not the macros. Leaching into cooking water is not subtracted.
 - Foods marked packed as-is (instant rice, spices, oil, peanut butter, milk powder, Parmesan, dry rice noodles, brown sugar, stuffing mix, chicken gravy mix, instant potato flakes) are not dried further. Their bag weight is the weight you measure.
 - Lean ground beef is the exception. Nutrients use pan-broiled 93% lean beef, FDC 174753, on a cooked weight of 75% of the raw weight. That 75% is a planning yield so the calories follow the cooked meat after grease is blotted, not a guarantee your pan will hit it. Weigh the cooked beef and scale the row if you are far off. Dry weight uses the cooked meat's water percentage.
-- Each recipe page lists a two-serving batch. This file's tables are one serving. Double a row for the batch.
+- Each recipe page and its nutrition table use one serving. Multiply the starting weights by the number of servings you plan to pack.
 - Calories per ounce use 28.3495 g = 1 oz.
 
 Kitchen-test every recipe before publishing it as trail-ready. Dry times and finished weights move with the dehydrator, the humidity, and how thin the food is spread.
@@ -42,18 +42,17 @@ One serving. Water on trail: 1 cup (240 ml) boiling water per serving.
 
 - Dry weight: 174.7 g (6.16 oz).
 - 113.4 kcal per ounce.
-- Two-serving batch is double every start weight. Batch calories are about 1397 kcal if both servings are eaten.
 
 Worked example for the first dried or cooked row, so the formula is visible:
 - Chicken, breast, boneless, skinless, raw (FDC 2646170): kcal/100 g = 106.03. 140 g × 106.03 / 100 = 148.4 kcal. Bag weight = 140 × (1 − 74.78/100) / 0.95 = 37.2 g.
 
-## Red Lentil Curry
+## Lentil Curry
 
 One serving. Water on trail: 1¼ cups (300 ml) boiling water per serving.
 
 | Ingredient | FDC | Start g | Mode | Water % | Bag g | kcal | Protein g | Fat g | Carb g | Fiber g |
 | --- | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Dry red lentils | 174284 | 80.0 | dried to ~5% water | 7.82 | 77.6 | 286.4 | 19.13 | 1.74 | 50.48 | 8.64 |
+| Dry lentils | 174284 | 80.0 | dried to ~5% water | 7.82 | 77.6 | 286.4 | 19.13 | 1.74 | 50.48 | 8.64 |
 | Instant white rice, dry | 169709 | 45.0 | packed as-is | 8.38 | 45.0 | 171.1 | 3.52 | 0.42 | 37.04 | 0.85 |
 | Unsweetened canned coconut milk | 170173 | 70.0 | dried to ~5% water | 72.88 | 20.0 | 137.9 | 1.41 | 14.93 | 1.97 | 0.00 |
 | Carrot | 170393 | 40.0 | dried to ~5% water | 88.29 | 4.9 | 16.4 | 0.37 | 0.10 | 3.83 | 1.12 |
@@ -67,10 +66,9 @@ One serving. Water on trail: 1¼ cups (300 ml) boiling water per serving.
 
 - Dry weight: 156.2 g (5.51 oz).
 - 115.5 kcal per ounce.
-- Two-serving batch is double every start weight. Batch calories are about 1272 kcal if both servings are eaten.
 
 Worked example for the first dried or cooked row, so the formula is visible:
-- Lentils, pink or red, raw (FDC 174284): kcal/100 g = 358.03. 80 g × 358.03 / 100 = 286.4 kcal. Bag weight = 80 × (1 − 7.82/100) / 0.95 = 77.6 g.
+- Lentils, pink or red, raw (FDC 174284): kcal/100 g = 358.03. 80 g × 358.03 / 100 = 286.4 kcal. Bag weight = 80 × (1 − 7.82/100) / 0.95 = 77.6 g. The recipe lets you choose red, yellow, green, or brown lentils; the printed serving stays on this red-lentil row so the 636 kcal total does not move.
 
 ## Beef & Potato Hash
 
@@ -91,7 +89,6 @@ One serving. Water on trail: 1 cup plus 1 tablespoon (260 ml) boiling water per 
 
 - Dry weight: 109.1 g (3.85 oz).
 - 121.1 kcal per ounce.
-- Two-serving batch is double every start weight. Batch calories are about 932 kcal if both servings are eaten.
 
 Worked example for the first dried or cooked row, so the formula is visible:
 - Raw beef 170 g × 0.75 = 127.5 g cooked. kcal = 181.64 × 127.5 / 100 = 231.6. Bag weight = 127.5 × (1 − 65.29/100) / 0.95 = 46.6 g.
@@ -114,7 +111,6 @@ One serving. Water on trail: 1¼ cups (300 ml) boiling water per serving.
 
 - Dry weight: 143.9 g (5.08 oz).
 - 107.0 kcal per ounce.
-- Two-serving batch is double every start weight. Batch calories are about 1086 kcal if both servings are eaten.
 
 Worked example for the first dried or cooked row, so the formula is visible:
 - Pasta, dry, enriched (FDC 169736): kcal/100 g = 371.18. 100 g × 371.18 / 100 = 371.2 kcal. Bag weight = 100 × (1 − 9.90/100) / 0.95 = 94.8 g.
@@ -139,7 +135,6 @@ One serving. Water on trail: 1 cup (240 ml) water per serving.
 
 - Dry weight: 130.1 g (4.59 oz).
 - 117.4 kcal per ounce.
-- Two-serving batch is double every start weight. Batch calories are about 1077 kcal if both servings are eaten.
 
 Worked example for the first dried or cooked row, so the formula is visible:
 
@@ -162,7 +157,6 @@ One serving. Water on trail: 1 cup (240 ml) boiling water per serving.
 
 - Dry weight: 94.8 g (3.35 oz).
 - 130.3 kcal per ounce.
-- Two-serving batch is double every start weight. Batch calories are about 872 kcal if both servings are eaten.
 
 Worked example for the first dried or cooked row, so the formula is visible:
 - Egg, whole, raw, fresh (FDC 171287): kcal/100 g = 143.00. 150 g × 143.00 / 100 = 214.5 kcal. Bag weight = 150 × (1 − 76.15/100) / 0.95 = 37.7 g.
@@ -183,7 +177,6 @@ Only the chicken is dried. Stuffing mix, chicken gravy mix, and instant potato f
 
 - Dry weight: 159.2 g (5.61 oz).
 - 106.8 kcal per ounce.
-- Two-serving batch is double every start weight. Batch calories are about 1199 kcal if both servings are eaten.
 
 Worked example for the first dried row, and for one packed-as-is row, so both rules are visible:
 - Chicken, breast, boneless, skinless, raw (FDC 2646170): kcal/100 g = 106.034. 140 g × 106.034 / 100 = 148.4 kcal. Bag weight = 140 × (1 − 74.78/100) / 0.95 = 37.2 g.

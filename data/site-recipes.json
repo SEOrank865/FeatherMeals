@@ -35,7 +35,7 @@
           "Cheddar cheese",
           20,
           "g",
-          true
+          false
         ],
         [
           "Jarred salsa",
@@ -86,7 +86,7 @@
           false
         ]
       ],
-      "batch": 2,
+      "batch": 1,
       "water": "240 ml",
       "rest": "Cover 12–15 min"
     },
@@ -125,25 +125,25 @@
           "g"
         ]
       ],
-      "batch": 2,
+      "batch": 1,
       "water": "360 ml",
       "rest": "Cover 10–12 min"
     },
     {
-      "id": "red-lentil-curry",
-      "name": "Red Lentil Curry",
+      "id": "lentil-curry",
+      "name": "Lentil Curry",
       "category": "dinner",
       "kcal": 636,
       "grams": 156,
       "protein": 25.3,
       "fat": 17.7,
       "carb": 98.3,
-      "href": "red-lentil-curry.html",
+      "href": "lentil-curry.html",
       "source": "USDA per-serving totals in docs/nutrition-calculations.md",
       "method": "Hot soak",
       "items": [
         [
-          "Dry red lentils",
+          "Dry lentils",
           80,
           "g",
           true
@@ -203,7 +203,7 @@
           false
         ]
       ],
-      "batch": 2,
+      "batch": 1,
       "water": "300 ml",
       "rest": "Cover 10–12 min"
     },
@@ -275,7 +275,7 @@
           false
         ]
       ],
-      "batch": 2,
+      "batch": 1,
       "water": "260 ml",
       "rest": "Cover 15–18 min"
     },
@@ -305,7 +305,7 @@
           true
         ],
         [
-          "Nonfat dry milk",
+          "Milk powder",
           24,
           "g",
           false
@@ -341,7 +341,7 @@
           false
         ]
       ],
-      "batch": 2,
+      "batch": 1,
       "water": "300 ml",
       "rest": "Cover 10–12 min"
     },
@@ -356,7 +356,7 @@
       "carb": 84.3,
       "href": "thai-peanut-noodles.html",
       "source": "USDA per-serving totals in docs/nutrition-calculations.md",
-      "method": "Hot soak",
+      "method": "Hot or cold soak",
       "items": [
         [
           "Dry rice noodles, the thin kind",
@@ -419,9 +419,9 @@
           false
         ]
       ],
-      "batch": 2,
+      "batch": 1,
       "water": "240 ml",
-      "rest": "15 min hot, or 40 min cold"
+      "rest": "10–12 min hot, or 40 min cold"
     },
     {
       "id": "egg-potato-scramble",
@@ -489,7 +489,7 @@
           false
         ]
       ],
-      "batch": 2,
+      "batch": 1,
       "water": "240 ml",
       "rest": "Cover 10–12 min"
     },
@@ -501,7 +501,7 @@
       "grams": 165,
       "href": "power-oatmeal.html",
       "source": "Calories and weight as published on the Power Oatmeal page. Not recomputed from the ingredient library.",
-      "method": "Hot soak",
+      "method": "Hot or cold soak",
       "items": [
         [
           "Quick oats",
@@ -514,7 +514,7 @@
           "ml"
         ],
         [
-          "Whole milk powder",
+          "Milk powder",
           30.0,
           "ml"
         ],
@@ -556,7 +556,7 @@
       ],
       "batch": 1,
       "water": "240 ml",
-      "rest": "4–5 min"
+      "rest": "4–5 min hot or 20–30 min cold"
     },
     {
       "id": "backcountry-wraps",
@@ -635,7 +635,7 @@
           "ml"
         ],
         [
-          "Whole milk powder",
+          "Milk powder",
           30.0,
           "ml"
         ],
@@ -667,7 +667,7 @@
       ],
       "batch": 1,
       "water": "300 ml",
-      "rest": "6–8 min"
+      "rest": "6–8 min + 2 min for sauce"
     },
     {
       "id": "quinoa-breakfast-bowl",
@@ -761,7 +761,7 @@
           "ml"
         ],
         [
-          "Powdered milk",
+          "Milk powder",
           7.5,
           "ml"
         ],
@@ -889,6 +889,71 @@
       "batch": 8,
       "water": "None",
       "rest": "Ready to eat"
+    },
+    {
+      "id": "backcountry-egg-salad-wrap",
+      "name": "Backcountry Egg Salad Wrap",
+      "category": "lunch",
+      "kcal": 560,
+      "grams": 113,
+      "href": "backcountry-egg-salad-wrap.html",
+      "source": "About 560 kcal and 4 oz for one serving of filling with mayo. Count tortillas or crackers separately.",
+      "method": "Cold soak",
+      "items": [
+        [
+          "Eggs",
+          4,
+          "large"
+        ],
+        [
+          "Pickle relish, drained",
+          30,
+          "ml"
+        ],
+        [
+          "Celery flakes",
+          30,
+          "ml"
+        ],
+        [
+          "Dried onion flakes",
+          10,
+          "ml"
+        ],
+        [
+          "Mustard powder",
+          5,
+          "ml"
+        ],
+        [
+          "Salt",
+          2.5,
+          "ml"
+        ],
+        [
+          "Black pepper",
+          2.5,
+          "ml"
+        ],
+        [
+          "Dried dill (optional)",
+          2.5,
+          "ml"
+        ],
+        [
+          "Mayonnaise",
+          2,
+          "packets"
+        ],
+        [
+          "Tortillas or crackers (separate)",
+          0,
+          "check recipe"
+        ]
+      ],
+      "batch": 1,
+      "water": "¼ cup (60 ml)",
+      "rest": "5–8 min"
     }
   ]
 }

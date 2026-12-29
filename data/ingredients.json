@@ -131,7 +131,7 @@
     },
     {
       "id": "milk",
-      "name": "Nonfat milk powder",
+      "name": "Milk powder",
       "usdaName": "Milk, dry, nonfat, instant, with added vitamin A and vitamin D",
       "fdcId": 171272,
       "category": "Dairy and eggs",
@@ -1030,7 +1030,7 @@
     },
     {
       "id": "tuna",
-      "name": "Tuna (canned in water)",
+      "name": "Tuna pouches",
       "usdaName": "Fish, tuna, light, canned in water, drained solids (Includes foods for USDA's Food Distribution Program)",
       "fdcId": 173709,
       "category": "Meat",
@@ -1045,11 +1045,11 @@
         "fiber": 0.0,
         "water": 78.1
       },
-      "note": "Light tuna canned in water, drained. Shelf-stable. Packed as you buy it."
+      "note": "Use a shelf-stable tuna pouch. Enter the edible weight. Check the pouch label because the USDA reference is an estimate."
     },
     {
       "id": "salmon",
-      "name": "Salmon (canned)",
+      "name": "Salmon pouches",
       "usdaName": "Fish, salmon, pink, canned, drained solids",
       "fdcId": 175175,
       "category": "Meat",
@@ -1064,11 +1064,11 @@
         "fiber": 0.0,
         "water": 70.7
       },
-      "note": "Pink salmon, canned, drained. Shelf-stable."
+      "note": "Use a shelf-stable salmon pouch. Enter the edible weight. Check the pouch label because the USDA reference is an estimate."
     },
     {
       "id": "chicken_pouch",
-      "name": "Canned chicken",
+      "name": "Chicken pouches",
       "usdaName": "Chicken, canned, no broth",
       "fdcId": 171110,
       "category": "Meat",
@@ -1085,7 +1085,7 @@
         "fiber": 0.0,
         "water": 64.9
       },
-      "note": "Canned chicken with no broth. Already cooked and shelf-stable. Not a raw row."
+      "note": "Use a shelf-stable chicken pouch. Enter the edible weight. Check the pouch label because the USDA reference is an estimate."
     },
     {
       "id": "summer_sausage",

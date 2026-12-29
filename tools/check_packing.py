@@ -18,14 +18,19 @@ with sync_playwright() as pw:
     page.on('pageerror',lambda e:errors.append(str(e)))
     L=page.locator
     def go(name):page.goto(base+name+'.html')
+    names={r['id']:r['name'] for r in json.loads(Path('data/site-recipes.json').read_text())['recipes']}
+    names['dry-test']='Dry test'
+    def choose(slug):
+        L('.meal-picker input').first.fill(names[slug])
+        L('.meal-results button').first.click()
     go('meal-planning')
     for slug,n in [('chicken-burrito-bowl',1),('thanksgiving-casserole',2),('backcountry-wraps',2)]:
-        L('#days select').first.select_option('site:'+slug)
+        choose(slug)
         L('.meal-add input[type=number]').first.fill(str(n))
         L('.meal-add button').first.click()
     L('#fm-shop').click()
     text=L('#fm-result').inner_text()
-    assert 'Chicken breast · 420 g' in text and '145°F' in text and '135°F' in text,text
+    assert 'Chicken breast · 420 g' in text and '°F' not in text,text
     L('#fm-label').click()
     assert '90–120 ml' in L('#fm-result').inner_text()
     for i in range(3):L('.fm-label input').nth(i).fill('2026-12-2'+str(i))
@@ -71,7 +76,7 @@ with sync_playwright() as pw:
     shop=L('#saved-recipes').get_by_text('Shopping list')
     shop.first.click()
     text=L('#fm-result').inner_text()
-    assert 'Onion · 87.24 g' in text and '135°F · Onion' in text,text
+    assert 'Onion · 87.24 g' in text and '°F' not in text,text
     for bean in ['Pinto beans','Kidney beans','Chickpeas','White beans (navy)']:
         assert bean+' (cooked, drained weight)' in text,text
     assert 'Refried beans (cooked weight)' in text
@@ -79,20 +84,20 @@ with sync_playwright() as pw:
     assert 'Onion · 100 g' in L('#fm-result').inner_text()
     go('meal-planning')
     for ref in ['site:trail-mac-cheese','site:quinoa-breakfast-bowl','custom:dry-test']:
-        L('#days select').first.select_option(ref)
+        choose(ref.split(':')[1])
         L('.meal-add input[type=number]').first.fill('1')
         L('.meal-add button').first.click()
     L('#fm-shop').click()
     text=L('#fm-result').inner_text()
     for item in ['Macaroni · 240 ml','Quinoa, dry grain (½ cup) · 120 ml','Cheddar','Onion']:
-        assert '135°F · '+item in text,text
-    assert text.count('135°F · Onion') == 1 and '140°F · Onion' not in text
+        assert item in text,text
+    assert text.count('Onion ·') == 1 and '°F' not in text
     egg=Path('ingredient-egg.html').read_text()
     assert 'Missouri' not in egg and '160°F' in egg and 'I do not recommend dehydrating raw eggs' in egg
     chicken=Path('ingredient-chicken-breast.html').read_text()
-    assert '130 to 140°F' in chicken and 'no tested water ratio' in chicken
+    assert '165°F' in chicken and 'freeze-dried' in chicken
     cheese=Path('ingredient-cheddar.html').read_text()
-    assert 'hard block' in cheese and 'short-trip' in cheese
+    assert 'Skip home drying' in cheese and 'freeze-dried' in cheese
     for guide in Path('.').glob('how-to-dehydrate-*.html'):
         assert 'For a kitchen test' in guide.read_text()
     go('drying-guide')
@@ -105,11 +110,14 @@ with sync_playwright() as pw:
         assert Path(f).exists() and urls.count(f)==1,f
     L('#veg').fill('carrot')
     assert L('section[data-search]:visible').count()==1
-    for name in ['beef-potato-hash','red-lentil-curry','chicken-burrito-bowl']:
+    for name in ['beef-potato-hash','lentil-curry','chicken-burrito-bowl','backcountry-egg-salad-wrap']:
         go(name)
         L('.fm-box summary').first.click()
+        assert L('.fm-box details strong').inner_text().startswith('1 serving ·')
         page.get_by_text('2×',exact=True).click()
-        assert '4 serving' in L('.fm-box details strong').inner_text()
+        if name=='chicken-burrito-bowl':
+            assert '280 g' in L('.fm-box details ul').inner_text()
+        assert L('.fm-box details strong').inner_text().startswith('2 servings ·')
     go('recipes')
     L('.recipe-filters input[type=search]').fill('burrito')
     assert L('.recipe-card:visible').count()==1

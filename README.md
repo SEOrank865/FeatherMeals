@@ -9,7 +9,7 @@ Live site: https://seorank865.github.io/FeatherMeals/
 - Recipe pages, including six kitchen-written dehydrated meals (see below)
 - A daily calorie estimate (Mifflin-St Jeor, plus miles and elevation) and a meal planner in `meal-planning.html`
 - An email form that posts to the existing Google Apps Script / Google Sheet endpoint in `site-chrome.js`
-- A free pantry meal plan page (`pantry-meal-plan.html`) that unlocks `downloads/feathermeals-pantry-meal-plan.pdf` after a valid email. No email provider is connected for that form yet; the empty hook is in `meal-plan-signup.js`.
+- A free pantry meal plan dialog (`index.html#meal-plan`) that unlocks `downloads/feathermeals-pantry-meal-plan.pdf` after a valid email. No email provider is connected for that form yet; the empty hook is in `meal-plan-signup.js`.
 - Gear placeholders, an about section on the home page, an affiliate disclosure, and a privacy policy
 
 ## Run it locally
@@ -27,7 +27,7 @@ Open http://127.0.0.1:8765/
 These were written for this site from USDA FoodData Central math. They have not been cooked and dried as a batch yet. Cook one serving, weigh the dry bag, and change the label if your weight is far from the printed one before you rely on it for a trip.
 
 - Chicken Burrito Bowl
-- Red Lentil Curry (the previous short version was replaced)
+- Lentil Curry (the previous short version was replaced)
 - Beef & Potato Hash
 - Creamy Mushroom Pasta
 - Thai Peanut Noodles

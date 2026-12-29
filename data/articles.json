@@ -4,78 +4,127 @@
       "id": "eggs",
       "title": "Eggs for the trail: pasteurization, cooking, and the dehydrator",
       "href": "article-dehydrate-eggs.html",
-      "blurb": "How pasteurization works, what a home dehydrator can promise, and the honest choices for eggs in a pack.",
-      "tags": ["egg"]
+      "blurb": "Choose your egg product before you plan breakfast. Powdered eggs and dried scrambled eggs need different amounts of water.",
+      "tags": [
+        "egg"
+      ]
     },
     {
       "id": "rice",
       "title": "Rice I dry myself, and rice I buy already dried",
       "href": "article-rice-or-instant.html",
-      "blurb": "Instant rice, raw rice, and rice you cooked and dried at home are three different foods.",
-      "tags": ["rice"]
+      "blurb": "Check the package before you bag dinner. Instant rice is precooked. Regular rice needs time on the stove.",
+      "tags": [
+        "rice"
+      ]
     },
     {
       "id": "chicken",
       "title": "Drying chicken: cook it first, then shred it",
       "href": "article-dehydrate-chicken.html",
-      "blurb": "Cook poultry to 165°F, then dry the shreds. The dehydrator is the drying step.",
-      "tags": ["chicken"]
+      "blurb": "Shred chicken evenly so you don’t end up with a few chewy chunks in an otherwise tender dinner.",
+      "tags": [
+        "chicken"
+      ]
     },
     {
       "id": "sauce",
       "title": "Sauces, fat, and maltodextrin",
       "href": "article-maltodextrin-sauces.html",
-      "blurb": "Water can leave a sauce. Oil stays. Maltodextrin is a carrier, and there is no tested home ratio.",
-      "tags": ["sauce"]
+      "blurb": "Pack oil separately and stir it into the sauce after adding water.",
+      "tags": [
+        "sauce"
+      ]
     },
     {
       "id": "cheese",
       "title": "Cheese in a pack, by type",
       "href": "article-cheese-on-the-trail.html",
-      "blurb": "Hard cheese, soft cheese, and shreds behave differently once they leave the refrigerator.",
-      "tags": ["cheese"]
+      "blurb": "Check the storage instructions on the cheese before deciding which day to use it.",
+      "tags": [
+        "cheese"
+      ]
     },
     {
       "id": "plan",
       "title": "Calories and pack weight for a day",
       "href": "article-plan-calories-and-weight.html",
-      "blurb": "Use the planner for the day’s energy, and the builder for what the bag actually weighs.",
-      "tags": ["always"]
+      "blurb": "Compare the calories in a full day of meals with the weight you’ll carry. Include snacks and oil.",
+      "tags": [
+        "always"
+      ]
     },
     {
       "id": "rehydrate",
       "title": "Hot water or a cold soak",
       "href": "article-rehydrate-trail-meals.html",
-      "blurb": "Heat puts water back faster. Once a meal is wet, eat it while it is still a meal.",
-      "tags": ["always"]
+      "blurb": "Try one serving in your trail pot at home. Write down how much water you used and how long it took to soften.",
+      "tags": [
+        "always"
+      ]
     },
     {
       "id": "hike-length",
       "title": "How long a hiking day should be",
       "href": "article-daily-hike-length.html",
-      "blurb": "Miles on a map are a start. Time, climb, food, and daylight decide whether the day is honest.",
-      "tags": ["distance"]
+      "blurb": "Allow time for lunch, water stops and the last climb before you pick a campsite.",
+      "tags": [
+        "distance"
+      ]
     },
     {
       "id": "elevation",
       "title": "Hiking with heavy elevation gain",
       "href": "article-heavy-elevation-gain.html",
-      "blurb": "Climbing spends time and energy the mileage number never shows.",
-      "tags": ["elevation"]
+      "blurb": "On long climbs, keep a snack handy so you can eat without unpacking.",
+      "tags": [
+        "elevation"
+      ]
     },
     {
       "id": "groups",
       "title": "Hiking and cooking in a large group",
       "href": "article-hiking-in-large-groups.html",
-      "blurb": "A group moves at the pace of the slowest person, and dinner has to feed everyone.",
-      "tags": ["group"]
+      "blurb": "Check that your biggest pot holds everyone’s dinner plus the water to prepare it.",
+      "tags": [
+        "group"
+      ]
     },
     {
       "id": "ultralight",
       "title": "Ultralight backpacking food without a miserable dinner",
       "href": "article-ultralight-backpacking.html",
-      "blurb": "A lighter pack is useful. A dinner you do not want to eat is a different kind of weight.",
-      "tags": ["ultralight"]
+      "blurb": "Compare two dinners at the same calorie count before deciding which saves more weight.",
+      "tags": [
+        "ultralight"
+      ]
+    },
+    {
+      "id": "water-treatment",
+      "title": "Where will you get water on the trail?",
+      "href": "article-water-treatment.html",
+      "blurb": "Plan where to refill and how to treat water for meals.",
+      "tags": [
+        "water-treatment"
+      ]
+    },
+    {
+      "id": "first-night-dinner",
+      "title": "Steak on the first night of a backpacking trip",
+      "href": "article-first-night-dinner.html",
+      "blurb": "Keep dinner cold on the way to your first campsite.",
+      "tags": [
+        "first-night-dinner"
+      ]
+    },
+    {
+      "id": "trail-meal-portions",
+      "title": "One pot or a bag for each hiker?",
+      "href": "article-trail-meal-portions.html",
+      "blurb": "Choose between a shared pot and individually packed portions.",
+      "tags": [
+        "trail-meal-portions"
+      ]
     }
   ]
 }

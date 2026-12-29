@@ -61,7 +61,7 @@
     const count = n * r.batch;
     box.querySelector("strong").textContent =
       count +
-      (r.batch === 8 ? " bites" : " serving(s)") +
+      (r.batch === 8 ? " bites" : count === 1 ? " serving" : " servings") +
       " · " +
       r.grams * count +
       " g packed · " +
