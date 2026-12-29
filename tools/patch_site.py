@@ -255,7 +255,7 @@ def hero_image(text: str) -> str:
 
 
 def sitemap() -> None:
-    skip = NOINDEX | {"404.html"}
+    skip = NOINDEX | {"404.html", "red-lentil-curry.html"}
     urls = []
     for path in sorted(ROOT.glob("*.html")):
         if path.name in skip:

@@ -110,7 +110,7 @@ with sync_playwright() as pw:
         assert Path(f).exists() and urls.count(f)==1,f
     L('#veg').fill('carrot')
     assert L('section[data-search]:visible').count()==1
-    for name in ['beef-potato-hash','red-lentil-curry','chicken-burrito-bowl','backcountry-egg-salad-wrap']:
+    for name in ['beef-potato-hash','lentil-curry','chicken-burrito-bowl','backcountry-egg-salad-wrap']:
         go(name)
         L('.fm-box summary').first.click()
         assert L('.fm-box details strong').inner_text().startswith('1 serving ·')
