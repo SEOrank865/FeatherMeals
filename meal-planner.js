@@ -808,9 +808,13 @@
             ]);
             if(group){
                 row.classList.add("pl-kpis");
-                row.lastElementChild.remove();
-                row.append(el("div",{id:"trip-weight",text:"Trip food weight: "+tripWeight()}),
-                    el("div",{text:"Density: "+(grams?fmt(weighed*28.3495/grams):"—")+" kcal/oz"}));
+                const meter=row.querySelector("progress");
+                row.replaceChildren(el("div",{text:"Calories / target"},[
+                    el("strong",{text:fmt(calories)+" / "+(target?fmt(target):"—")})
+                ]));
+                row.append(el("div",{id:"trip-weight",text:"Food weight"},[el("strong",{text:tripWeight()})]),
+                    el("div",{text:"kcal/oz"},[el("strong",{text:grams?fmt(weighed*28.3495/grams):"—"})]));
+                if(meter)row.append(meter);
             }
             return row;
         }
@@ -1787,9 +1791,9 @@
                     render();
                 }
             }));
-            row.append(el("button",{type:"button",text:"Share recipe",onclick:()=>shareLink(recipe)}));
-            row.append(el("button",{type:"button",text:"Shopping list",onclick:()=>{packing(false,recipe);document.getElementById("fm-result").scrollIntoView();}}));
-            row.append(el("button",{type:"button",text:"Download JSON",onclick:()=>backup([recipe])}));
+            row.append(el("button",{className:"btn btn-outline btn-small",type:"button",text:"Share recipe",onclick:()=>shareLink(recipe)}));
+            row.append(el("button",{className:"btn btn-outline btn-small",type:"button",text:"Shopping list",onclick:()=>{packing(false,recipe);document.getElementById("fm-result").scrollIntoView();}}));
+            row.append(el("button",{className:"btn btn-outline btn-small",type:"button",text:"Download JSON",onclick:()=>backup([recipe])}));
             savedList.appendChild(row);
         });
     }

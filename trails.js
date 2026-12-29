@@ -36,6 +36,13 @@ window.setupTrails = (plan, blankDay, save) => {
     points = [],
     ticket = 0,
     leg;
+  // Store endpoint objects because inserting a new split changes vertex indices.
+  const pendingDays=new Map();
+  let loadingTicket=null;
+  document.getElementById("days").addEventListener("input",event=>{
+    const match=/^day-(\d+)-(elevation|miles)$/.exec(event.target.id);
+    if(match)pendingDays.delete(plan.days[+match[1]]);
+  });
   const fail = () => {
     $("#route-tools").hidden=!points.length;
     (status.textContent =
@@ -230,7 +237,10 @@ window.setupTrails = (plan, blankDay, save) => {
         row.push({...samples[k],offset:k});
       row.push({...p,offset:offsets[i]/step});
     });
+    pendingDays.clear();
+    loadingTicket=current;
     show(enriched,name);
+    drawProfile("Loading elevation… Miles are ready.");
     const raw=[];
     // Reduce smoothing as the terrain samples get farther apart.
     const weight=0.25*Math.min(1,125/step);
@@ -250,7 +260,39 @@ window.setupTrails = (plan, blankDay, save) => {
       measure();
       if(document.activeElement===distance)distance.value=typed;
     }
+    loadingTicket=null;
+    for(const [saved,[from,to]] of pendingDays){
+      const index=plan.days.indexOf(saved);
+      if(index<0)continue;
+      const a=points.indexOf(from), b=points.indexOf(to);
+      if(a<0 || b<0)continue;
+      const gain=legStats(a,b).elevation;
+      const input=document.getElementById("day-"+index+"-elevation");
+      if(input && gain!==null){
+        input.value=String(gain);
+        input.dispatchEvent(new Event("input"));
+      }
+    }
+    pendingDays.clear();
     status.textContent=name+" · Open-Meteo terrain estimate. Check route order and gain before applying.";
+  }
+  function legStats(a,b){
+    let m = 0,
+      gain = 0,
+      missing = false;
+    for (let i = a; i !== b;) {
+      const prev = points[i],
+        next = points[(i += Math.sign(b - a))];
+      if (prev.segment !== next.segment) continue;
+      m += L.latLng(prev).distanceTo(next);
+      if (!Number.isFinite(prev.ele) || !Number.isFinite(next.ele))
+        missing = true;
+      else gain += Math.max(0, next.ele - prev.ele);
+    }
+    return {
+      meters:m, miles: +(m / 1609.344).toFixed(2),
+      elevation: missing ? null : Math.round(gain / 0.3048),
+    };
   }
   function measure() {
     $("#start-number").value = +start.value+1;
@@ -271,22 +313,7 @@ window.setupTrails = (plan, blankDay, save) => {
           direction: j ? "bottom" : "top",
         }),
     );
-    let m = 0,
-      gain = 0,
-      missing = false;
-    for (let i = a; i !== b;) {
-      const prev = points[i],
-        next = points[(i += Math.sign(b - a))];
-      if (prev.segment !== next.segment) continue;
-      m += L.latLng(prev).distanceTo(next);
-      if (!Number.isFinite(prev.ele) || !Number.isFinite(next.ele))
-        missing = true;
-      else gain += Math.max(0, next.ele - prev.ele);
-    }
-    leg = {
-      miles: +(m / 1609.344).toFixed(2),
-      elevation: missing ? null : Math.round(gain / 0.3048),
-    };
+    leg = legStats(a,b);
     distance.value=leg.miles || "";
     const band=$("#pl-band");
     if(band){
@@ -296,10 +323,10 @@ window.setupTrails = (plan, blankDay, save) => {
         if(i===Math.min(a,b))before=total;
       }
       band.setAttribute("x",600*before/(total||1));
-      band.setAttribute("width",600*m/(total||1));
+      band.setAttribute("width",600*leg.meters/(total||1));
     }
     $("#leg").textContent = leg.miles+" mi · "+
-      (missing ? "Elevation missing. Existing gain stays unchanged. Enter gain manually."
+      (leg.elevation===null ? "Elevation missing. Existing gain stays unchanged. Enter gain manually."
         : leg.elevation+" ft gain")+" · Points "+(a+1)+" → "+(b+1);
     apply.disabled = !leg.miles;
   }
@@ -329,6 +356,8 @@ window.setupTrails = (plan, blankDay, save) => {
       }
       plan.days.push(next);
     }
+    if(loadingTicket===ticket)pendingDays.set(plan.days[i],[points[+start.value],points[+stop.value]]);
+    else pendingDays.delete(plan.days[i]);
     plan.days[i].miles = leg.miles;
     if (leg.elevation !== null) plan.days[i].elevation = leg.elevation;
     save();
@@ -338,7 +367,7 @@ window.setupTrails = (plan, blankDay, save) => {
       " · " +
       leg.miles +
       " mi. " +
-      (leg.elevation === null ? "Check elevation manually." : "");
+      (loadingTicket===ticket ? "Elevation will update when ready." : leg.elevation === null ? "Check elevation manually." : "");
     day.value = i + 2;
     start.value = stop.value;
     stop.value = stop.max;
@@ -475,7 +504,10 @@ window.setupTrails = (plan, blankDay, save) => {
             try { await elevations(rows,current,name); }
             catch {
               if(current!==ticket)return;
-              if(!points.length || !Number.isFinite(points[0].offset))show(rows,name);
+              if(loadingTicket!==current)show(rows,name);
+              loadingTicket=null;
+              pendingDays.clear();
+              drawProfile("Elevation unavailable. Enter gain manually.");
               status.textContent=name+" · Elevation lookup failed. Enter gain manually for each day.";
             }
           } catch {
