@@ -35,7 +35,7 @@
           "Cheddar cheese",
           20,
           "g",
-          true
+          false
         ],
         [
           "Jarred salsa",
@@ -356,7 +356,7 @@
       "carb": 84.3,
       "href": "thai-peanut-noodles.html",
       "source": "USDA per-serving totals in docs/nutrition-calculations.md",
-      "method": "Hot soak",
+      "method": "Hot or cold soak",
       "items": [
         [
           "Dry rice noodles, the thin kind",
@@ -501,7 +501,7 @@
       "grams": 165,
       "href": "power-oatmeal.html",
       "source": "Calories and weight as published on the Power Oatmeal page. Not recomputed from the ingredient library.",
-      "method": "Hot soak",
+      "method": "Hot or cold soak",
       "items": [
         [
           "Quick oats",
@@ -556,7 +556,7 @@
       ],
       "batch": 1,
       "water": "240 ml",
-      "rest": "4–5 min"
+      "rest": "4–5 min hot or 20–30 min cold"
     },
     {
       "id": "backcountry-wraps",
@@ -667,7 +667,7 @@
       ],
       "batch": 1,
       "water": "300 ml",
-      "rest": "6–8 min"
+      "rest": "6–8 min + 1–2 min for sauce"
     },
     {
       "id": "quinoa-breakfast-bowl",

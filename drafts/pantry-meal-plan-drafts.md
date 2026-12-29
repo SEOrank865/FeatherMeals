@@ -29,14 +29,14 @@ The calorie total is one sample day for one person. A long hiking day often need
 - Sharp cheddar block, Great Value, 16 oz, $3.82 at Walmart, listed 15 Dec 2026: https://www.walmart.com/ip/Great-Value-Block-Sharp-Cheddar-Cheese-16-oz/10452385
 - Instant white rice, Great Value, 28 oz, $2.97 at Walmart, listed 16 Dec 2026: https://www.walmart.com/ip/Great-Value-Instant-White-Rice-28-oz/10804528
 - Saltine crackers, Great Value, 16 oz, $1.79 at Walmart, listed 16 Dec 2026: https://www.walmart.com/ip/Great-Value-Saltine-Crackers-16-oz/10315375
-- Instant nonfat dry milk, Great Value, 64 oz, $24.74 at Walmart, listed 16 Dec 2026: https://www.walmart.com/ip/Great-Value-Instant-Nonfat-Dry-Milk-64-oz/10415475
+- Milk powder, Great Value, 64 oz, $24.74 at Walmart, listed 16 Dec 2026: https://www.walmart.com/ip/Great-Value-Instant-Nonfat-Dry-Milk-64-oz/10415475
 - Milk chocolate chips, Great Value, 23 oz, $6.74 at Walmart, listed 15 Dec 2026: https://www.walmart.com/ip/Great-Value-Milk-Chocolate-Chips-23-oz-Bag/932430893
 - Roasted and salted almonds, Great Value, 16 oz, $6.48 at Walmart: https://www.walmart.com/ip/Great-Value-Roasted-Salted-Almonds-16-oz/703645797
 - For comparison, BLS U.S. city average cheddar cheese was $5.783 per lb in November 2026: https://www.bls.gov/regions/mid-atlantic/data/averageretailfoodandenergyprices_usandSouth_table.htm
 
 ## Nutrition sources
 
-- Oats, peanut butter, raisins, flour tortillas, cheddar, instant rice, saltines, nonfat milk powder, tuna, and almonds: USDA rows in `data/ingredients.json`
+- Oats, peanut butter, raisins, flour tortillas, cheddar, instant rice, saltines, Milk powder, tuna, and almonds: USDA rows in `data/ingredients.json`
 - Milk chocolate chips: USDA FoodData Central, Candies, milk chocolate, FDC 167587, 535 kcal/100 g
 
 ## Breakfast — peanut-butter raisin oats
@@ -48,7 +48,7 @@ No dehydrator. Mix dry at home. Add water on the trail.
 - 80 g old-fashioned or quick oats
 - 32 g peanut butter, packed in a small leakproof bag or eaten from the jar at the trailhead if the trip is short
 - 20 g raisins
-- 15 g nonfat dry milk
+- 15 g Milk powder
 - Pinch of salt, optional
 
 **At home:** Stir the oats, raisins, milk powder, and salt into a bag. Pack the peanut butter separately so the oats stay dry.

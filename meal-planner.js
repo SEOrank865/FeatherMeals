@@ -402,13 +402,13 @@
                 const date=el('input',{type:'date',value:m.dried||''});
                 date.onchange=()=>{m.dried=date.value;savePlan();};
                 tag.append(el('strong',{text:'Day '+(index+1)+' · '+m.name}),
-                    el('p',{text:n+' serving(s) · '+(m.grams>0 ? fmt(n*m.grams)+' g' : 'Weight not entered')+' · '+Math.round(n*m.kcal)+' kcal'}),
+                    el('p',{text:n+(n===1?' serving':' servings')+' · '+(m.grams>0 ? fmt(n*m.grams)+' g' : 'Weight not entered')+' · '+Math.round(n*m.kcal)+' kcal'}),
                     el('p',{text:'Water · '+(water||'________ ml')}),
                     el('p',{text:'Steep / cook · '+(r?.rest||'________ min')}),
                     el('label',{text:'Date dried '},[date]));
                 out.append(tag);
             } else if(m.ref==="manual") {
-                notes.add("Day "+(index+1)+" · Buy "+n+" serving(s) of "+m.name);
+                notes.add("Day "+(index+1)+" · Buy "+n+(n===1?" serving":" servings")+" of "+m.name);
             } else if(r) {
                 for(const [name,g,u,dry] of r.items) item(name,g*n,u,dry,r.id);
             } else {
