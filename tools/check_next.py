@@ -38,6 +38,7 @@ with sync_playwright() as pw:
             assert boxes[0]['width']>=160 and boxes[3]['width']<180
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
     L('#add-ingredient').click()
+    assert L("#builder-lines select").first.evaluate("e=>parseFloat(getComputedStyle(e).paddingRight)>=36")
     for width in (360,375,390):
         page.set_viewport_size(dict(width=width,height=800))
         assert L('#builder-lines').evaluate('e=>e.scrollWidth<=e.clientWidth')
@@ -46,6 +47,9 @@ with sync_playwright() as pw:
     page.set_viewport_size(dict(width=1280,height=850))
     L('[name=recipe-name]').fill('Soup & crème')
     L('#builder-form [type=submit]').click()
+    for action in ['Share recipe','Shopping list','Download JSON']:
+        button=L('#saved-recipes').get_by_text(action,exact=True)
+        assert button.bounding_box()['height']>=44
     page.get_by_text('Share recipe',exact=True).click()
     assert L('#share-panel').evaluate('e=>e===document.activeElement')
     recipe=L('#share-panel textarea').input_value()
@@ -81,6 +85,7 @@ with sync_playwright() as pw:
     L('[name=nickname]').last.fill('Rae')
     L('[name=target]').last.fill('3050')
     L('#trip-date').fill('2026-07-10')
+    assert L('select').evaluate_all('els=>els.every(e=>parseFloat(getComputedStyle(e).paddingRight)>=36)')
     L('.meal-owner').select_option('2')
     assert L('#trip-articles a img').count()==L('#trip-articles a').count()>0
     L('.meal-picker input').first.fill('Soup')
@@ -148,6 +153,7 @@ with sync_playwright() as pw:
     assert guest.evaluate('JSON.parse(localStorage.getItem("feathermeals-plan-v1")).days[0].meals[0].member')==0
     guest.goto(base+'recipe-builder.html#fm1=bad')
     guest.get_by_text('Could not open this link').wait_for()
+    guest.unroute_all(behavior="wait")
     guest.close()
     assert 'Wonderland Trail' in L('#route-status').inner_text()
     assert L('#trail-map').is_visible()
@@ -228,6 +234,11 @@ with sync_playwright() as pw:
     for part in range(6):
         L('#route-status').filter(has_text=f'Loading elevation {part+1}/6').wait_for()
         if not part:
+            assert 'Loading elevation' in L('#profile').inner_text()
+            for miles in ['30','10']:
+                L('#leg-miles').fill(miles)
+                L('#apply-leg').click()
+            L('#day-1-elevation').fill('712')
             L('#leg-miles').fill('5')
             L('#leg-miles').press('Tab')
         else:
@@ -239,6 +250,8 @@ with sync_playwright() as pw:
         req.fulfill(json=dict(elevation=list(range(total,total+count))))
         total+=count
     L('#route-status').filter(has_text='terrain estimate').wait_for()
+    saved=page.evaluate('JSON.parse(localStorage.getItem("feathermeals-plan-v1")).days')
+    assert 610<saved[0]['elevation']<635 and saved[1]['elevation']==712,saved
     assert total==550 and float(L('#leg-miles').input_value())==5
     assert 'ft gain' in L('#leg').inner_text()
     go('gear')
@@ -282,5 +295,6 @@ with sync_playwright() as pw:
     for name in ['pantry','meal-planning','recipe-builder','chicken-burrito-bowl']:
         go(name)
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'),name
+    page.unroute_all(behavior="wait")
     assert not errors,errors
     print('Share, maps, feedback, pantry and mobile checks passed')
