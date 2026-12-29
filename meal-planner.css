@@ -523,3 +523,26 @@
 @media (max-width: 600px) {
     .meal-results:not(:empty) { position: static; max-height: 32vh; }
 }
+
+.amount-pair {display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;max-width:21rem}
+.amount-pair small {flex-basis:100%}
+.amount-pair #unit-toggle {margin:0;gap:.2rem}
+.amount-pair #new-amount-label {width:6rem}
+#trail #leg,.day-head h3 {font-size:1.2rem;font-weight:700;color:#225742}
+#trail summary {cursor:pointer;padding:.6rem 0}
+#trail input,#restore,#trip-date,.planner-actions select {max-width:100%;min-width:0}
+#trail #leg-miles {font-size:1.25rem;font-weight:bold;width:9rem}
+.trip-photos {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(15rem,100%),1fr));gap:1rem;padding:0;list-style:none}
+.trip-photos li {background:white;border:1px solid #d5dfd7;border-radius:1rem;overflow:hidden}
+.trip-photos img {width:100%;aspect-ratio:16/9;object-fit:cover}
+.trip-photos strong,.trip-photos .hint {display:block;margin:.75rem 1rem}
+.trip-photos a {display:block;color:#204736}
+.trip-photos a:focus-visible {outline:3px solid #ab5429;outline-offset:-4px}
+.planner-card,.planner-actions {overflow-wrap:anywhere}
+.planner-actions [hidden] {display:none}
+@media(max-width:850px){
+ .builder-add {grid-template-columns:minmax(0,1fr) auto}
+ .builder-add #add-ingredient {grid-column:2;grid-row:1}
+ .builder-add .amount-pair {grid-column:1/-1;grid-row:2}
+ .builder-add .suggest-list {grid-row:3}
+}
