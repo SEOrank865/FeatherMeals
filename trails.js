@@ -90,29 +90,7 @@ window.setupTrails = (plan, blankDay, save) => {
       .invalidateSize()
       .fitBounds(layer.getBounds(), { padding: [20, 20], maxZoom: 16 });
     $("#start-number").max = $("#stop-number").max = points.length;
-    const profile = $("#profile");
-    const travel=[0];
-    for(let i=1;i<points.length;i++)travel.push(travel[i-1]+span(points[i-1],points[i]));
-    profile.textContent = "No complete elevation profile available. Load a GPX with elevation.";
-    if (points.every(p=>Number.isFinite(p.ele))) {
-      const feet = points.map(p=>Math.round(p.ele/0.3048));
-      const low = Math.min(...feet), high = Math.max(...feet);
-      const line = feet.map((h,i) =>
-        (i && points[i-1].segment===points[i].segment ? "L":"M") +
-        (600*travel[i]/(travel.at(-1)||1)).toFixed(2)+" "+(95-90*(h-low)/(high-low||1)).toFixed(1)
-      ).join(" ");
-      const area=line.split("M").filter(Boolean).map(segment=>{
-        const first=segment.split(" ")[0], last=segment.split("L").at(-1).split(" ")[0];
-        return "M"+segment+" L"+last+" 100 H"+first+" Z";
-      }).join(" ");
-      profile.innerHTML = `Elevation along the route · ${low} to ${high} ft
-        <svg viewBox="0 0 600 100" role="img" aria-label="Elevation across the route, ${low} to ${high} feet">
-        <defs><linearGradient id="terrain-fill" x2="0" y2="1"><stop stop-color="#408062"/><stop offset="1" stop-color="#ecf4ed"/></linearGradient></defs>
-        <path stroke="#d0ddd5" d="M0 25H600M0 50H600M0 75H600"/>
-        <path fill="url(#terrain-fill)" d="${area}"/>
-        <rect id="pl-band" height="100" fill="#cc7927" opacity=".18"/>
-        <path stroke="#28614d" stroke-width="2" fill="none" d="${line}"/></svg><small>0 mi · ${(travel.at(-1)/1609.344).toFixed(2)} mi total</small>`;
-    }
+    drawProfile(name.includes("Wonderland Trail example")?"Search and select Wonderland Trail above to load elevation.":"");
     start.max = stop.max = points.length - 1;
     start.value = 0;
     stop.value = stop.max;
@@ -124,11 +102,38 @@ window.setupTrails = (plan, blankDay, save) => {
       " points. Check route order before applying. Gaps between segments are excluded. Estimates only.";
     measure();
   }
+  function drawProfile(note){
+    const profile = $("#profile");
+    const travel=[0];
+    for(let i=1;i<points.length;i++)travel.push(travel[i-1]+span(points[i-1],points[i]));
+    profile.textContent = note || "No complete elevation profile available. Load a GPX with elevation.";
+    const end=points.findIndex(p=>!Number.isFinite(p.ele));
+    const known=end<0?points:points.slice(0,end);
+    if (known.length>1) {
+      const feet = known.map(p=>Math.round(p.ele/0.3048));
+      const low = Math.min(...feet), high = Math.max(...feet);
+      const line = feet.map((h,i) =>
+        (i && points[i-1].segment===points[i].segment ? "L":"M") +
+        (600*travel[i]/(travel.at(-1)||1)).toFixed(2)+" "+(95-90*(h-low)/(high-low||1)).toFixed(1)
+      ).join(" ");
+      const area=line.split("M").filter(Boolean).map(segment=>{
+        const first=segment.split(" ")[0], last=segment.split("L").at(-1).split(" ")[0];
+        return "M"+segment+" L"+last+" 100 H"+first+" Z";
+      }).join(" ");
+      profile.innerHTML = `${end<0?"":"Partial · "}Elevation along the route · ${low} to ${high} ft
+        <svg viewBox="0 0 600 100" role="img" aria-label="Elevation across the route, ${low} to ${high} feet">
+        <defs><linearGradient id="terrain-fill" x2="0" y2="1"><stop stop-color="#408062"/><stop offset="1" stop-color="#ecf4ed"/></linearGradient></defs>
+        <path stroke="#d0ddd5" d="M0 25H600M0 50H600M0 75H600"/>
+        <path fill="url(#terrain-fill)" d="${area}"/>
+        <rect id="pl-band" height="100" fill="#cc7927" opacity=".18"/>
+        <path stroke="#28614d" stroke-width="2" fill="none" d="${line}"/></svg><small>0 mi · ${(travel.at(-1)/1609.344).toFixed(2)} mi total</small>`;
+    }
+  }
   const distance = $("#leg-miles");
   const span = (a,b) => a.segment===b.segment ? L.latLng(a).distanceTo(b) : 0;
   function between(a,b,f) {
     const mix = key => a[key]+(b[key]-a[key])*f;
-    return {lat:mix("lat"),lng:mix("lng"),ele:mix("ele"),segment:a.segment};
+    return {offset:mix("offset"),lat:mix("lat"),lng:mix("lng"),ele:mix("ele"),segment:a.segment};
   }
   // Insert the precise stop even on a sparse two-point GPX segment.
   function split() {
@@ -178,7 +183,7 @@ window.setupTrails = (plan, blankDay, save) => {
       await new Promise(resolve=>setTimeout(resolve,1000));
     }
     if(current!==ticket)throw Error();
-    status.textContent="Looking up elevation · "+done+" of "+count;
+    status.textContent="Loading elevation "+(1+done/100)+"/"+Math.ceil(count/100)+" · Miles are ready.";
     requests.push({time:Date.now(),size:samples.length});
     const response=await fetch("https://api.open-meteo.com/v1/elevation?"+query,
       {signal:AbortSignal.timeout(18000)});
@@ -208,7 +213,7 @@ window.setupTrails = (plan, blankDay, save) => {
     for(let i=1;i<source.length;i++)offsets.push(offsets[i-1]+span(source[i-1],source[i]));
     const total=offsets.at(-1);
     if(!total)throw Error();
-    const count=Math.min(2400,Math.max(3,Math.ceil(total/125)+1));
+    const count=Math.min(550,Math.max(3,Math.ceil(total/125)+1));
     const step=total/(count-1);
     let j=1;
     const samples=Array.from({length:count},(_,i)=>{
@@ -216,24 +221,36 @@ window.setupTrails = (plan, blankDay, save) => {
       while(j<source.length-1 && offsets[j]<d)j++;
       return between(source[j-1],source[j],(d-offsets[j-1])/(offsets[j]-offsets[j-1]||1));
     });
-    const raw=[];
-    for(let i=0;i<count;i+=100){
-      raw.push(...await batch(samples.slice(i,i+100),current,i,count));
-      if(current!==ticket)return;
-    }
-    // A centered three-sample filter damps isolated DEM spikes without shifting climbs.
-    const values=denoise(raw.map((h,i)=>i && i<raw.length-1 ? (raw[i-1]+2*h+raw[i+1])/4 : h));
-    // Retain sampled peaks between sparse vertices as well as the route geometry.
+    // Keep distances on vertices so splitting a day during loading preserves its stops.
     const enriched=[];
     source.forEach((p,i)=>{
       if(!i || p.segment!==source[i-1].segment)enriched.push([]);
       const row=enriched.at(-1);
       if(row.length)for(let k=Math.floor(offsets[i-1]/step)+1;k<count && k*step<offsets[i];k++)
-        row.push({...samples[k],ele:values[k]});
-      const pos=offsets[i]/step, k=Math.min(count-2,Math.floor(pos));
-      row.push({...p,ele:values[k]+(values[k+1]-values[k])*(pos-k)});
+        row.push({...samples[k],offset:k});
+      row.push({...p,offset:offsets[i]/step});
     });
-    show(enriched,name+" · Open-Meteo terrain estimate");
+    show(enriched,name);
+    const raw=[];
+    // Reduce smoothing as the terrain samples get farther apart.
+    const weight=0.25*Math.min(1,125/step);
+    for(let i=0;i<count;i+=100){
+      raw.push(...await batch(samples.slice(i,i+100),current,i,count));
+      if(current!==ticket)return;
+      const values=denoise(raw.map((h,k)=>k && k<raw.length-1 ?
+        h+weight*(raw[k-1]+raw[k+1]-2*h) : h));
+      for(const p of points){
+        const pos=Math.min(count-1,p.offset);
+        if(pos>values.length-1)continue;
+        const k=Math.min(values.length-2,Math.floor(pos));
+        p.ele=values[k]+(values[k+1]-values[k])*(pos-k);
+      }
+      drawProfile("Loading elevation…");
+      const typed=distance.value;
+      measure();
+      if(document.activeElement===distance)distance.value=typed;
+    }
+    status.textContent=name+" · Open-Meteo terrain estimate. Check route order and gain before applying.";
   }
   function measure() {
     $("#start-number").value = +start.value+1;
@@ -408,6 +425,11 @@ window.setupTrails = (plan, blankDay, save) => {
               if (node.geometry?.type === "LineString") {
                 const coords = node.geometry.coordinates;
                 if (paths.length && coords.length) {
+                  if(paths.length===1 && coords.length>1){
+                    const first=paths[0];
+                    const gap=p=>Math.min(...[coords[0],coords.at(-1)].map(q=>Math.hypot(p[0]-q[0],p[1]-q[1])));
+                    if(gap(first[0])<gap(first.at(-1)))first.reverse();
+                  }
                   const last = paths.at(-1)?.at(-1);
                   if (
                     last &&
@@ -449,12 +471,12 @@ window.setupTrails = (plan, blankDay, save) => {
             if (current!==ticket) return;
             const name=r.name+" · Waymarked Trails / OpenStreetMap";
             status.textContent="Looking up elevation…";
-            $("#route-tools").hidden=true;
+
             try { await elevations(rows,current,name); }
             catch {
               if(current!==ticket)return;
-              show(rows,name);
-              status.textContent+=" Elevation lookup failed. Enter gain manually for each day.";
+              if(!points.length || !Number.isFinite(points[0].offset))show(rows,name);
+              status.textContent=name+" · Elevation lookup failed. Enter gain manually for each day.";
             }
           } catch {
             if (current===ticket) fail();

@@ -565,21 +565,21 @@
 .planner-page .pl-metrics strong,.planner-page h2 {color:var(--pine)}
 .planner-page [data-step]::before {
  content:attr(data-step);display:inline-grid;place-items:center;background:var(--pine);color:white;
- font:bold 1rem system-ui;width:2rem;height:2rem;border-radius:50%;margin-right:.65rem;vertical-align:middle
+ font:bold 1rem var(--font-body);width:2rem;height:2rem;border-radius:50%;margin-right:.65rem;vertical-align:middle
 }
 .planner-page .pl-body :is(input:not([type=checkbox],[type=radio],[type=range]),select) {
- border:1px solid #9daf9f;border-radius:8px;background-color:white;padding:.55rem .65rem;
+ border:1px solid #718776;border-radius:8px;background-color:white;padding:.55rem .65rem;
  min-height:44px;font:inherit;font-size:1rem;color:#233e32;max-width:100%;min-width:0
 }
-.planner-page .pl-body select {appearance:none;padding-right:2rem;background: white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='10'%3E%3Cpath d='M1 2l6 6 6-6' stroke='%23245641' fill='none' stroke-width='2'/%3E%3C/svg%3E") no-repeat right .65rem center}
-.planner-page .pl-body button:where(:not(.leaflet-container button)) {
+.planner-page .pl-body select {appearance:none;padding-right:2.25rem;background: white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='10'%3E%3Cpath d='M1 2l6 6 6-6' stroke='%23245641' fill='none' stroke-width='2'/%3E%3C/svg%3E") no-repeat right .65rem center}
+.planner-page .pl-body button:where(.btn,.pl-remove,.planner-actions button,.manual-meal button,.planner-card>button,.fm-box>button,#profile-form button,#trail-search button,#apply-leg,#days article>button) {
  min-height:44px;max-width:100%;padding:.55rem .85rem;border:1px solid var(--pine);
- border-radius:9px;background:white;color:var(--pine);font:600 .95rem/1.3 system-ui;
+ border-radius:9px;background:white;color:var(--pine);font:600 .95rem/1.3 var(--font-body);
  white-space:normal;cursor:pointer;box-shadow:none;letter-spacing:normal;text-transform:none
 }
 .planner-page .pl-body button:is(.btn-primary,#add-day,#add-ingredient,#apply-leg,#trail-search button,[aria-pressed=true]) {background:var(--rust);border-color:var(--rust);color:white}
 .planner-page .pl-body button.pl-remove {border-color:transparent;color:#973827;background:transparent}
-.planner-page .pl-body button:not(:disabled):hover {background:var(--pine);color:white}
+.planner-page .pl-body button:where(.btn,.planner-actions button,.manual-meal button,.planner-card>button,.fm-box>button,#profile-form button,#trail-search button,#apply-leg):not(:disabled):hover {background:var(--pine);color:white}
 .planner-page .pl-body button:disabled {opacity:.55;cursor:default}
 .planner-page :is(button,input,select,summary,a):focus-visible {outline:3px solid #ae622a;outline-offset:3px}
 .planner-page #profile-form {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:1rem}
@@ -600,13 +600,31 @@
 .planner-page .pl-pill {border-radius:2rem;padding:.3rem .8rem;color:var(--pine);background:var(--sage);margin-right:auto}
 .planner-page .meal-row img {object-fit:cover;border-radius:9px}
 .planner-page #days article {scroll-margin-top:6rem;border-left:4px solid var(--pine)}
-.planner-page .builder-add {grid-template-columns:minmax(0,1fr) auto auto;align-items:end}
+.planner-page .pl-body h2 {font-family:var(--font-heading)}
+.planner-page .pl-body label {font:600 .9rem/1.45 var(--font-body);color:#284335}
+.planner-page #trail .pl-split :is(#leg-miles,#trail-day) {width:100%}
+.planner-page .pl-body .builder-add {grid-template-columns:minmax(0,1fr) 6rem auto auto;align-items:end;gap:.5rem}
 .planner-page .builder-add .amount-pair {display:contents}
-.planner-page .builder-add #new-amount-label {grid-column:2;grid-row:1}
-.planner-page .builder-add #add-ingredient {grid-column:3;grid-row:1}
-.planner-page .builder-add #unit-toggle {grid-column:1;grid-row:3}
-.planner-page .builder-add small {grid-column:2/-1;grid-row:3}
-.planner-page .builder-add .suggest-list {grid-column:1/-1;grid-row:2}
+.planner-page .builder-add #new-amount-label {grid-column:2;grid-row:1;width:auto}
+.planner-page .builder-add #add-ingredient {grid-column:4;grid-row:1;width:auto;justify-self:start;margin:0}
+.planner-page .builder-add #unit-toggle {grid-column:3;grid-row:1}
+.planner-page .builder-add small {grid-column:2/-1;grid-row:2}
+.planner-page .builder-add .suggest-list {grid-column:1/-1;grid-row:3}
+.planner-page :is(.view-toggle,#unit-toggle) {display:inline-flex;gap:0;margin:0;max-width:100%;flex-wrap:nowrap}
+.planner-page .pl-body :is(.view-toggle,#unit-toggle) button {border-radius:0;padding:.4rem .55rem;margin:0;font-size:.85rem}
+.planner-page .pl-body :is(.view-toggle,#unit-toggle) button:first-child {border-radius:9px 0 0 9px}
+.planner-page .pl-body :is(.view-toggle,#unit-toggle) button:last-child {border-radius:0 9px 9px 0}
+.planner-page .pl-body :is(.view-toggle,#unit-toggle) [aria-pressed=true] {background:var(--pine);color:white;border-color:var(--pine)}
+.planner-page .suggest-hit:is(:hover,:focus),.planner-page .meal-results button:is(:hover,:focus) {background:#e1efe5;color:#173f31}
+.planner-page .suggest-hit .usda-name {color:#354d43}
+.planner-page #days .meal-row {display:grid;grid-template-columns:56px minmax(0,1fr) 5.5rem 7rem auto}
+.planner-page #days .meal-row>div {grid-column:2}
+.planner-page #days .meal-row a {color:var(--pine)}
+.planner-page #days .meal-row input {width:100%}
+.planner-page .pl-kpis>div {background:white;padding:.5rem;border-radius:7px;margin-top:.4rem;font-weight:600}
+.planner-page .pl-metrics progress.short {accent-color:#ac3931}
+.planner-page .pl-metrics progress.over {accent-color:#b26908}
+.planner-page .pl-metrics progress.ok {accent-color:#236b47}
 .planner-page #fm-shop {margin:.5rem .5rem .5rem 0}
 @media(min-width:1080px){
  .planner-page .pl-body {grid-template-columns:minmax(0,1fr) 320px}
@@ -625,11 +643,19 @@
 @media(max-width:640px){
  .planner-page #profile-form .field-row {grid-template-columns:minmax(0,1fr)}
  .planner-page #trail-map {height:280px!important}
- .planner-page .builder-add {grid-template-columns:minmax(0,1fr) auto}
- .planner-page .builder-add .ingredient-search {grid-column:1/-1}
- .planner-page .builder-add #new-amount-label {grid-column:1;grid-row:3;width:auto}
- .planner-page .builder-add #add-ingredient {grid-column:2;grid-row:3}
- .planner-page .builder-add #unit-toggle {grid-column:1/-1;grid-row:4}
- .planner-page .builder-add small {grid-column:1/-1;grid-row:5}
- .planner-page .view-toggle {flex-wrap:wrap}
+ .planner-page .pl-body .builder-add {grid-template-columns:minmax(0,1fr) auto}
+ .planner-page .builder-add .ingredient-search {grid-column:1/-1;grid-row:1}
+ .planner-page .builder-add .suggest-list {grid-row:2}
+ .planner-page .builder-add #new-amount-label {grid-column:1;grid-row:3}
+ .planner-page .builder-add #unit-toggle {grid-column:2;grid-row:3}
+ .planner-page .builder-add small {grid-column:1/-1;grid-row:4}
+ .planner-page .builder-add #add-ingredient {grid-column:1/-1;grid-row:5}
+ .planner-page .pl-body .view-toggle button {padding:.4rem;font-size:.78rem}
+ .planner-page #days .meal-row {grid-template-columns:48px minmax(0,1fr);gap:.5rem}
+ .planner-page #days .meal-row img {width:48px;height:48px}
+ .planner-page #days .meal-row label,.planner-page #days .meal-row button {grid-column:1/-1;justify-self:start}
+ .planner-page #days .meal-row label {width:6rem}
+ .planner-page #days .meal-row .meal-stats {grid-column:2;grid-row:2}
 }
+.planner-page .pl-body :is(#new-amount,#ingredient-search,#trip-date,#leg-miles,#trail-day,select) {border-color:#718776}
+.planner-page .pl-body select {padding-inline-end:2.25rem}

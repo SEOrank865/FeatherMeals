@@ -98,7 +98,7 @@
             for (const [key,value] of Object.entries(fields)) {
                 if (value != null) row.elements[key].value = value;
             }
-            if (hikers.length > 1) row.append(el("button",{type:"button",text:"Remove " + memberName(h,i),onclick:()=>{
+            if (hikers.length > 1) row.append(el("button",{type:"button",text:"Remove " + memberName(h,i),"aria-label":"Remove "+memberName(h,i),onclick:()=>{
                 if(plan.days.some(d=>d.meals.some(m=>m.member===i)) && !confirm("Remove this hiker and their meals from every day?")) return;
                 plan.days.forEach(d=>{
                     d.meals=d.meals.filter(m=>m.member!==i);
@@ -603,7 +603,10 @@
         profileForm.querySelectorAll("fieldset").forEach((row,i)=>{
             row.querySelector("legend").textContent=memberName(profile.hikers[i],i);
             const remove=row.querySelector("button");
-            if(remove)remove.textContent="Remove "+memberName(profile.hikers[i],i);
+            if(remove){
+                remove.textContent="Remove "+memberName(profile.hikers[i],i);
+                remove.setAttribute("aria-label",remove.textContent);
+            }
         });
         daysEl.replaceChildren();
         plan.days.forEach((source, index) => {
@@ -621,7 +624,7 @@
             const remove = el("button", {
                 className: "btn btn-outline btn-small",
                 type: "button",
-                text: "Remove day",
+                text: "Remove day", "aria-label":"Remove "+dayTitle(index),
                 onclick: () => {
                     plan.days.splice(index, 1);
                     if (!plan.days.length) plan.days.push(blankDay());
@@ -675,7 +678,7 @@
                 row.appendChild(el("button", {
                     className: "btn btn-outline btn-small",
                     type: "button",
-                    text: "Remove",
+                    text: "Remove", "aria-label":"Remove "+meal.name,
                     onclick: () => {
                         source.meals.splice(source.meals.indexOf(meal),1);
                         savePlan();
@@ -685,7 +688,6 @@
                 card.appendChild(row);
             });
 
-            if(!single && profile.people>1)card.append(field("Add meals for",owner));
             const add = el("div", { className: "meal-add" });
             const select = el("select", { "aria-label": "Meal to add on day " + (index + 1) }, mealOptions());
             const servings = el("input", { type: "number", value: "1", min: "0.25", step: "0.25", "aria-label": "Servings to add" });
@@ -727,14 +729,21 @@
                 if (!picker.contains(e.relatedTarget)) closeMatches();
             });
             picker.onkeydown = e => {
+                if(e.key==="Enter" && e.target===search && results.firstElementChild){
+                    e.preventDefault();
+                    results.firstElementChild.click();
+                }
                 if (e.key==="Escape") { e.preventDefault(); search.focus(); closeMatches(); }
                 if (e.key==="ArrowDown" || e.key==="ArrowUp") {
                     e.preventDefault();
                     if (!activePicker || activePicker.node !== picker) showMatches();
-                    const next = e.key==="ArrowDown" ? (e.target===search ? results.firstElementChild : e.target.nextElementSibling) : e.target.previousElementSibling;
+                    const next=e.key==="ArrowDown" ?
+                        (e.target===search?results.firstElementChild:e.target.nextElementSibling || results.firstElementChild) :
+                        (e.target===search?results.lastElementChild:e.target.previousElementSibling || results.lastElementChild);
                     if (next) next.focus();
                 }
             };
+            if(!single && profile.people>1)add.append(field("Add meals for",owner));
             add.appendChild(picker);
             add.appendChild(field("Servings", servings));
             add.appendChild(el("button", {
@@ -784,7 +793,7 @@
         const box=document.getElementById("trip-summary"), profile=readProfile();
         const days=plan.days, meals=days.flatMap(d=>d.meals).filter(m=>!excluded(m));
         const fmt=n=>Math.round(n).toLocaleString();
-        function metrics(label,items,targets,href){
+        function metrics(label,items,targets,href,group=false){
             const target=targets.every(Number.isFinite)?targets.reduce((a,b)=>a+b,0):0;
             let calories=0, grams=0, weighed=0;
             for(const m of items){
@@ -794,15 +803,20 @@
             const row=el("div",{className:"pl-metrics"},[
                 el(href?"a":"strong",{text:label,href}),
                 el("div",{text:fmt(calories)+" / "+(target?fmt(target):"—")+" kcal"}),
-                target?el("progress",{max:target,value:Math.min(calories,target),"aria-label":label+" calories"}):null,
+                target?el("progress",{className:calories<target*.95?"short":calories>target*1.05?"over":"ok",max:target,value:Math.min(calories,target),"aria-label":label+" calories"}):null,
                 el("small",{text:(items.length && !grams?"Unknown weight":weightText(grams))+" · "+(grams?fmt(weighed*28.3495/grams):"—")+" kcal/oz"})
             ]);
+            if(group){
+                row.classList.add("pl-kpis");
+                row.lastElementChild.remove();
+                row.append(el("div",{id:"trip-weight",text:"Trip food weight: "+tripWeight()}),
+                    el("div",{text:"Density: "+(grams?fmt(weighed*28.3495/grams):"—")+" kcal/oz"}));
+            }
             return row;
         }
         box.replaceChildren(el("h2",{text:"Trip summary"}),
             el("p",{text:days.length+(days.length===1?" day · ":" days · ")+days.reduce((n,d)=>n+(d.miles||0),0).toFixed(1)+" mi · "+profile.people+(profile.people===1?" hiker":" hikers")}),
-            metrics("Group · planned / target",meals,days.map(d=>dayNeed(profile,d)?.group)),
-            el("p",{id:"trip-weight",text:"Trip food weight: "+tripWeight()}),
+            metrics("Group · planned / target",meals,days.map(d=>dayNeed(profile,d)?.group),null,true),
             el("h3",{text:"By hiker"}));
         profile.hikers.forEach((h,i)=>box.append(metrics(memberName(h,i),meals.filter(m=>m.member===i),days.map(d=>personal(h,d)?.group))));
         box.append(el("h3",{text:"By day"}));
@@ -987,7 +1001,7 @@
                 el("td", {}, [el("button", {
                     className: "btn btn-outline btn-small",
                     type: "button",
-                    text: "Remove",
+                    text: "Remove", "aria-label":"Remove "+(food?.name || "ingredient"),
                     onclick: () => {
                         draft.lines.splice(index, 1);
                         render();
@@ -1256,6 +1270,8 @@
           onclick: () => (panel.hidden = true),
         }),
       );
+      panel.tabIndex=-1;
+      panel.focus({preventScroll:true});
       panel.scrollIntoView({ block: "center" });
     }
 
@@ -1727,7 +1743,7 @@
                     throw Error("Check the recipe and ingredient values.");
             }
             const {copies}=parseShare("",data);
-            const key=r=>JSON.stringify([r.name.trim().toLowerCase(),r.lines.map(l=>
+            const key=r=>JSON.stringify([r.name.trim().toLowerCase(),r.servings,r.lines.map(l=>
                 [l.ingredientId,l.grams,weightBasis(l,r.view),l.mode??null]).sort()]);
             const seen=new Set(customRecipes.map(key));
             const additions=copies.filter(r=>{
@@ -2134,6 +2150,26 @@
     });
 
     if (builderForm) builderForm.addEventListener("keydown", (event) => {
+        if(event.target.id==="ingredient-search" || event.target.closest(".suggest-hit")){
+            const input=document.getElementById("ingredient-search");
+            const menu=document.getElementById("ingredient-suggest");
+            if(event.key==="Escape"){
+                event.preventDefault();
+                input.focus();
+                menu.hidden=true;
+                input.setAttribute("aria-expanded","false");
+                return;
+            }
+            if(["ArrowDown","ArrowUp"].includes(event.key)){
+                event.preventDefault();
+                if(menu.hidden)renderSuggest();
+                const hits=Array.from(menu.querySelectorAll("button"));
+                const current=hits.indexOf(event.target);
+                const next=event.key==="ArrowDown"?current+1:current<1?hits.length-1:current-1;
+                if(hits.length)hits[next%hits.length].focus();
+                return;
+            }
+        }
         if (event.key !== "Enter") return;
         const id = event.target && event.target.id;
         if (id !== "ingredient-search" && id !== "new-amount") return;
