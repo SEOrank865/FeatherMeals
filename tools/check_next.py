@@ -23,6 +23,12 @@ with sync_playwright() as pw:
     L('#ingredient-search').fill('onion')
     L('#ingredient-suggest li').first.click()
     L('#add-ingredient').click()
+    for width in (360,375,390):
+        page.set_viewport_size(dict(width=width,height=800))
+        assert L('#builder-lines').evaluate('e=>e.scrollWidth<=e.clientWidth')
+        assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+        assert 'kcal/oz' in L('#builder-totals').inner_text()
+    page.set_viewport_size(dict(width=1280,height=850))
     L('[name=recipe-name]').fill('Soup & crème')
     L('#builder-form [type=submit]').click()
     page.get_by_text('Share recipe',exact=True).click()
@@ -41,8 +47,8 @@ with sync_playwright() as pw:
     page.get_by_text('Import failed.',exact=False).wait_for()
     assert L('#saved-recipes .meal-row').count()==1
     restore(backup)
-    L('#saved-recipes .meal-row').nth(1).wait_for()
-    L('#saved-recipes .meal-row').last.get_by_text('Delete').click()
+    page.get_by_text('already saved',exact=False).wait_for()
+    assert L('#saved-recipes .meal-row').count()==1
     go('meal-planning')
     L('#add-hiker').click()
     L('#add-hiker').click()
@@ -55,6 +61,8 @@ with sync_playwright() as pw:
     L('.meal-picker input').first.fill('Soup')
     L('.meal-results button').filter(has_text='Soup & crème').first.click()
     L('.meal-add button').first.click()
+    assert L('#trip-summary progress').count()==5
+    assert L('#trip-summary').evaluate("e=>getComputedStyle(e).position")=="sticky"
     L('#share-trip').click()
     trip=L('#share-panel textarea').input_value()
     assert 'weightLb' in trip and 'weightLb' not in recipe
@@ -94,6 +102,12 @@ with sync_playwright() as pw:
             guest.locator('#download-plan-'+fmt).click()
         data=out.value.path().read_bytes()
         assert b'Rae' in data and b'3050' in data and (b'2026-07-10' if fmt=='csv' else b'Jul 10') in data
+    guest.locator('#add-day').click()
+    import csv as csv_reader,io
+    with guest.expect_download() as grouped:
+        guest.locator('#download-plan-csv').click()
+    rows=csv_reader.DictReader(io.StringIO(grouped.value.path().read_text()))
+    assert [r['day'] for r in rows if r['meal']=='Day food weight']==['1','2']*3
     from urllib.parse import unquote,quote
     legacy=json.loads(unquote(trip.split('#fm1=')[1]))
     del legacy['start']
@@ -126,20 +140,27 @@ with sync_playwright() as pw:
         if 'list/search' in route.request.url:
             route.fulfill(json={'results':[{'name':'Test trail','type':'relation','id':1}]})
         else:
-            route.fulfill(json={'route':{'main':[{'ways':[{'geometry':{'type':'LineString','coordinates':[[0,0],[2000,0]]}}]}]}})
+            route.fulfill(json={'route':{'main':[{'ways':[{'geometry':{'type':'LineString','coordinates':[[0,0],[1000,0]]}},{"geometry":{"type":"LineString","coordinates":[[2000,0],[1000,0]]}}]}]}})
     page.route('https://hiking.waymarkedtrails.org/**',trail_api)
     L('#trail-search input').fill('Test')
     L('#trail-search button').click()
     L('#matches button').first.click()
     page.get_by_text('Elevation missing.',exact=False).wait_for()
     assert '1.24 mi' in L('#leg').inner_text()
+    requests=[]
     def heights(route):
+        requests.append(route.request.url)
         from urllib.parse import parse_qs,urlsplit
         count=len(parse_qs(urlsplit(route.request.url).query)['latitude'][0].split(','))
-        route.fulfill(json={'elevation':[10*i for i in range(count)]})
+        lng=list(map(float,parse_qs(urlsplit(route.request.url).query)['longitude'][0].split(',')))
+        assert lng==sorted(lng) and 11<=count<=21
+        route.fulfill(json={'elevation':[100*i/(count-1) for i in range(count)]})
     page.route('https://api.open-meteo.com/**',heights)
     L('#matches button').first.click()
     L('#profile svg').wait_for()
+    L('#matches button').first.click()
+    L('#profile svg').wait_for()
+    assert len(requests)==1
     L('#leg-miles').fill('0.5')
     L('#apply-leg').click()
     assert float(L('#day-0-miles').input_value())==0.5
