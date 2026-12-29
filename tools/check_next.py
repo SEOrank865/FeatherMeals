@@ -13,7 +13,7 @@ with sync_playwright() as pw:
     page=browser.new_page()
     base=f'http://127.0.0.1:{server.server_port}/'
     page.route('**/*',lambda r:r.continue_() if r.request.url.startswith(base) else r.abort())
-    page.set_default_timeout(4000)
+    page.set_default_timeout(10000)
     errors=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
     L=page.locator
@@ -27,10 +27,31 @@ with sync_playwright() as pw:
     L('#builder-form [type=submit]').click()
     page.get_by_text('Share recipe',exact=True).click()
     recipe=L('#share-panel textarea').input_value()
+    assert L('.amount-pair #unit-toggle').count()==1
+    for button in [L('#backup'),page.get_by_text('Download JSON',exact=True)]:
+        with page.expect_download() as out:
+            button.click()
+        backup=out.value.path().read_bytes()
+        assert len(json.loads(backup)['recipes'])==1
+    def restore(raw):
+        L('#restore').set_input_files(dict(name='saved.json',mimeType='application/json',buffer=raw))
+    invalid=json.loads(backup)
+    invalid['recipes'][0][3][0][1]=-2
+    restore(json.dumps(invalid).encode())
+    page.get_by_text('Import failed.',exact=False).wait_for()
+    assert L('#saved-recipes .meal-row').count()==1
+    restore(backup)
+    L('#saved-recipes .meal-row').nth(1).wait_for()
+    L('#saved-recipes .meal-row').last.get_by_text('Delete').click()
     go('meal-planning')
     L('#add-hiker').click()
     L('#add-hiker').click()
     L('[name=weight]').last.fill('201')
+    L('[name=nickname]').last.fill('Rae')
+    L('[name=target]').last.fill('3050')
+    L('#trip-date').fill('2026-07-10')
+    L('.meal-owner').select_option('2')
+    assert L('#trip-articles a img').count()==L('#trip-articles a').count()>0
     L('.meal-picker input').first.fill('Soup')
     L('.meal-results button').filter(has_text='Soup & crème').first.click()
     L('.meal-add button').first.click()
@@ -38,7 +59,7 @@ with sync_playwright() as pw:
     trip=L('#share-panel textarea').input_value()
     assert 'weightLb' in trip and 'weightLb' not in recipe
     guest=browser.new_page()
-    guest.set_default_timeout(4000)
+    guest.set_default_timeout(10000)
     guest.route('**/*',lambda r:r.continue_() if r.request.url.startswith(base) else r.abort())
     guest.on('pageerror',lambda e:errors.append(str(e)))
     guest.goto(recipe)
@@ -61,6 +82,27 @@ with sync_playwright() as pw:
     assert guest.locator('.meal-picker input').count()==1 and guest.locator('#profile-form fieldset').count()==3
     assert guest.locator('[name=weight]').evaluate_all('rows => rows.map(r => r.value)') == ['140','140','201']
     assert 'Soup & crème' in guest.locator('#days').inner_text()
+    guest.set_viewport_size({'width':360,'height':800})
+    guest.locator('#plan-view').select_option('member')
+    assert 'Soup & crème' not in guest.locator('#days').inner_text()
+    guest.locator('#member-view').select_option('2')
+    visible=guest.locator('#days').inner_text()
+    assert all(x in visible for x in ['Rae','Fri, Jul 10','Soup & crème','3,050']),visible
+    assert guest.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    for fmt in ['csv','pdf']:
+        with guest.expect_download() as out:
+            guest.locator('#download-plan-'+fmt).click()
+        data=out.value.path().read_bytes()
+        assert b'Rae' in data and b'3050' in data and (b'2026-07-10' if fmt=='csv' else b'Jul 10') in data
+    from urllib.parse import unquote,quote
+    legacy=json.loads(unquote(trip.split('#fm1=')[1]))
+    del legacy['start']
+    legacy['days'][0][4][0].pop()
+    guest.goto(base+'meal-planning.html#fm1='+quote(json.dumps(legacy)))
+    guest.once('dialog',lambda d:d.accept())
+    guest.get_by_text('Replace my trip and add recipe copies').click()
+    assert not guest.locator('#trip-date').input_value()
+    assert guest.evaluate('JSON.parse(localStorage.getItem("feathermeals-plan-v1")).days[0].meals[0].member')==0
     guest.goto(base+'recipe-builder.html#fm1=bad')
     guest.get_by_text('Could not open this link').wait_for()
     guest.close()
@@ -72,6 +114,7 @@ with sync_playwright() as pw:
     page.get_by_text('Route unavailable.',exact=False).wait_for()
     track('<gpx><trk><trkseg><trkpt lat="0" lon="0"><ele>0</ele></trkpt><trkpt lat="0" lon="0.01"><ele>100</ele></trkpt><trkpt lat="0" lon="0.02"><ele>30</ele></trkpt></trkseg></trk></gpx>')
     L('#apply-leg').wait_for()
+    L('summary').filter(has_text='Fine-tune').click()
     L('#stop-number').fill('2')
     assert L('#stop-point').input_value()=='1'
     assert '328 ft gain' in L('#leg').inner_text()
@@ -90,6 +133,24 @@ with sync_playwright() as pw:
     L('#matches button').first.click()
     page.get_by_text('Elevation missing.',exact=False).wait_for()
     assert '1.24 mi' in L('#leg').inner_text()
+    def heights(route):
+        from urllib.parse import parse_qs,urlsplit
+        count=len(parse_qs(urlsplit(route.request.url).query)['latitude'][0].split(','))
+        route.fulfill(json={'elevation':[10*i for i in range(count)]})
+    page.route('https://api.open-meteo.com/**',heights)
+    L('#matches button').first.click()
+    L('#profile svg').wait_for()
+    L('#leg-miles').fill('0.5')
+    L('#apply-leg').click()
+    assert float(L('#day-0-miles').input_value())==0.5
+    assert 0<int(L('#day-0-elevation').input_value())<328
+    L('#apply-leg').click()
+    assert float(L('#day-1-miles').input_value())==0.74
+    assert abs(sum(int(L(f'#day-{i}-elevation').input_value()) for i in range(2))-328)<=1
+    go('gear')
+    assert L('#water a[href*="amazon.com"]').count()==2 and not L('#water a[href*="article-"]').count()
+    go('articles')
+    assert L('a[href="article-water-treatment.html"]').count()
     articles = sorted(Path('.').glob('article-*.html'))
     assert Path('article-dehydrate-eggs.html') in articles
     for article in articles + [Path('drafts/article-template.html')]:
