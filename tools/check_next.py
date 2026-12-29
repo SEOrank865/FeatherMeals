@@ -29,9 +29,10 @@ with sync_playwright() as pw:
     search.press('ArrowDown')
     page.keyboard.press('Enter')
     assert L('#new-amount').evaluate('e=>e===document.activeElement')
-    for width in (1280,1080,390):
+    for width in (1280,1080,780,768,721,390):
         page.set_viewport_size(dict(width=width,height=850))
         boxes=[L(sel).bounding_box() for sel in ['#ingredient-search','#new-amount','#unit-toggle','#add-ingredient']]
+        assert 0<=boxes[2]['x']-boxes[1]['x']-boxes[1]['width']<=12
         assert abs(boxes[1]['y']-boxes[2]['y'])<2
         if width>=1080:
             assert max(b['y'] for b in boxes)-min(b['y'] for b in boxes)<2
@@ -86,6 +87,8 @@ with sync_playwright() as pw:
     L('[name=target]').last.fill('3050')
     L('#trip-date').fill('2026-07-10')
     assert L('select').evaluate_all('els=>els.every(e=>parseFloat(getComputedStyle(e).paddingRight)>=36)')
+    page.set_viewport_size(dict(width=1080,height=850))
+    assert abs(L('.meal-picker input').first.bounding_box()['y']-L('.meal-add>.btn').first.bounding_box()['y'])<4
     L('.meal-owner').select_option('2')
     assert L('#trip-articles a img').count()==L('#trip-articles a').count()>0
     L('.meal-picker input').first.fill('Soup')
