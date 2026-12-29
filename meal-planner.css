@@ -646,7 +646,7 @@
  .planner-page .pl-body .builder-add {grid-template-columns:minmax(0,1fr) auto}
  .planner-page .builder-add .ingredient-search {grid-column:1/-1;grid-row:1}
  .planner-page .builder-add .suggest-list {grid-row:2}
- .planner-page .builder-add #new-amount-label {grid-column:1;grid-row:3}
+ .planner-page .builder-add #new-amount-label {grid-column:1;grid-row:3;max-width:none}
  .planner-page .builder-add #unit-toggle {grid-column:2;grid-row:3}
  .planner-page .builder-add small {grid-column:1/-1;grid-row:4}
  .planner-page .builder-add #add-ingredient {grid-column:1/-1;grid-row:5}
@@ -672,4 +672,11 @@
 @media(min-width:781px){
  .planner-page #trip-summary .pl-kpis {grid-template-columns:1.35fr 1fr .9fr}
  .planner-page #trip-summary .pl-kpis>div {padding:.4rem .25rem;margin:0;text-align:center}
+}
+
+.planner-page #trail a:not(.leaflet-control-zoom-in,.leaflet-control-zoom-out) {color:var(--pine)}
+@media(min-width:900px) {
+ .planner-page .meal-add .meal-picker {flex:1 1 10rem}
+ .planner-page .meal-add>label:has(input[type=number]) {flex-basis:5rem}
+ .planner-page .meal-add>label :is(input,select) {width:100%}
 }
