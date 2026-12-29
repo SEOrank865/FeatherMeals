@@ -46,23 +46,10 @@
                 <p class="planner-lead">Pick foods, type a weight, and save a recipe. The trip calorie counter is on the <a href="meal-planning.html">Trip Planner</a>.</p>
             </header>
             <section id="share-panel" class="fm-box" hidden aria-live="polite"></section>
+            <div class="pl-body pl-builder">
             <section class="planner-card" aria-labelledby="builder-heading">
                 <h2 id="builder-heading">Build a recipe</h2>
                 <p class="hint"><a href="drying-guide.html">Ingredient guide</a> · Look up drying times, packing tips and example portions.</p>
-                <details class="calc-details">
-                    <summary>How we calculate dried values</summary>
-                    <p>Dried figures start from the water in the USDA row. If a food has both a raw row and a cooked row, drying uses the cooked row, because that is what you put in the dehydrator. The solids are what remain after that water is removed. We then leave about 5% water in the food. Nutrients per 100 g dried are the wet nutrients multiplied by 0.95 and divided by the solids fraction. Oils, nut butters, powders, spices, and foods that are already dry stay as they are.</p>
-                    <p>These are estimates. A dehydrator, the humidity, and how thin you spread the food will not hit 5% every time. Weigh your own dried batch before a long trip.</p>
-                    <p>Grams is the default. Ounces switches the amount box and the weights to oz or lb. Liquids on recipe pages switch from milliliters to cups or fluid ounces. The amount of food does not change.</p>
-                    <p>The gram box is the weight of the form you pick. Dehydrated is what goes in the bag. Raw and cooked use a USDA row when this library has one.</p>
-                </details>
-                <strong>Default for new ingredients</strong>
-                <div class="view-toggle" role="group" aria-label="Ingredient form">
-                    <button id="view-dehydrated" class="btn btn-outline btn-small" type="button" data-view="dehydrated" aria-pressed="true">Dehydrated</button>
-                    <button id="view-raw" class="btn btn-outline btn-small" type="button" data-view="raw" aria-pressed="false">Raw</button>
-                    <button id="view-cooked" class="btn btn-outline btn-small" type="button" data-view="cooked" aria-pressed="false">Cooked</button>
-                </div>
-                <p id="view-note" class="hint"></p>
                 <form id="builder-form">
                     <div class="field-row">
                         <label>Recipe name
@@ -72,6 +59,13 @@
                             <input name="recipe-servings" type="number" min="1" max="20" value="1">
                         </label>
                     </div>
+                    <strong>Default for new ingredients</strong>
+                <div class="view-toggle" role="group" aria-label="Ingredient form">
+                    <button id="view-dehydrated" class="btn btn-outline btn-small" type="button" data-view="dehydrated" aria-pressed="true">Dehydrated</button>
+                    <button id="view-raw" class="btn btn-outline btn-small" type="button" data-view="raw" aria-pressed="false">Raw</button>
+                    <button id="view-cooked" class="btn btn-outline btn-small" type="button" data-view="cooked" aria-pressed="false">Cooked</button>
+                </div>
+                <p id="view-note" class="hint"></p>
                     <div class="builder-add">
                         <div class="search-line ingredient-search">
                             <label>Find an ingredient
@@ -91,15 +85,24 @@
                     <p id="library-status" class="hint" role="status">Loading the ingredient library…</p>
                     <div id="builder-lines" class="table-wrap"></div>
                     <p class="hint recipe-table-hint">The table lists each food you added, with the amount and the calories and macros for that amount. Change a number to update the row. These figures are estimates from USDA rows.</p>
-                    <div id="recipe-guides" class="recipe-guides"></div>
                     <div class="planner-actions">
                         <button class="btn btn-primary btn-small" type="submit">Save recipe</button>
                     </div>
-                </form><section class="fm-box"><h2>Shopping List and Meal Labels</h2>
+                </form>
+                <details class="calc-details">
+                    <summary>How we calculate dried values</summary>
+                    <p>Dried figures start from the water in the USDA row. If a food has both a raw row and a cooked row, drying uses the cooked row, because that is what you put in the dehydrator. The solids are what remain after that water is removed. We then leave about 5% water in the food. Nutrients per 100 g dried are the wet nutrients multiplied by 0.95 and divided by the solids fraction. Oils, nut butters, powders, spices, and foods that are already dry stay as they are.</p>
+                    <p>These are estimates. A dehydrator, the humidity, and how thin you spread the food will not hit 5% every time. Weigh your own dried batch before a long trip.</p>
+                    <p>Grams is the default. Ounces switches the amount box and the weights to oz or lb. Liquids on recipe pages switch from milliliters to cups or fluid ounces. The amount of food does not change.</p>
+                    <p>The gram box is the weight of the form you pick. Dehydrated is what goes in the bag. Raw and cooked use a USDA row when this library has one.</p>
+                </details>
+            </section>
+            <aside class="pl-summary"><h2>Per serving</h2>
+                <div id="builder-totals" aria-live="polite"></div>
+                <section class="fm-box"><h2>Shopping list</h2>
  <button id="fm-shop" type="button">Shopping List</button>
  <div id="fm-result" aria-live="polite"></div></section>
-                <div id="builder-totals" style="margin-top: 1rem;"></div>
-            </section>
+            </aside>
             <section class="planner-card" aria-labelledby="saved-heading">
                 <h2 id="saved-heading">Your recipes</h2>
                 <p class="hint">Saved recipes live only in this browser on this device. Clearing your browsing data (or using a private window) erases them, so download a CSV or PDF to keep a copy.</p>
@@ -112,6 +115,8 @@
                     <button id="download-recipes-pdf" class="btn btn-outline" type="button">Download custom recipes (PDF)</button>
                 </div>
             </section>
+            </div>
+            <div id="recipe-guides" class="recipe-guides"></div>
         </div>
     </main>
     

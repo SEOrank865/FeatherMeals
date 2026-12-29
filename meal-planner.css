@@ -546,3 +546,90 @@
  .builder-add .amount-pair {grid-column:1/-1;grid-row:2}
  .builder-add .suggest-list {grid-row:3}
 }
+
+/* Shared workspace for trip plans and recipes */
+.planner-page {--pine:#245641;--rust:#87411f;--line:#d5e1d9;--sage:#eff6ef}
+.planner-page .container.planner-grid {max-width:1320px}
+.planner-page .pl-body {display:grid;gap:1.5rem;grid-template-columns:minmax(0,1fr);align-items:start}
+.planner-page .pl-body > *, .planner-page .planner-card {
+ min-width:0;background:white;border:1px solid var(--line);border-radius:14px;
+ padding:clamp(1rem,2vw,1.5rem);box-shadow:0 4px 16px #17322409;margin:0;overflow-wrap:anywhere
+}
+.planner-page .pl-summary {border-top:5px solid var(--pine);font-variant-numeric:tabular-nums}
+.planner-page .pl-summary h3 {font-size:1.1rem;margin:1rem 0 .4rem}
+.planner-page .pl-metrics {border-top:1px solid var(--line);padding:.65rem 0}
+.planner-page .pl-summary .pl-metrics:first-of-type, .planner-page #route-tools>p:first-child {
+ background:var(--sage);padding:1rem;border-radius:10px;border:none;margin:.8rem 0
+}
+.planner-page .pl-metrics progress {display:block;accent-color:var(--pine);width:100%;height:.8rem;margin:.35rem 0}
+.planner-page .pl-metrics strong,.planner-page h2 {color:var(--pine)}
+.planner-page [data-step]::before {
+ content:attr(data-step);display:inline-grid;place-items:center;background:var(--pine);color:white;
+ font:bold 1rem system-ui;width:2rem;height:2rem;border-radius:50%;margin-right:.65rem;vertical-align:middle
+}
+.planner-page .pl-body :is(input:not([type=checkbox],[type=radio],[type=range]),select) {
+ border:1px solid #9daf9f;border-radius:8px;background-color:white;padding:.55rem .65rem;
+ min-height:44px;font:inherit;font-size:1rem;color:#233e32;max-width:100%;min-width:0
+}
+.planner-page .pl-body select {appearance:none;padding-right:2rem;background: white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='10'%3E%3Cpath d='M1 2l6 6 6-6' stroke='%23245641' fill='none' stroke-width='2'/%3E%3C/svg%3E") no-repeat right .65rem center}
+.planner-page .pl-body button:where(:not(.leaflet-container button)) {
+ min-height:44px;max-width:100%;padding:.55rem .85rem;border:1px solid var(--pine);
+ border-radius:9px;background:white;color:var(--pine);font:600 .95rem/1.3 system-ui;
+ white-space:normal;cursor:pointer;box-shadow:none;letter-spacing:normal;text-transform:none
+}
+.planner-page .pl-body button:is(.btn-primary,#add-day,#add-ingredient,#apply-leg,#trail-search button,[aria-pressed=true]) {background:var(--rust);border-color:var(--rust);color:white}
+.planner-page .pl-body button.pl-remove {border-color:transparent;color:#973827;background:transparent}
+.planner-page .pl-body button:not(:disabled):hover {background:var(--pine);color:white}
+.planner-page .pl-body button:disabled {opacity:.55;cursor:default}
+.planner-page :is(button,input,select,summary,a):focus-visible {outline:3px solid #ae622a;outline-offset:3px}
+.planner-page #profile-form {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:1rem}
+.planner-page #profile-form fieldset {min-width:0;border:1px solid var(--line);border-top:4px solid var(--pine);padding:1rem;border-radius:12px;margin:0;background:#fafcf9}
+.planner-page #profile-form fieldset:nth-child(3n+2) {border-top-color:var(--rust)}
+.planner-page #profile-form fieldset:nth-child(3n) {border-top-color:#437483}
+.planner-page #profile-form legend {font-weight:700;padding:0 .4rem;color:var(--pine)}
+.planner-page #profile-form .field-row {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;gap:.75rem}
+.planner-page #profile-form :is(input,select),.planner-page #trail .pl-split input {width:100%}
+.planner-page #add-hiker {grid-column:1/-1;justify-self:start}
+.planner-page .pl-body :is(label,.field-row>*,.meal-row>*,.builder-add>*) {min-width:0;max-width:100%}
+.planner-page :is(.pl-split,#trail-search) {display:flex;gap:.8rem;align-items:end;flex-wrap:wrap;margin:1rem 0}
+.planner-page :is(.pl-split,#trail-search) label {flex:1 1 9rem;display:grid;gap:.35rem}
+.planner-page #profile {background:#f7faf6;padding:1rem;border-radius:12px;color:var(--pine)}
+.planner-page #profile svg {display:block;width:100%;height:auto;margin:.7rem 0}
+.planner-page #trail-map {border-radius:12px}
+.planner-page .day-head {flex-wrap:wrap;gap:.6rem}
+.planner-page .pl-pill {border-radius:2rem;padding:.3rem .8rem;color:var(--pine);background:var(--sage);margin-right:auto}
+.planner-page .meal-row img {object-fit:cover;border-radius:9px}
+.planner-page #days article {scroll-margin-top:6rem;border-left:4px solid var(--pine)}
+.planner-page .builder-add {grid-template-columns:minmax(0,1fr) auto auto;align-items:end}
+.planner-page .builder-add .amount-pair {display:contents}
+.planner-page .builder-add #new-amount-label {grid-column:2;grid-row:1}
+.planner-page .builder-add #add-ingredient {grid-column:3;grid-row:1}
+.planner-page .builder-add #unit-toggle {grid-column:1;grid-row:3}
+.planner-page .builder-add small {grid-column:2/-1;grid-row:3}
+.planner-page .builder-add .suggest-list {grid-column:1/-1;grid-row:2}
+.planner-page #fm-shop {margin:.5rem .5rem .5rem 0}
+@media(min-width:1080px){
+ .planner-page .pl-body {grid-template-columns:minmax(0,1fr) 320px}
+ .planner-page .pl-body>* {grid-column:1}
+ .planner-page .pl-body>.pl-summary {grid-column:2;grid-row:1/span 5;position:sticky;top:90px;max-height:calc(100vh - 106px);overflow:auto}
+ .planner-page .pl-builder>.pl-summary {grid-row:1/span 2}
+}
+@media(max-width:1200px){
+ .planner-page #builder-lines .recipe-table,.planner-page .recipe-table tbody {display:block;min-width:0;width:100%}
+ .planner-page .recipe-table thead {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ .planner-page .recipe-table tbody tr {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:.7rem;border:1px solid var(--line);border-radius:10px;margin-bottom:.8rem}
+ .planner-page #builder-lines .recipe-table td {min-width:0;white-space:normal;padding:.45rem;border:0}
+ .planner-page .recipe-table td:first-child,.planner-page .recipe-table td:last-child {grid-column:1/-1}
+ .planner-page .recipe-table td:not(:first-child,:last-child)::before {display:block;content:attr(data-label);font-size:.8rem;color:var(--pine);font-weight:700}
+}
+@media(max-width:640px){
+ .planner-page #profile-form .field-row {grid-template-columns:minmax(0,1fr)}
+ .planner-page #trail-map {height:280px!important}
+ .planner-page .builder-add {grid-template-columns:minmax(0,1fr) auto}
+ .planner-page .builder-add .ingredient-search {grid-column:1/-1}
+ .planner-page .builder-add #new-amount-label {grid-column:1;grid-row:3;width:auto}
+ .planner-page .builder-add #add-ingredient {grid-column:2;grid-row:3}
+ .planner-page .builder-add #unit-toggle {grid-column:1/-1;grid-row:4}
+ .planner-page .builder-add small {grid-column:1/-1;grid-row:5}
+ .planner-page .view-toggle {flex-wrap:wrap}
+}

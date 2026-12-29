@@ -6,18 +6,21 @@ window.setupTrails = (plan, blankDay, save) => {
     `
 
  <form id="trail-search"><label>Hike name<input required maxlength="100" value="Wonderland Trail"></label><button>Search trails</button></form>
- <small>Maps © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></small><div id="matches"></div><p role="status" id="route-status"></p>
+ <div id="matches"></div><p role="status" id="route-status"></p>
  <div id="trail-map" style="height:340px;isolation:isolate"></div>
+ <small>Maps © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></small>
  <details><summary>Have a GPX file? Use it instead.</summary><label>GPX track or route<input type="file" accept=".gpx" id="track"></label></details>
- <small>GPX files stay on your device. Searches go to Waymarked Trails. Selecting a result sends sampled route coordinates to <a href="https://open-meteo.com/">Open-Meteo</a> for terrain estimates. OpenStreetMap receives the map area you view.</small>
  <div id="route-tools" hidden>
  <p>Choose a distance and apply it to each day. The next day starts where you stopped. Reloading restores the example, but your saved distances stay here.</p>
- <label>Miles for this day<input type="number" id="leg-miles" min="0.01" step="0.01"></label>
+ <div class="pl-split"><label>Miles for this day<input type="number" id="leg-miles" min="0.01" step="0.01"></label>
  <label>Day number<input id="trail-day" type="number" min="1" value="1"></label>
+ <button type="button" id="apply-leg">Apply to day</button></div>
+ <p id="leg" aria-live="polite"></p><div id="profile"></div>
  <details><summary>Fine-tune with markers</summary><p>Select a marker and tap the map or move the sliders.</p><label>Place on map<select id="pin"><option>Start</option><option>Stop</option></select></label>
  <label>Start point<input id="start-point" type="range" min="0"></label><input aria-label="Start point number" type="number" min="1" id="start-number">
  <label>Stop point<input id="stop-point" type="range" min="0"></label><input aria-label="Stop point number" type="number" min="1" id="stop-number">
- </details><div id="profile"></div><p id="leg" aria-live="polite"></p><button type="button" id="apply-leg">Apply to day</button></div>`,
+ </details></div>
+ <small>GPX files stay on your device. Searches go to Waymarked Trails. Selecting a result sends sampled route coordinates to <a href="https://open-meteo.com/">Open-Meteo</a> for terrain estimates. OpenStreetMap receives the map area you view.</small>`,
   );
   const $ = (s) => host.querySelector(s),
     status = $("#route-status"),
@@ -98,9 +101,17 @@ window.setupTrails = (plan, blankDay, save) => {
         (i && points[i-1].segment===points[i].segment ? "L":"M") +
         (600*travel[i]/(travel.at(-1)||1)).toFixed(2)+" "+(95-90*(h-low)/(high-low||1)).toFixed(1)
       ).join(" ");
+      const area=line.split("M").filter(Boolean).map(segment=>{
+        const first=segment.split(" ")[0], last=segment.split("L").at(-1).split(" ")[0];
+        return "M"+segment+" L"+last+" 100 H"+first+" Z";
+      }).join(" ");
       profile.innerHTML = `Elevation along the route · ${low} to ${high} ft
-        <svg viewBox="0 0 600 100" role="img" aria-label="Elevation across the route">
-        <path stroke="#28614d" stroke-width="2" fill="none" d="${line}"/></svg>`;
+        <svg viewBox="0 0 600 100" role="img" aria-label="Elevation across the route, ${low} to ${high} feet">
+        <defs><linearGradient id="terrain-fill" x2="0" y2="1"><stop stop-color="#408062"/><stop offset="1" stop-color="#ecf4ed"/></linearGradient></defs>
+        <path stroke="#d0ddd5" d="M0 25H600M0 50H600M0 75H600"/>
+        <path fill="url(#terrain-fill)" d="${area}"/>
+        <rect id="pl-band" height="100" fill="#cc7927" opacity=".18"/>
+        <path stroke="#28614d" stroke-width="2" fill="none" d="${line}"/></svg><small>0 mi · ${(travel.at(-1)/1609.344).toFixed(2)} mi total</small>`;
     }
     start.max = stop.max = points.length - 1;
     start.value = 0;
@@ -153,13 +164,51 @@ window.setupTrails = (plan, blankDay, save) => {
     stop.value=stop.max;
     measure();
   };
+  // Keep a rolling window across searches, including cancelled requests.
+  const requests = [], terrain = new Map();
+  async function batch(samples,current,done,count) {
+    const coords=key=>samples.map(p=>p[key].toFixed(5)).join(",");
+    const query="latitude="+coords("lat")+"&longitude="+coords("lng");
+    if(terrain.has(query))return terrain.get(query);
+    while(current===ticket){
+      const now=Date.now();
+      while(requests.length && now-requests[0].time>=61000)requests.shift();
+      if(requests.reduce((sum,r)=>sum+r.size,0)+samples.length<600)break;
+      status.textContent="Elevation "+done+" of "+count+" · waiting for the next minute…";
+      await new Promise(resolve=>setTimeout(resolve,1000));
+    }
+    if(current!==ticket)throw Error();
+    status.textContent="Looking up elevation · "+done+" of "+count;
+    requests.push({time:Date.now(),size:samples.length});
+    const response=await fetch("https://api.open-meteo.com/v1/elevation?"+query,
+      {signal:AbortSignal.timeout(18000)});
+    if(!response.ok)throw Error();
+    const values=(await response.json()).elevation;
+    if(!Array.isArray(values)||values.length!==samples.length||!values.every(Number.isFinite))throw Error();
+    if(terrain.size>=120)terrain.delete(terrain.keys().next().value);
+    terrain.set(query,values);
+    return values;
+  }
+  // Ignore small reversals while retaining long, gradual climbs.
+  function denoise(values) {
+    let pivot=0, direction=0;
+    const filtered=values.slice();
+    for(let i=1;i<values.length;i++){
+      const delta=values[i]-values[pivot];
+      if(Math.abs(delta)>=3 || direction*delta>0){
+        direction=Math.sign(delta);
+        pivot=i;
+      } else filtered[i]=values[pivot];
+    }
+    return filtered;
+  }
   async function elevations(rows,current,name) {
     const source=rows.filter(row=>row.length>1).flat();
     const offsets=[0];
     for(let i=1;i<source.length;i++)offsets.push(offsets[i-1]+span(source[i-1],source[i]));
     const total=offsets.at(-1);
     if(!total)throw Error();
-    const count=Math.min(100,Math.max(3,Math.ceil(total/200)+1));
+    const count=Math.min(2400,Math.max(3,Math.ceil(total/125)+1));
     const step=total/(count-1);
     let j=1;
     const samples=Array.from({length:count},(_,i)=>{
@@ -167,13 +216,13 @@ window.setupTrails = (plan, blankDay, save) => {
       while(j<source.length-1 && offsets[j]<d)j++;
       return between(source[j-1],source[j],(d-offsets[j-1])/(offsets[j]-offsets[j-1]||1));
     });
-    const coords=key=>samples.map(p=>p[key].toFixed(5)).join(",");
-    const response=await fetch("https://api.open-meteo.com/v1/elevation?latitude="+coords("lat")+"&longitude="+coords("lng"),
-      {signal:AbortSignal.timeout(12000)});
-    if(!response.ok)throw Error();
-    const values=(await response.json()).elevation;
-    if(current!==ticket)return;
-    if(!Array.isArray(values)||values.length!==count||!values.every(Number.isFinite))throw Error();
+    const raw=[];
+    for(let i=0;i<count;i+=100){
+      raw.push(...await batch(samples.slice(i,i+100),current,i,count));
+      if(current!==ticket)return;
+    }
+    // A centered three-sample filter damps isolated DEM spikes without shifting climbs.
+    const values=denoise(raw.map((h,i)=>i && i<raw.length-1 ? (raw[i-1]+2*h+raw[i+1])/4 : h));
     // Retain sampled peaks between sparse vertices as well as the route geometry.
     const enriched=[];
     source.forEach((p,i)=>{
@@ -222,17 +271,19 @@ window.setupTrails = (plan, blankDay, save) => {
       elevation: missing ? null : Math.round(gain / 0.3048),
     };
     distance.value=leg.miles || "";
-    $("#leg").textContent =
-      "Points " +
-      (a + 1) +
-      " → " +
-      (b + 1) +
-      " · " +
-      leg.miles +
-      " mi · " +
-      (missing
-        ? "Elevation missing. Existing gain stays unchanged. Enter gain manually."
-        : leg.elevation + " ft gain");
+    const band=$("#pl-band");
+    if(band){
+      let total=0, before=0;
+      for(let i=1;i<points.length;i++){
+        total+=span(points[i-1],points[i]);
+        if(i===Math.min(a,b))before=total;
+      }
+      band.setAttribute("x",600*before/(total||1));
+      band.setAttribute("width",600*m/(total||1));
+    }
+    $("#leg").textContent = leg.miles+" mi · "+
+      (missing ? "Elevation missing. Existing gain stays unchanged. Enter gain manually."
+        : leg.elevation+" ft gain")+" · Points "+(a+1)+" → "+(b+1);
     apply.disabled = !leg.miles;
   }
   for (const [box,slider] of [[$("#start-number"),start],[$("#stop-number"),stop]]) {
@@ -356,7 +407,7 @@ window.setupTrails = (plan, blankDay, save) => {
             function collect(node) {
               if (node.geometry?.type === "LineString") {
                 const coords = node.geometry.coordinates;
-                if (node.direction === 1 || node.direction === -1) {
+                if (paths.length && coords.length) {
                   const last = paths.at(-1)?.at(-1);
                   if (
                     last &&
@@ -368,7 +419,7 @@ window.setupTrails = (plan, blankDay, save) => {
                   )
                     coords.reverse();
                 }
-                paths.push(coords);
+                if(coords.length>1)paths.push(coords);
               } else (node.main || node.ways || []).forEach(collect);
             }
             collect(data.route);
@@ -420,6 +471,6 @@ window.setupTrails = (plan, blankDay, save) => {
   };
   if (window.wonderland && window.L) {
     show(window.wonderland.map((row,segment)=>row.map(([lat,lng])=>({lat,lng,segment}))),
-      "Wonderland Trail example · Waymarked Trails / OpenStreetMap");
+      "Wonderland Trail example · Search and select Wonderland Trail above to load elevation. Waymarked Trails / OpenStreetMap");
   }
 };
