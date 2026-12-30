@@ -1443,7 +1443,7 @@
             return num(value, label, low, high);
           };
           check(h.nickname==null || typeof h.nickname==="string" && h.nickname.length<=40,"Invalid name.");
-          return {nickname:h.nickname?.trim(),target:h.target==null?null:integer(h.target,"Target",1,100000),sex:h.sex, activity:h.activity, people:1,
+          return {nickname:h.nickname?.trim(),target:h.target==null?null:num(h.target,"Target",1,100000),sex:h.sex, activity:h.activity, people:1,
             age:integer(h.age,"Age",15,100), heightIn:integer(h.heightIn,"Height",48,84),
             weightLb:integer(h.weightLb,"Weight",70,400)};
         });
@@ -1972,7 +1972,7 @@
         const rows=["day,miles,elevation_ft,pack_lb,temp_f,needed_kcal,meal,servings,meal_kcal,meal_grams,weight_note,date,member,target_kcal"];
         const write=values=>rows.push(values.map(csvCell).join(","));
         eachExportDay(profile,(day,index,who)=>{
-            const need=dayNeed(profile,day);
+            const need=who===null?dayNeed(profile,day):personal(profile.hikers[who],day);
             profile.hikers.forEach((h,i)=>{
                 if(who!==null && who!==i)return;
                 const meals=day.meals.filter(m=>m.member===i && !excluded(m));
@@ -2001,12 +2001,12 @@
             if (sample) blocks.push("BMR " + Math.round(sample.bmr) + " kcal. Daily base before hiking " + Math.round(sample.maintenance) + " kcal.");
         }
         eachExportDay(profile,(day,index,who)=> {
-            const need = dayNeed(profile, day);
+            const need = who===null ? dayNeed(profile,day) : personal(profile.hikers[who],day);
             blocks.push("");
             blocks.push((who===null?"":memberName(profile.hikers[who],who)+" - ")+dayTitle(index));
             profile.hikers.forEach((h,i)=>(who===null || who===i) && blocks.push(memberName(h,i)+" target: "+(personal(h,day)?.group??"unknown")+" kcal"));
             blocks.push(day.miles + " miles, " + day.elevation + " ft gain, pack " + day.pack + " lb, " + day.temp + " F");
-            if (need) blocks.push("Needed for the group: " + Math.round(need.group) + " kcal");
+            if (need) blocks.push((who===null ? "Needed for the group: " : "Needed for " + memberName(profile.hikers[who],who) + ": ") + Math.round(need.group) + " kcal");
             if (!day.meals.length) blocks.push("No meals added.");
             day.meals.forEach((meal) => {
                 if (excluded(meal)) return;
