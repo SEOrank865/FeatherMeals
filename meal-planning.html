@@ -41,8 +41,8 @@
                 <h2 id="you-heading" data-step="1">Group Details</h2>
                 <p class="hint">Leave the calorie target blank for an estimate that changes with each day’s miles and climb. Activity is your day before the miles are added. Moderate is a useful start for a hiking trip. Pack weight starts at 30 lb and is added to body weight for the hiking calories.</p>
                     <label>Start date (optional)<input id="trip-date" type="date" min="0001-01-01" max="9999-12-31"></label>
-                <form id="profile-form"><fieldset><legend>Hiker 1</legend>
-                    <div class="field-row"><label>Name (optional)<input name="nickname" maxlength="40" autocomplete="off"></label>
+                <form id="profile-form"><fieldset><legend>You</legend>
+                    <div class="field-row"><label>Your name (optional)<input name="nickname" maxlength="40" autocomplete="off" placeholder="Your name"></label>
                     <label>Daily calorie target (optional)<input name="target" type="number" min="1" max="100000" step="any" placeholder="Use daily estimate"></label></div>
                     <div class="field-row">
                         <label>Sex
@@ -70,7 +70,8 @@
                             </select>
                         </label>
                     </div></fieldset>
-                    <button type="button" id="add-hiker">Add hiker</button>
+                    <button type="button" id="add-hiker" aria-describedby="add-hiker-hint">Add a second hiker</button>
+                    <p class="hint" id="add-hiker-hint">You’re already included in this trip. Use this button only to add someone else.</p>
                 </form>
                 <div id="readout" class="readout" aria-live="polite"></div>
             </section>
