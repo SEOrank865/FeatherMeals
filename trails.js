@@ -38,7 +38,7 @@ window.setupTrails = (plan, blankDay, save) => {
     leg;
   // Store endpoint objects because inserting a new split changes vertex indices.
   const pendingDays=new Map();
-  let loadingTicket=null;
+  let elevationLoading=false, routeVersion=0;
   document.getElementById("days").addEventListener("input",event=>{
     const match=/^day-(\d+)-(elevation|miles)$/.exec(event.target.id);
     if(match)pendingDays.delete(plan.days[+match[1]]);
@@ -64,6 +64,8 @@ window.setupTrails = (plan, blankDay, save) => {
     )
       throw Error();
     points = all;
+    routeVersion++;
+    elevationLoading=false;
     $("#route-tools").hidden = false;
     if (!map) {
       map = L.map("trail-map");
@@ -178,19 +180,19 @@ window.setupTrails = (plan, blankDay, save) => {
   };
   // Keep a rolling window across searches, including cancelled requests.
   const requests = [], terrain = new Map();
-  async function batch(samples,current,done,count) {
+  async function batch(samples,active,done,count,setStatus) {
     const coords=key=>samples.map(p=>p[key].toFixed(5)).join(",");
     const query="latitude="+coords("lat")+"&longitude="+coords("lng");
     if(terrain.has(query))return terrain.get(query);
-    while(current===ticket){
+    while(active()){
       const now=Date.now();
       while(requests.length && now-requests[0].time>=61000)requests.shift();
       if(requests.reduce((sum,r)=>sum+r.size,0)+samples.length<600)break;
-      status.textContent="Elevation "+done+" of "+count+" · waiting for the next minute…";
+      setStatus("Elevation "+done+" of "+count+" · waiting for the next minute…");
       await new Promise(resolve=>setTimeout(resolve,1000));
     }
-    if(current!==ticket)throw Error();
-    status.textContent="Loading elevation "+(1+done/100)+"/"+Math.ceil(count/100)+" · Miles are ready.";
+    if(!active())throw Error();
+    setStatus("Loading elevation "+(1+done/100)+"/"+Math.ceil(count/100)+" · Miles are ready.");
     requests.push({time:Date.now(),size:samples.length});
     const response=await fetch("https://api.open-meteo.com/v1/elevation?"+query,
       {signal:AbortSignal.timeout(18000)});
@@ -238,43 +240,59 @@ window.setupTrails = (plan, blankDay, save) => {
       row.push({...p,offset:offsets[i]/step});
     });
     pendingDays.clear();
-    loadingTicket=current;
     show(enriched,name);
-    drawProfile("Loading elevation… Miles are ready.");
-    const raw=[];
-    // Reduce smoothing as the terrain samples get farther apart.
-    const weight=0.25*Math.min(1,125/step);
-    for(let i=0;i<count;i+=100){
-      raw.push(...await batch(samples.slice(i,i+100),current,i,count));
-      if(current!==ticket)return;
-      const values=denoise(raw.map((h,k)=>k && k<raw.length-1 ?
-        h+weight*(raw[k-1]+raw[k+1]-2*h) : h));
-      for(const p of points){
-        const pos=Math.min(count-1,p.offset);
-        if(pos>values.length-1)continue;
-        const k=Math.min(values.length-2,Math.floor(pos));
-        p.ele=values[k]+(values[k+1]-values[k])*(pos-k);
+    const version=routeVersion;
+    const active=()=>version===routeVersion;
+    const setStatus=text=>{if(current===ticket)status.textContent=text;};
+    elevationLoading=true;
+    try {
+      drawProfile("Loading elevation… Miles are ready.");
+      const raw=[];
+      // Reduce smoothing as the terrain samples get farther apart.
+      const weight=0.25*Math.min(1,125/step);
+      for(let i=0;i<count;i+=100){
+        raw.push(...await batch(samples.slice(i,i+100),active,i,count,setStatus));
+        if(!active())return;
+        const values=denoise(raw.map((h,k)=>k && k<raw.length-1 ?
+          h+weight*(raw[k-1]+raw[k+1]-2*h) : h));
+        for(const p of points){
+          const pos=Math.min(count-1,p.offset);
+          if(pos>values.length-1)continue;
+          const k=Math.min(values.length-2,Math.floor(pos));
+          p.ele=values[k]+(values[k+1]-values[k])*(pos-k);
+        }
+        drawProfile("Loading elevation…");
+        const typed=distance.value;
+        measure();
+        if(document.activeElement===distance)distance.value=typed;
       }
-      drawProfile("Loading elevation…");
+      elevationLoading=false;
+      for(const [saved,[from,to]] of pendingDays){
+        const index=plan.days.indexOf(saved);
+        if(index<0)continue;
+        const a=points.indexOf(from), b=points.indexOf(to);
+        if(a<0 || b<0)continue;
+        const gain=legStats(a,b).elevation;
+        const input=document.getElementById("day-"+index+"-elevation");
+        if(input && gain!==null){
+          input.value=String(gain);
+          input.dispatchEvent(new Event("input"));
+        }
+      }
+      pendingDays.clear();
+      setStatus(name+" · Open-Meteo terrain estimate. Check route order and gain before applying.");
+    } catch {
+      if(!active())return;
+      elevationLoading=false;
+      pendingDays.clear();
+      // Discard incomplete terrain data so it cannot be saved as a day's gain.
+      points.forEach(p=>{p.ele=NaN;});
       const typed=distance.value;
       measure();
       if(document.activeElement===distance)distance.value=typed;
+      drawProfile("Elevation unavailable. Enter gain manually.");
+      setStatus(name+" · Elevation lookup failed. Enter gain manually for each day.");
     }
-    loadingTicket=null;
-    for(const [saved,[from,to]] of pendingDays){
-      const index=plan.days.indexOf(saved);
-      if(index<0)continue;
-      const a=points.indexOf(from), b=points.indexOf(to);
-      if(a<0 || b<0)continue;
-      const gain=legStats(a,b).elevation;
-      const input=document.getElementById("day-"+index+"-elevation");
-      if(input && gain!==null){
-        input.value=String(gain);
-        input.dispatchEvent(new Event("input"));
-      }
-    }
-    pendingDays.clear();
-    status.textContent=name+" · Open-Meteo terrain estimate. Check route order and gain before applying.";
   }
   function legStats(a,b){
     let m = 0,
@@ -356,7 +374,7 @@ window.setupTrails = (plan, blankDay, save) => {
       }
       plan.days.push(next);
     }
-    if(loadingTicket===ticket)pendingDays.set(plan.days[i],[points[+start.value],points[+stop.value]]);
+    if(elevationLoading)pendingDays.set(plan.days[i],[points[+start.value],points[+stop.value]]);
     else pendingDays.delete(plan.days[i]);
     plan.days[i].miles = leg.miles;
     if (leg.elevation !== null) plan.days[i].elevation = leg.elevation;
@@ -367,7 +385,7 @@ window.setupTrails = (plan, blankDay, save) => {
       " · " +
       leg.miles +
       " mi. " +
-      (loadingTicket===ticket ? "Elevation will update when ready." : leg.elevation === null ? "Check elevation manually." : "");
+      (elevationLoading ? "Elevation will update when ready." : leg.elevation === null ? "Check elevation manually." : "");
     day.value = i + 2;
     start.value = stop.value;
     stop.value = stop.max;
@@ -504,8 +522,8 @@ window.setupTrails = (plan, blankDay, save) => {
             try { await elevations(rows,current,name); }
             catch {
               if(current!==ticket)return;
-              if(loadingTicket!==current)show(rows,name);
-              loadingTicket=null;
+              show(rows,name);
+              elevationLoading=false;
               pendingDays.clear();
               drawProfile("Elevation unavailable. Enter gain manually.");
               status.textContent=name+" · Elevation lookup failed. Enter gain manually for each day.";
