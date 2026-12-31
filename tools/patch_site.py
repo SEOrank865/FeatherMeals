@@ -272,6 +272,17 @@ def sitemap() -> None:
     (ROOT / ".nojekyll").write_text("", encoding="utf-8")
 
 
+CF_BEACON = """<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "1c052f50da124d81ae2e77067a63606e"}'></script>"""
+
+
+def add_analytics(text: str) -> str:
+    if "static.cloudflareinsights.com/beacon.min.js" in text:
+        return text
+    index = text.index("</body>")
+    prefix = "" if index == 0 or text[index - 1] == "\n" else "\n"
+    return text[:index] + prefix + CF_BEACON + "\n" + text[index:]
+
+
 def main() -> None:
     for path in sorted(ROOT.glob("*.html")):
         text = path.read_text(encoding="utf-8")
@@ -279,6 +290,10 @@ def main() -> None:
             "article-dehydrate-eggs.html", "egg-potato-scramble.html",
             "backcountry-egg-salad-wrap.html", "thanksgiving-casserole.html"
         }:
+            updated = add_analytics(text)
+            if updated != text:
+                path.write_text(updated, encoding="utf-8")
+                print("patched", path.name)
             continue
         original = text
         text = links(text)
@@ -289,6 +304,7 @@ def main() -> None:
         text = add_schema(path.name, text)
         if path.name == "index.html":
             text = hero_image(text)
+        text = add_analytics(text)
         if text != original:
             path.write_text(text, encoding="utf-8")
             print("patched", path.name)
