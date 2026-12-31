@@ -1,7 +1,7 @@
 /* One header and one footer for every page.
    The first time this file runs it writes the header.
    The second time it writes the footer.
-   404.html sets data-site-root="/FeatherMeals/" because that page is served for missing paths. */
+   404.html sets data-site-root="/" because that page is served for missing paths. */
 (function () {
     var root = document.documentElement.getAttribute("data-site-root") || "";
     var page = (location.pathname.split("/").pop() || "index.html").toLowerCase();

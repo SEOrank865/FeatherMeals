@@ -2,7 +2,7 @@
 
 Static recipe site for backpackers. Plain HTML, CSS, and JavaScript, meant to be hosted on GitHub Pages.
 
-Live site: https://seorank865.github.io/FeatherMeals/
+Live site: https://feathermeals.com/
 
 ## What is here
 
@@ -39,9 +39,9 @@ A check that the new prose does not match published recipe text: `docs/originali
 
 ## Owner still has to do
 
-- GitHub Pages is already serving this repo from the `main` branch at the URL above. The path is case-sensitive: `FeatherMeals` works, `feathermeals` does not. Renaming the repository would change the public URL.
+- GitHub Pages is already serving this repo from the `main` branch. With the custom domain above, the site is served from the root of `https://feathermeals.com/`.
 - A `.nojekyll` file is in the repo so Pages serves the files as static HTML instead of running them through Jekyll.
-- Buy a domain only if you want one, then add it under the repository’s Pages settings. Nothing in the repo sets a custom domain.
+- The `CNAME` file sets the custom domain to `feathermeals.com`. The same domain should be set under the repository’s Pages settings.
 - Replace the gear placeholder URLs with real affiliate links after you have Amazon, REI, Jetboil, Mountain House, and Backpacker's Pantry ids. Do not invent ids. The disclosure page explains the current state.
 - Swap the landscape photos for pictures of the actual meals when you have them. Schema and social tags point at the photos that are on each page today.
 - The footer email form still posts to the Google Sheet script that was already in the site. Confirm that script is still the one you want.

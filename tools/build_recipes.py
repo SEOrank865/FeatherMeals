@@ -13,7 +13,7 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SITE = "https://seorank865.github.io/FeatherMeals"
+SITE = "https://feathermeals.com"
 KJ_PER_KCAL = 4.184
 RESIDUAL_MOISTURE = 0.05  # dried food is called done at about 5% water left
 
