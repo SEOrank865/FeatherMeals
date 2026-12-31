@@ -59,7 +59,7 @@
         document.write(header);
     } else {
         document.write(footer);
-        document.write('<script src="' + href("meal-plan-signup.js") + '"><\/script>');
+        document.write('<script' + (page === "meal-planning.html" ? ' defer' : '') + ' src="' + href("meal-plan-signup.js") + '"><\/script>');
         const form = document.getElementById("updates");
         form.addEventListener("submit", async event => {
             event.preventDefault();
@@ -89,7 +89,10 @@
 })();
 
 // Feedback stays private until the site has a moderation service.
+// Set to true to show the private rating and comment box on recipe pages again.
+var SHOW_RECIPE_FEEDBACK = false;
 document.addEventListener("DOMContentLoaded", function feedback() {
+    if (!SHOW_RECIPE_FEEDBACK) return;
     if (document.body.classList.contains("article-template")) return;
     const main = document.querySelector("main.recipe-main .container");
     if (!main || document.getElementById("recipe-feedback")) return;

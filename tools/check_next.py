@@ -273,13 +273,18 @@ with sync_playwright() as pw:
         go(article.with_suffix('').as_posix())
         assert L('#recipe-feedback').count() == 0, article
     go('chicken-burrito-bowl')
-    assert L('#recipe-feedback').count() == 1
-    L('[aria-label="4 stars"]').click()
-    L('#recipe-feedback textarea').fill('More lime')
-    L('#recipe-feedback button:not([type])').click()
-    page.reload()
-    assert L('#recipe-feedback textarea').input_value()=='More lime'
-    assert L('[aria-label="4 stars"]').get_attribute('aria-pressed')=='true'
+    feedback_on = page.evaluate("typeof SHOW_RECIPE_FEEDBACK !== 'undefined' && SHOW_RECIPE_FEEDBACK")
+    if feedback_on:
+        assert L('#recipe-feedback').count() == 1
+        L('[aria-label="4 stars"]').click()
+        L('#recipe-feedback textarea').fill('More lime')
+        L('#recipe-feedback button:not([type])').click()
+        page.reload()
+        assert L('#recipe-feedback textarea').input_value()=='More lime'
+        assert L('[aria-label="4 stars"]').get_attribute('aria-pressed')=='true'
+    else:
+        # Ratings and comments are hidden for launch (SHOW_RECIPE_FEEDBACK = false).
+        assert L('#recipe-feedback').count() == 0
     go('pantry')
     page.on('dialog',lambda d:d.accept())
     for key,value in dict(food='Beans, "navy"',batch='A1',made='2024-01-01',expires='2024-01-02',grams='100',storage='Jar').items():

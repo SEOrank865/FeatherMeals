@@ -1947,6 +1947,18 @@ img,
     min-width: 80px;
 }
 
+/* Phone: let ingredient lines with several inline amounts wrap as normal text
+   instead of laying each amount out as its own flex column. */
+@media (max-width: 480px) {
+    .ingredients-list li {
+        display: block;
+    }
+    .ingredients-list li strong {
+        display: inline-block;
+        margin-right: 0.75rem;
+    }
+}
+
 .instructions {
     margin-top: 2rem;
 }
