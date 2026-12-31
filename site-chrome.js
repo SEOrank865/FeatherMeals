@@ -59,7 +59,7 @@
         document.write(header);
     } else {
         document.write(footer);
-        document.write('<script src="' + href("meal-plan-signup.js") + '"><\/script>');
+        document.write('<script' + (page === "meal-planning.html" ? ' defer' : '') + ' src="' + href("meal-plan-signup.js") + '"><\/script>');
         const form = document.getElementById("updates");
         form.addEventListener("submit", async event => {
             event.preventDefault();
