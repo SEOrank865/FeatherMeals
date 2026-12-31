@@ -203,6 +203,78 @@
             line-height: 1.6;
         }
 
+        .gear-list-block {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            overflow-wrap: anywhere;
+        }
+        .gear-list-block h4 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.3rem;
+            color: var(--text-dark);
+            margin-bottom: .5rem;
+        }
+        .gear-list-block p,
+        .gear-list-block li,
+        .condiment-mayo {
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+        .gear-list-block p {
+            margin-bottom: 1rem;
+        }
+        .gear-list-block strong {
+            color: var(--text-dark);
+        }
+        .gear-list-block a {
+            color: #2c5530;
+            font-weight: 600;
+            text-decoration: underline;
+            text-underline-offset: .15em;
+        }
+        .gear-list-block ul {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            grid-auto-flow: row;
+            gap: 0 2rem;
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .gear-list-block ul.gear-list-two {
+            grid-template-rows: auto;
+        }
+        .gear-list-block li {
+            padding: .65rem 0;
+            border-top: 1px solid #e5e7df;
+        }
+        .condiment-mayo {
+            display: flex;
+            flex-wrap: wrap;
+            gap: .25rem 1rem;
+            padding-bottom: .85rem;
+        }
+        .condiment-mayo-links {
+            display: inline-flex;
+            flex-wrap: wrap;
+            gap: .25rem 1rem;
+        }
+        @media (max-width: 768px) {
+            .gear-list-block ul {
+                grid-template-columns: minmax(0, 1fr);
+                grid-template-rows: none;
+                grid-auto-flow: row;
+            }
+        }
+        @media (max-width: 480px) {
+            .gear-list-block {
+                padding: 1rem;
+            }
+        }
+
         /* Footer */
         footer {
             background: #2c3e50;
@@ -411,9 +483,24 @@
                         <article class="gear-card"><picture><source type="image/webp" srcset="images/pexels-6808985-800.webp"><img style="object-position:50% 50%" src="images/pexels-6808985-800.jpg" alt="Containers filled with red and yellow ground spices" width="800" height="533" loading="lazy" decoding="async"></picture><div class="gear-content"><h4>Spice kit</h4>
 <p>Bring small amounts of salt, pepper, and other seasonings in a set of tightly closing containers.</p>
 <a class="btn btn-outline" href="https://www.rei.com/search?q=camping+spice+kit" rel="noopener noreferrer">REI search</a></div></article>
-                        <article class="gear-card"><div class="gear-content"><h4>Duke’s mayonnaise packets</h4>
-<p>Single-serve packets for chicken salad, egg salad, and other trail wraps. Pack one or two per meal and carry the empty packets out.</p>
-<div class="gear-actions"><a class="btn btn-outline" href="https://www.amazon.com/s?k=Duke%27s+mayonnaise+packets" rel="noopener noreferrer">Amazon search</a><a class="btn btn-outline" href="https://dukesmayofoodservice.com/products/dukes-real-mayonnaise-pouch-1" rel="noopener noreferrer">Duke’s Food Service</a></div></div></article>
+                    </div>
+                    <div class="gear-list-block" id="condiments">
+                        <h4>Condiment packets</h4>
+                        <p>Pack single-serve condiments for meals that need them, and carry the empty packets out.</p>
+                        <div class="condiment-mayo">
+                            <span><strong>Duke’s mayonnaise packets.</strong> For chicken salad, egg salad, and other trail wraps. Pack one or two per meal.</span>
+                            <span class="condiment-mayo-links"><a href="https://www.amazon.com/s?k=Duke%27s+mayonnaise+packets" rel="noopener noreferrer">Amazon search</a><a href="https://dukesmayofoodservice.com/products/dukes-real-mayonnaise-pouch-1" rel="noopener noreferrer">Duke’s Food Service</a></span>
+                        </div>
+                        <ul>
+                            <li><a href="https://www.amazon.com/dp/B07F8LW2CM" rel="noopener noreferrer">Marconi organic extra virgin olive oil packets</a> (25-pack). An easy way to add calories to any meal.</li>
+                            <li><a href="https://www.amazon.com/s?k=Cholula+hot+sauce+packets" rel="noopener noreferrer">Cholula hot sauce packets</a></li>
+                            <li><a href="https://www.amazon.com/s?k=Kikkoman+soy+sauce+packets" rel="noopener noreferrer">Kikkoman soy sauce packets</a></li>
+                            <li><a href="https://www.amazon.com/s?k=French%27s+mustard+packets" rel="noopener noreferrer">French’s mustard packets</a></li>
+                            <li><a href="https://www.amazon.com/s?k=Heinz+relish+packets" rel="noopener noreferrer">Heinz relish packets</a></li>
+                            <li><strong>Peanut butter:</strong> Powdered peanut butter, such as <a href="https://www.amazon.com/s?k=PBfit+peanut+butter+powder" rel="noopener noreferrer">PBfit</a> or <a href="https://www.amazon.com/s?k=PB2+peanut+butter+powder" rel="noopener noreferrer">PB2</a>, is the lighter option. For regular peanut butter, pack <a href="https://www.amazon.com/s?k=Jif+To+Go+peanut+butter" rel="noopener noreferrer">Jif To Go</a> or <a href="https://www.amazon.com/s?k=Jif+single+serve+squeeze+packs" rel="noopener noreferrer">Jif single-serve squeeze packs</a>.</li>
+                            <li><a href="https://www.amazon.com/s?k=honey+packets" rel="noopener noreferrer">Honey packets</a>, such as <a href="https://www.amazon.com/s?k=Kraft+honey+packets" rel="noopener noreferrer">Kraft honey packets</a> or a store brand</li>
+                            <li><a href="https://www.amazon.com/s?k=Kraft+grated+Parmesan+packets" rel="noopener noreferrer">Kraft grated Parmesan packets</a> for pasta dishes</li>
+                        </ul>
                     </div>
                 </div>
 
@@ -460,6 +547,14 @@
                         <article class="gear-card"><picture><source type="image/webp" srcset="images/pexels-6824660-800.webp"><img class="full-product" src="images/pexels-6824660-800.jpg" alt="Kitchen blender with ingredients in its jar" width="800" height="1200" loading="lazy" decoding="async"></picture><div class="gear-content"><h4>NutriBullet blender</h4>
 <p>A compact blender for grinding dried ingredients into powders, such as BBQ sauce powder.</p>
 <a class="btn btn-outline" href="https://www.amazon.com/s?k=NutriBullet+blender" rel="noopener noreferrer">Amazon search</a></div></article>
+                    </div>
+                    <div class="gear-list-block" id="cheddar-powder">
+                        <h4>Cheddar cheese powder</h4>
+                        <p>Add cheese powder to pasta, potatoes, and other meals when packing them at home.</p>
+                        <ul class="gear-list-two">
+                            <li><a href="https://shop.kingarthurbaking.com/items/better-cheddar-cheese-powder" rel="noopener noreferrer">King Arthur Better Cheddar Cheese Powder</a> (formerly Vermont Cheese Powder). Milder and creamier, similar to the cheese in Annie’s macaroni and cheese.</li>
+                            <li><a href="https://www.amazon.com/s?k=Hoosier+Hill+Farm+Cheddar+Cheese+Powder" rel="noopener noreferrer">Hoosier Hill Farm Cheddar Cheese Powder</a> (Amazon search). A bolder flavor at a lower cost per pound.</li>
+                        </ul>
                     </div>
                 </div>
 
