@@ -141,6 +141,68 @@
             }
         }
         
+        .gear-grid {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+        @media (min-width: 769px) and (max-width: 1000px) {
+            .gear-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+        @media (max-width: 768px) {
+            .gear-grid {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+        .gear-nav {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: .5rem;
+            margin: 0 0 3rem;
+        }
+        .gear-nav a {
+            padding: .4rem .85rem;
+            border: 1px solid var(--primary-color, #2c5530);
+            border-radius: 999px;
+            color: var(--primary-color, #2c5530);
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .gear-nav a:hover, .gear-nav a:focus-visible {
+            text-decoration: underline;
+        }
+        .category-section {
+            scroll-margin-top: 6rem;
+        }
+        .gear-card {
+            display: flex;
+            flex-direction: column;
+        }
+        .gear-card .gear-content {
+            display: flex;
+            flex: 1;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        .gear-card .gear-content > .btn,
+        .gear-card .gear-actions {
+            margin-top: auto;
+        }
+        .gear-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: .5rem;
+        }
+        .gear-tip {
+            margin: 1.5rem 0 0;
+            padding: 1rem 1.5rem;
+            background: #f6f8f2;
+            border-radius: 12px;
+            color: var(--text-dark);
+            line-height: 1.6;
+        }
+
         /* Footer */
         footer {
             background: #2c3e50;
@@ -247,7 +309,7 @@
             <div class="container">
                 <div class="hero-content">
                     <h1 class="hero-title">Gear to look at</h1>
-                    <p class="hero-subtitle">Categories for drying food at home and boiling water on the trail.</p>
+                    <p class="hero-subtitle">Equipment for drying food at home and cooking meals on the trail.</p>
                 </div>
             </div>
         </section>
@@ -258,65 +320,38 @@
                 <h2 class="section-title">What the kitchen needs</h2>
                 <p class="gear-note">These links open a brand site or a search page. A purchase through them does not pay FeatherMeals. Read the <a href="affiliate-disclosure.html">affiliate disclosure</a>.</p>
 
-                <div class="category-section" id="water">
-<h3>Water filtration and purification</h3>
-<div class="gear-grid">
-<article class="gear-card"><picture class="stream-filter"><img class="cover-photo" src="images/mountain-stream-32971741.jpg" alt="Clear alpine stream flowing through a mountain valley" width="1200" height="800" loading="lazy" decoding="async"></picture><div class="gear-content"><h4>Squeeze or gravity filter</h4>
-<p>Check the filter’s bacteria and protozoa claims and whether the threads fit your bottles. A gravity bag is handy when several people need water for dinner.</p>
-<a class="btn btn-outline" href="https://www.amazon.com/s?k=backpacking+water+filter" rel="noopener noreferrer">Amazon search</a></div></article>
-<article class="gear-card"><picture><img class="cover-photo" style="object-position:50% 43%" src="images/pexels-3923161-800.jpg" alt="Adding a tablet to a glass of water" width="800" height="1200" loading="lazy" decoding="async"></picture><div class="gear-content"><h4>Water purification tablets</h4>
-<p>Match each dose to your bottle size. Check the label for the organisms covered and how long to wait in cold water.</p>
-<a class="btn btn-outline" href="https://www.amazon.com/s?k=water+purification+tablets" rel="noopener noreferrer">Amazon search</a></div></article>
-</div></div>
-                <div class="category-section">
-                    <h3>At home</h3>
+<nav class="gear-nav" aria-label="Gear categories"><a href="#stoves">Stoves and fuel</a><a href="#cookware">Cookware and utensils</a><a href="#coffee">Coffee</a><a href="#water">Water</a><a href="#trail-kitchen">Trail kitchen extras</a><a href="#food-storage">Food storage and cleanup</a><a href="#at-home">At home</a><a href="#prepackaged">Prepackaged meals</a></nav>
+                <div class="category-section" id="stoves">
+                    <h3>Stoves and fuel</h3>
                     <div class="gear-grid">
-                        <article class="gear-card">
-                            <picture><source type="image/webp" srcset="images/pexels-39060096-800.webp"><img src="images/pexels-39060096-800.jpg" alt="Apple slices drying on a dehydrator tray" width="800" height="1200" loading="lazy" decoding="async"></picture>
-                            <div class="gear-content">
-                                <h4>Food dehydrator</h4>
-                                <p>Look for a thermostat and trays that lift out for cleaning. Check the tray spacing if you plan to dry thick slices.</p>
-                                <a class="btn btn-outline" href="https://www.amazon.com/s?k=food+dehydrator" rel="noopener noreferrer">Amazon search</a>
-                            </div>
-                        </article>
-                        <article class="gear-card">
-                            <picture><source type="image/webp" srcset="images/pexels-10009678-800.webp"><img src="images/pexels-10009678-800.jpg" alt="A digital kitchen scale on a wooden table" width="800" height="1200" loading="lazy" decoding="async"></picture>
-                            <div class="gear-content">
-                                <h4>Kitchen scale</h4>
-                                <p>The calorie math is in grams. A scale that reads 1 gram is how you check a dried bag against the printed weight.</p>
-                                <a class="btn btn-outline" href="https://www.amazon.com/s?k=digital+kitchen+scale" rel="noopener noreferrer">Amazon search</a>
-                            </div>
-                        </article>
-                        <article class="gear-card">
-                            <picture><source type="image/webp" srcset="images/pexels-12024976-800.webp"><img class="full-product" src="images/pexels-12024976-800.jpg" alt="Two white stand-up pouches" width="800" height="532" loading="lazy" decoding="async"></picture>
-                            <div class="gear-content">
-                                <h4>Mylar bags and oxygen absorbers</h4>
-                                <p>Useful when a dried meal has to wait. They are not a substitute for food that is actually dry.</p>
-                                <a class="btn btn-outline" href="https://www.amazon.com/s?k=mylar+bags+oxygen+absorbers" rel="noopener noreferrer">Amazon search</a>
-                            </div>
-                        </article>
-                    </div>
-                </div>
-
-                <div class="category-section">
-                    <h3>On the trail</h3>
-                    <div class="gear-grid">
-                        <article class="gear-card">
-                            <picture><source type="image/webp" srcset="images/pexels-29295215-800.webp"><img src="images/pexels-29295215-800.jpg" alt="A kettle heating on a backpacking stove" width="800" height="1200" loading="lazy" decoding="async"></picture>
-                            <div class="gear-content">
-                                <h4>Backpacking stove</h4>
-                                <p>Most of these dinners want boiling water, not a fry pan. A canister stove is the usual tool. No model is endorsed here.</p>
-                                <a class="btn btn-outline" href="https://www.rei.com/c/backpacking-stoves" rel="noopener noreferrer">REI stoves</a>
-                            </div>
-                        </article>
                         <article class="gear-card">
                             <picture><source type="image/webp" srcset="images/pexels-37849238-800.webp"><img class="full-product" src="images/pexels-37849238-800.jpg" alt="Jetboil cooking cup and burner attached to a fuel canister" width="800" height="1062" loading="lazy" decoding="async"></picture>
                             <div class="gear-content">
                                 <h4>Jetboil</h4>
-                                <p>A common all-in-one boiler hikers already know. This link is the brand site.</p>
+                                <p>An all-in-one stove and cup for boiling water for meals and coffee.</p>
                                 <a class="btn btn-outline" href="https://www.jetboil.com/" rel="noopener noreferrer">Jetboil.com</a>
                             </div>
                         </article>
+                        <article class="gear-card"><div class="gear-content"><h4>MSR WhisperLite International</h4>
+<p>A liquid-fuel stove for simmering and frying meals on the trail. It can also be used to boil water.</p>
+<a class="btn btn-outline" href="https://www.amazon.com/s?k=MSR+WhisperLite+International" rel="noopener noreferrer">Amazon search</a></div></article>
+                        <article class="gear-card">
+                            <picture><source type="image/webp" srcset="images/pexels-29295215-800.webp"><img src="images/pexels-29295215-800.jpg" alt="A kettle heating on a backpacking stove" width="800" height="1200" loading="lazy" decoding="async"></picture>
+                            <div class="gear-content">
+                                <h4>Backpacking stove</h4>
+                                <p>Most of these dinners want boiling water, not a fry pan. A standard canister stove is a compact option for those meals.</p>
+                                <a class="btn btn-outline" href="https://www.rei.com/c/backpacking-stoves" rel="noopener noreferrer">REI stoves</a>
+                            </div>
+                        </article>
+                        <article class="gear-card"><picture><source type="image/webp" srcset="images/pexels-6831122-800.webp"><img class="full-product" src="images/pexels-6831122-800.jpg" alt="Camping stove attached to a fuel canister on snow" width="800" height="533" loading="lazy" decoding="async"></picture><div class="gear-content"><h4>Stove fuel</h4>
+<p>Use white gas with the MSR WhisperLite International. Fuel canisters are a necessary evil for standard canister stoves.</p>
+<div class="gear-actions"><a class="btn btn-outline" href="https://www.amazon.com/s?k=white+gas+camping+stove+fuel" rel="noopener noreferrer">White gas on Amazon</a><a class="btn btn-outline" href="https://www.amazon.com/s?k=backpacking+stove+fuel+canisters" rel="noopener noreferrer">Canisters on Amazon</a></div></div></article>
+                    </div>
+                </div>
+
+                <div class="category-section" id="cookware">
+                    <h3>Cookware and utensils</h3>
+                    <div class="gear-grid">
                         <article class="gear-card">
                             <picture><source type="image/webp" srcset="images/pexels-6324408-800.webp"><img src="images/pexels-6324408-800.jpg" alt="A person eating noodles from a pot on a camp stove" width="800" height="1109" loading="lazy" decoding="async"></picture>
                             <div class="gear-content">
@@ -325,10 +360,110 @@
                                 <a class="btn btn-outline" href="https://www.rei.com/c/backpacking-cookware" rel="noopener noreferrer">REI cookware</a>
                             </div>
                         </article>
+                        <article class="gear-card"><picture><source type="image/webp" srcset="images/pexels-6271492-800.webp"><img style="object-position:50% 40%" src="images/pexels-6271492-800.jpg" alt="Eggs frying in a pan on an outdoor camp stove" width="800" height="533" loading="lazy" decoding="async"></picture><div class="gear-content"><h4>Backpacking frying pan</h4>
+<p>A lightweight pan for frying breakfast or dinner at camp. Check that it sits securely on your stove and that the handle folds for packing.</p>
+<a class="btn btn-outline" href="https://www.amazon.com/s?k=backpacking+frying+pan" rel="noopener noreferrer">Amazon search</a></div></article>
+                        <article class="gear-card"><div class="gear-content"><h4>Pot cozy and insulated food pouch</h4>
+<p>Use a pot cozy for a hot pot or an insulated pouch for a meal packed in its own bag. Both help keep food warm while it rehydrates.</p>
+<div class="gear-actions"><a class="btn btn-outline" href="https://www.amazon.com/s?k=backpacking+pot+cozy" rel="noopener noreferrer">Pot cozies on Amazon</a><a class="btn btn-outline" href="https://www.amazon.com/s?k=insulated+backpacking+food+pouch" rel="noopener noreferrer">Insulated pouches on Amazon</a></div></div></article>
+                        <article class="gear-card"><picture><source type="image/webp" srcset="images/pexels-5065158-800.webp"><img style="object-position:50% 85%" src="images/pexels-5065158-800.jpg" alt="Two metal camping cups on a tree trunk in the woods" width="800" height="533" loading="lazy" decoding="async"></picture><div class="gear-content"><h4>Stanley Adventure Camp Cook Set</h4>
+<p>A stainless steel camp set with two smaller insulated cups that nest inside. The cups work for coffee, and the whole set packs together.</p>
+<a class="btn btn-outline" href="https://www.amazon.com/s?k=Stanley+Adventure+Camp+Cook+Set" rel="noopener noreferrer">Amazon search</a></div></article>
+                        <article class="gear-card"><div class="gear-content"><h4>Light My Fire Titanium Spork</h4>
+<p>A metal spork that won’t snap like a plastic one. One utensil covers stirring, scooping, and eating.</p>
+<a class="btn btn-outline" href="https://www.amazon.com/s?k=Light+My+Fire+Titanium+Spork" rel="noopener noreferrer">Amazon search</a></div></article>
                     </div>
                 </div>
 
-                <div class="category-section">
+                <div class="category-section" id="coffee">
+                    <h3>Coffee</h3>
+                    <div class="gear-grid">
+                        <article class="gear-card"><picture><source type="image/webp" srcset="images/pexels-2159123-800.webp"><img style="object-position:50% 55%" src="images/pexels-2159123-800.jpg" alt="Cup of coffee topped with milk foam" width="800" height="533" loading="lazy" decoding="async"></picture><div class="gear-content"><h4>Starbucks Crema Collection</h4>
+<p>Flavored instant coffee with a foamy texture. Flavors include Salted Caramel, Molten Chocolate, and Madagascar Vanilla.</p>
+<a class="btn btn-outline" href="https://www.amazon.com/s?k=Starbucks+Crema+Collection+instant+coffee" rel="noopener noreferrer">Amazon search</a></div></article>
+                        <article class="gear-card"><picture><source type="image/webp" srcset="images/pexels-14558655-800.webp"><img style="object-position:50% 50%" src="images/pexels-14558655-800.jpg" alt="Cup of black coffee on a wooden railing outdoors" width="800" height="1067" loading="lazy" decoding="async"></picture><div class="gear-content"><h4>Death Wish Coffee instant coffee</h4>
+<p>Single-serve packets of instant black coffee. Pack one for each morning and stir into hot water.</p>
+<a class="btn btn-outline" href="https://www.amazon.com/s?k=Death+Wish+Coffee+instant+coffee+packets" rel="noopener noreferrer">Amazon search</a></div></article>
+                    </div>
+                </div>
+
+                <div class="category-section" id="water">
+                    <h3>Water</h3>
+                    <div class="gear-grid">
+                        <article class="gear-card"><picture class="stream-filter"><img class="cover-photo" src="images/mountain-stream-32971741.jpg" alt="Clear alpine stream flowing through a mountain valley" width="1200" height="800" loading="lazy" decoding="async"></picture><div class="gear-content"><h4>Katadyn water filter</h4>
+<p>Katadyn makes squeeze, pump, and gravity filters for backpacking. Check whether the filter fits your bottles; a gravity filter is handy when several people need water for dinner.</p>
+<a class="btn btn-outline" href="https://www.amazon.com/s?k=Katadyn+backpacking+water+filter" rel="noopener noreferrer">Amazon search</a></div></article>
+                        <article class="gear-card"><picture><img class="cover-photo" style="object-position:50% 43%" src="images/pexels-3923161-800.jpg" alt="Adding a tablet to a glass of water" width="800" height="1200" loading="lazy" decoding="async"></picture><div class="gear-content"><h4>Water purification tablets</h4>
+<p>Match each dose to your bottle size. Check the label for the organisms covered and how long to wait in cold water.</p>
+<a class="btn btn-outline" href="https://www.amazon.com/s?k=water+purification+tablets" rel="noopener noreferrer">Amazon search</a></div></article>
+                        <article class="gear-card"><div class="gear-content"><h4>Nalgene water bottle</h4>
+<p>A reusable bottle for carrying drinking water. A wide-mouth model is easy to fill and clean; check compatibility before attaching a filter.</p>
+<a class="btn btn-outline" href="https://www.amazon.com/s?k=Nalgene+wide+mouth+water+bottle" rel="noopener noreferrer">Amazon search</a></div></article>
+                    </div>
+                </div>
+
+                <div class="category-section" id="trail-kitchen">
+                    <h3>Trail kitchen extras</h3>
+                    <div class="gear-grid">
+                        <article class="gear-card"><picture><source type="image/webp" srcset="images/pexels-5737579-800.webp"><img style="object-position:50% 45%" src="images/pexels-5737579-800.jpg" alt="Olive oil pouring from a bottle" width="800" height="1200" loading="lazy" decoding="async"></picture><div class="gear-content"><h4>Small oil bottle</h4>
+<p>Fill a small leakproof bottle with enough oil for the trip. Check the cap before putting it in the pack.</p>
+<a class="btn btn-outline" href="https://www.rei.com/search?q=small+oil+bottle" rel="noopener noreferrer">REI search</a></div></article>
+                        <article class="gear-card"><picture><source type="image/webp" srcset="images/pexels-6808985-800.webp"><img style="object-position:50% 50%" src="images/pexels-6808985-800.jpg" alt="Containers filled with red and yellow ground spices" width="800" height="533" loading="lazy" decoding="async"></picture><div class="gear-content"><h4>Spice kit</h4>
+<p>Bring small amounts of salt, pepper, and other seasonings in a set of tightly closing containers.</p>
+<a class="btn btn-outline" href="https://www.rei.com/search?q=camping+spice+kit" rel="noopener noreferrer">REI search</a></div></article>
+                        <article class="gear-card"><div class="gear-content"><h4>Duke’s mayonnaise packets</h4>
+<p>Single-serve packets for chicken salad, egg salad, and other trail wraps. Pack one or two per meal and carry the empty packets out.</p>
+<div class="gear-actions"><a class="btn btn-outline" href="https://www.amazon.com/s?k=Duke%27s+mayonnaise+packets" rel="noopener noreferrer">Amazon search</a><a class="btn btn-outline" href="https://dukesmayofoodservice.com/products/dukes-real-mayonnaise-pouch-1" rel="noopener noreferrer">Duke’s Food Service</a></div></div></article>
+                    </div>
+                </div>
+
+                <div class="category-section" id="food-storage">
+                    <h3>Food storage and cleanup</h3>
+                    <div class="gear-grid">
+                        <article class="gear-card"><div class="gear-content"><h4>Counter Assault Bear Keg</h4>
+<p>A bear-resistant food container. Its separate nylon carrying case has webbing loops for tying it to a pack. Check the food-storage rules for your trail before leaving.</p>
+<div class="gear-actions"><a class="btn btn-outline" href="https://www.amazon.com/s?k=Counter+Assault+Bear+Keg" rel="noopener noreferrer">Bear Keg on Amazon</a><a class="btn btn-outline" href="https://www.amazon.com/s?k=Counter+Assault+Bear+Keg+carrying+case" rel="noopener noreferrer">Carrying case on Amazon</a></div></div></article>
+                        <article class="gear-card"><picture><source type="image/webp" srcset="images/pexels-9890651-800.webp"><img style="object-position:50% 65%" src="images/pexels-9890651-800.jpg" alt="Bottle of amber liquid soap beside a sink" width="800" height="533" loading="lazy" decoding="async"></picture><div class="gear-content"><h4>Dr. Bronner’s soap</h4>
+<p>Carry a small bottle of Dr. Bronner’s liquid Castile soap for washing hands and cookware. Wash away from streams and lakes.</p>
+<a class="btn btn-outline" href="https://www.amazon.com/s?k=Dr.+Bronner's+small+bottle+castile+soap" rel="noopener noreferrer">Amazon search</a></div></article>
+                    </div>
+                    <p class="gear-tip"><strong>Packing out waste:</strong> Put any leftover food and trash back into the mylar bag the meal came in, and pack it out.</p>
+                </div>
+
+                <div class="category-section" id="at-home">
+                    <h3>At home</h3>
+                    <div class="gear-grid">
+                        <article class="gear-card">
+                            <picture><source type="image/webp" srcset="images/pexels-39060096-800.webp"><img src="images/pexels-39060096-800.jpg" alt="Apple slices drying on a dehydrator tray" width="800" height="1200" loading="lazy" decoding="async"></picture>
+                            <div class="gear-content">
+                                <h4>Food dehydrator</h4>
+                                <p>Choose a large, easy-to-use dehydrator with a thermostat and trays that lift out for cleaning.</p>
+                                <a class="btn btn-outline" href="https://www.amazon.com/s?k=food+dehydrator" rel="noopener noreferrer">Amazon search</a>
+                            </div>
+                        </article>
+                        <article class="gear-card">
+                            <picture><source type="image/webp" srcset="images/pexels-10009678-800.webp"><img src="images/pexels-10009678-800.jpg" alt="A digital kitchen scale on a wooden table" width="800" height="1200" loading="lazy" decoding="async"></picture>
+                            <div class="gear-content">
+                                <h4>Kitchen scale</h4>
+                                <p>Any accurate scale will work. The calorie math is in grams. A scale that reads 1 gram is how you check a dried bag against the printed weight.</p>
+                                <a class="btn btn-outline" href="https://www.amazon.com/s?k=digital+kitchen+scale" rel="noopener noreferrer">Amazon search</a>
+                            </div>
+                        </article>
+                        <article class="gear-card">
+                            <picture><source type="image/webp" srcset="images/pexels-12024976-800.webp"><img class="full-product" src="images/pexels-12024976-800.jpg" alt="Two white stand-up pouches" width="800" height="532" loading="lazy" decoding="async"></picture>
+                            <div class="gear-content">
+                                <h4>Mylar bags and oxygen absorbers</h4>
+                                <p>Useful when a dried meal has to wait. Choose wide-mouth bags, not tall ones. They are not a substitute for food that is actually dry.</p>
+                                <a class="btn btn-outline" href="https://www.amazon.com/s?k=wide+mouth+mylar+bags+oxygen+absorbers" rel="noopener noreferrer">Amazon search</a>
+                            </div>
+                        </article>
+                        <article class="gear-card"><picture><source type="image/webp" srcset="images/pexels-6824660-800.webp"><img class="full-product" src="images/pexels-6824660-800.jpg" alt="Kitchen blender with ingredients in its jar" width="800" height="1200" loading="lazy" decoding="async"></picture><div class="gear-content"><h4>NutriBullet blender</h4>
+<p>A compact blender for grinding dried ingredients into powders, such as BBQ sauce powder.</p>
+<a class="btn btn-outline" href="https://www.amazon.com/s?k=NutriBullet+blender" rel="noopener noreferrer">Amazon search</a></div></article>
+                    </div>
+                </div>
+
+                <div class="category-section" id="prepackaged">
                     <h3>Prepackaged meals</h3>
                     <p>We include prepackaged meals because sometimes convenience wins over taste.</p>
                     <div class="gear-grid">
@@ -357,7 +492,7 @@
                 <div class="disclaimer-card">
                     <h3><svg class="icon icon-info-circle" viewBox="0 0 24 24" width="1em" height="1em" focusable="false" aria-hidden="true"><circle cx="12" cy="12" r="8.25"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg> Important notice</h3>
                     <p>These buttons do not pay FeatherMeals. They are ordinary links.</p>
-                    <p>The cards name kinds of equipment, not a specific model the site has field-tested. Details are on the <a href="affiliate-disclosure.html">affiliate disclosure</a> page.</p>
+                    <p>The cards list equipment categories and recommendations. Check current details with the manufacturer or seller before buying. Details are on the <a href="affiliate-disclosure.html">affiliate disclosure</a> page.</p>
                 </div>
             </div>
         </section>
