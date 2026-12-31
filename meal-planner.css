@@ -683,3 +683,10 @@
  .planner-page .meal-add>label:has(input[type=number]) {flex-basis:5rem}
  .planner-page .meal-add>label :is(input,select) {width:100%}
 }
+
+/* Mobile: use the smaller existing version of the same header photo. */
+@media (max-width: 600px) {
+  body .planner-grid > header {
+    background-image: linear-gradient(105deg,#0d332dfa,#173e32b8), url("images/alina-fedorchenko-8YbwaNCRexI-unsplash-800.webp");
+  }
+}

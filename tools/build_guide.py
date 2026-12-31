@@ -129,9 +129,11 @@ for f in sorted(foods, key=lambda x: (x["id"] not in veg, x["name"])):
     if k in {"salmon", "tuna", "chicken_pouch"}:
         desc = f"How to pack shelf-stable {name.lower()} and compare freeze-dried alternatives."
         body = "<p>Use the edible portion for nutrition and weigh the sealed pouch for your pack.</p>"
-    body += f"""<h2>What to pack</h2><p>{esc(advice(k, k in veg))}</p>
+    chicken_sources = ' See the <a href="https://www.foodsafety.gov/food-safety-charts/safe-minimum-internal-temperatures">poultry temperature chart</a>, <a href="https://nchfp.uga.edu/how/dry/recipes/jerky/">NCHFP drying instructions for meat strips</a>, <a href="https://nchfp.uga.edu/how/dry/jerky/">NCHFP jerky storage</a> and <a href="https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/meat-fish/jerky">USDA FSIS jerky guidance</a>.' if k == "chicken_raw" else ""
+    beef_storage_link = '<a href="https://nchfp.uga.edu/how/dry/jerky/">NCHFP jerky storage</a> · ' if k == "beef" else ""
+    body += f"""<h2>What to pack</h2><p>{esc(advice(k, k in veg))}{chicken_sources}</p>
 <p>Check <a href="https://nchfp.uga.edu/how/dry/">NCHFP drying methods</a> for tested preparation and storage instructions. A dry texture alone cannot establish shelf life.
-See also <a href="https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/meat-fish/jerky">USDA meat drying guidance</a> and the <a href="https://www.fda.gov/food/buy-store-serve-safe-food/safe-food-handling">FDA safe handling guide</a>.</p>"""
+See also {beef_storage_link}<a href="https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/meat-fish/jerky">USDA meat drying guidance</a> and the <a href="https://www.fda.gov/food/buy-store-serve-safe-food/safe-food-handling">FDA safe handling guide</a>.</p>"""
     if not (root / (target + ".html")).exists():
         target = "article-plan-calories-and-weight"
     file = slug + ".html"

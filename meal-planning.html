@@ -17,6 +17,8 @@
     <meta name="twitter:title" content="Trip Planner - FeatherMeals">
     <meta name="twitter:description" content="Estimate hiking calories from body size, miles, and elevation, then line the days up with the meals you will carry.">
     <meta name="twitter:image" content="https://seorank865.github.io/FeatherMeals/feather-share.png">
+    <link rel="preconnect" href="https://tile.openstreetmap.org">
+    <link rel="preload" as="image" type="image/webp" href="images/alina-fedorchenko-8YbwaNCRexI-unsplash-800.webp" media="(max-width: 600px)" fetchpriority="high">
     <link rel="stylesheet" href="fonts.css">
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="meal-planner.css">
@@ -109,14 +111,15 @@
     </main>
 
     
-    <script src="units.js"></script>
-    <script src="script.js"></script>
-    <link rel="stylesheet" href="leaflet.css">
-    <script src="leaflet.js"></script>
-    <script src="wonderland.js"></script>
-    <script src="trails.js"></script>
-    <script src="energy.js"></script>
-    <script src="meal-planner.js"></script>
+    <script defer src="units.js"></script>
+    <script defer src="script.js"></script>
+    <link rel="stylesheet" href="leaflet.css" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="leaflet.css"></noscript>
+    <script defer src="leaflet.js"></script>
+    <script defer src="wonderland.js"></script>
+    <script defer src="trails.js"></script>
+    <script defer src="energy.js"></script>
+    <script defer src="meal-planner.js"></script>
     <script src="site-chrome.js"></script>
 </body>
 </html>
