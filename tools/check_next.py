@@ -76,12 +76,18 @@ with sync_playwright() as pw:
     L('#saved-recipes .meal-row').nth(1).wait_for()
     L('#saved-recipes .meal-row').last.get_by_text('Delete').click()
     go('meal-planning')
-    assert 'Search and select Wonderland' in L('#profile').inner_text()
+    assert 'Elevation loads when you split' in L('#profile').inner_text()
+    assert L('#day-0-elevation').input_value()==''
+    assert 'Add a route for elevation' in L('#day-0-elevation-hint').inner_text()
+    assert L('#add-hiker').inner_text()=='Add a second hiker'
+    assert L('#profile-form fieldset').first.get_by_label('Your name (optional)').count()==1
     for width in (390,1080,1280):
         page.set_viewport_size(dict(width=width,height=850))
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
     L('#add-hiker').click()
+    assert L('#add-hiker').inner_text()=='Add a third hiker'
     L('#add-hiker').click()
+    assert L('#add-hiker').inner_text()=='Add another hiker'
     L('[name=weight]').last.fill('201')
     L('[name=nickname]').last.fill('Rae')
     L('[name=target]').last.fill('3050')

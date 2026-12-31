@@ -590,6 +590,9 @@
 .planner-page #profile-form .field-row {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;gap:.75rem}
 .planner-page #profile-form :is(input,select),.planner-page #trail .pl-split input {width:100%}
 .planner-page #add-hiker {grid-column:1/-1;justify-self:start}
+.planner-page #add-hiker-hint {grid-column:1/-1;margin:-.5rem 0 0}
+.planner-page #load-elevation {margin:.5rem 0;padding:.5rem .8rem}
+.planner-page #load-elevation[hidden]{display:none}
 .planner-page .pl-body :is(label,.field-row>*,.meal-row>*,.builder-add>*) {min-width:0;max-width:100%}
 .planner-page :is(.pl-split,#trail-search) {display:flex;gap:.8rem;align-items:end;flex-wrap:wrap;margin:1rem 0}
 .planner-page :is(.pl-split,#trail-search) label {flex:1 1 9rem;display:grid;gap:.35rem}

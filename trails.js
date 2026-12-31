@@ -11,11 +11,12 @@ window.setupTrails = (plan, blankDay, save) => {
  <small>Maps © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></small>
  <details><summary>Have a GPX file? Use it instead.</summary><label>GPX track or route<input type="file" accept=".gpx" id="track"></label></details>
  <div id="route-tools" hidden>
- <p>Choose a distance and apply it to each day. The next day starts where you stopped. Reloading restores the example, but your saved distances stay here.</p>
+ <p>Choose a distance and apply it to each day. The next day starts where you stopped. Reloading restores your selected search trail. Upload a GPX file again after reloading; your saved days stay here.</p>
  <div class="pl-split"><label>Miles for this day<input type="number" id="leg-miles" min="0.01" step="0.01"></label>
  <label>Day number<input id="trail-day" type="number" min="1" value="1"></label>
  <button type="button" id="apply-leg">Apply to day</button></div>
  <p id="leg" aria-live="polite"></p><div id="profile"></div>
+ <button type="button" id="load-elevation" hidden>Load route elevation</button>
  <details><summary>Fine-tune with markers</summary><p>Select a marker and tap the map or move the sliders.</p><label>Place on map<select id="pin"><option>Start</option><option>Stop</option></select></label>
  <label>Start point<input id="start-point" type="range" min="0"></label><input aria-label="Start point number" type="number" min="1" id="start-number">
  <label>Stop point<input id="stop-point" type="range" min="0"></label><input aria-label="Stop point number" type="number" min="1" id="stop-number">
@@ -39,6 +40,15 @@ window.setupTrails = (plan, blankDay, save) => {
   // Store endpoint objects because inserting a new split changes vertex indices.
   const pendingDays=new Map();
   let elevationLoading=false, routeVersion=0;
+  let needsLookup=false, routeName="", useRoute=false;
+  const routeDays=new Map();
+  const ROUTE_KEY="feathermeals-route-v1";
+  function rememberRoute(value){
+    try{
+      if(value)localStorage.setItem(ROUTE_KEY,JSON.stringify(value));
+      else localStorage.removeItem(ROUTE_KEY);
+    }catch{}
+  }
   document.getElementById("days").addEventListener("input",event=>{
     const match=/^day-(\d+)-(elevation|miles)$/.exec(event.target.id);
     if(match)pendingDays.delete(plan.days[+match[1]]);
@@ -66,6 +76,10 @@ window.setupTrails = (plan, blankDay, save) => {
     points = all;
     routeVersion++;
     elevationLoading=false;
+    needsLookup=false;
+    useRoute=false;
+    routeName=name;
+    routeDays.clear();
     $("#route-tools").hidden = false;
     if (!map) {
       map = L.map("trail-map");
@@ -99,7 +113,7 @@ window.setupTrails = (plan, blankDay, save) => {
       .invalidateSize()
       .fitBounds(layer.getBounds(), { padding: [20, 20], maxZoom: 16 });
     $("#start-number").max = $("#stop-number").max = points.length;
-    drawProfile(name.includes("Wonderland Trail example")?"Search and select Wonderland Trail above to load elevation.":"");
+    drawProfile(name.startsWith("Wonderland Trail example")?"Elevation loads when you split or apply this trail to a day.":"");
     start.max = stop.max = points.length - 1;
     start.value = 0;
     stop.value = stop.max;
@@ -113,6 +127,7 @@ window.setupTrails = (plan, blankDay, save) => {
   }
   function drawProfile(note){
     const profile = $("#profile");
+    $("#load-elevation").hidden=!(needsLookup && !elevationLoading);
     const travel=[0];
     for(let i=1;i<points.length;i++)travel.push(travel[i-1]+span(points[i-1],points[i]));
     profile.textContent = note || "No complete elevation profile available. Load a GPX with elevation.";
@@ -145,8 +160,16 @@ window.setupTrails = (plan, blankDay, save) => {
     return {offset:mix("offset"),lat:mix("lat"),lng:mix("lng"),ele:mix("ele"),segment:a.segment};
   }
   // Insert the precise stop even on a sparse two-point GPX segment.
+  function ensureElevation(){
+    if(!needsLookup)return false;
+    needsLookup=false;
+    useRoute=true;
+    elevations(null,ticket,routeName,true).catch(()=>{});
+    return true;
+  }
   function split() {
     let remaining=distance.valueAsNumber*1609.344;
+    if(remaining>0)ensureElevation();
     if(!(remaining>0)){apply.disabled=true;return;}
     for(let i=+start.value+1;i<points.length;i++){
       const a=points[i-1], b=points[i], length=span(a,b);
@@ -216,8 +239,9 @@ window.setupTrails = (plan, blankDay, save) => {
     }
     return filtered;
   }
-  async function elevations(rows,current,name) {
-    const source=rows.filter(row=>row.length>1).flat();
+  async function elevations(rows,current,name,inPlace=false) {
+    if(!inPlace)pendingDays.clear();
+    const source=inPlace?points.slice():rows.filter(row=>row.length>1).flat();
     const offsets=[0];
     for(let i=1;i<source.length;i++)offsets.push(offsets[i-1]+span(source[i-1],source[i]));
     const total=offsets.at(-1);
@@ -237,10 +261,26 @@ window.setupTrails = (plan, blankDay, save) => {
       const row=enriched.at(-1);
       if(row.length)for(let k=Math.floor(offsets[i-1]/step)+1;k<count && k*step<offsets[i];k++)
         row.push({...samples[k],offset:k});
-      row.push({...p,offset:offsets[i]/step});
+      if(inPlace){p.offset=offsets[i]/step;row.push(p);}
+      else row.push({...p,offset:offsets[i]/step});
     });
-    pendingDays.clear();
-    show(enriched,name);
+    if(inPlace){
+      const a=points[+start.value],b=points[+stop.value];
+      const typed=distance.value;
+      const indices=new Map();
+      points=enriched.flat();
+      points.forEach((p,i)=>indices.set(p,i));
+      start.max=stop.max=points.length-1;
+      $("#start-number").max=$("#stop-number").max=points.length;
+      start.value=indices.get(a)??0;
+      stop.value=indices.get(b)??points.length-1;
+      $("#start-number").value=+start.value+1;
+      $("#stop-number").value=+stop.value+1;
+      distance.value=typed;
+    }else{
+      show(enriched,name);
+      useRoute=true;
+    }
     const version=routeVersion;
     const active=()=>version===routeVersion;
     const setStatus=text=>{if(current===ticket)status.textContent=text;};
@@ -267,31 +307,32 @@ window.setupTrails = (plan, blankDay, save) => {
         if(document.activeElement===distance)distance.value=typed;
       }
       elevationLoading=false;
+      let changed=pendingDays.size>0;
       for(const [saved,[from,to]] of pendingDays){
         const index=plan.days.indexOf(saved);
-        if(index<0)continue;
+        if(index<0 || saved.elevationManual)continue;
         const a=points.indexOf(from), b=points.indexOf(to);
         if(a<0 || b<0)continue;
         const gain=legStats(a,b).elevation;
-        const input=document.getElementById("day-"+index+"-elevation");
-        if(input && gain!==null){
-          input.value=String(gain);
-          input.dispatchEvent(new Event("input"));
-        }
+        if(gain!==null)saved.elevation=gain;
       }
       pendingDays.clear();
+      if(changed)save();
       setStatus(name+" · Open-Meteo terrain estimate. Check route order and gain before applying.");
     } catch {
       if(!active())return;
       elevationLoading=false;
+      const changed=pendingDays.size>0;
       pendingDays.clear();
       // Discard incomplete terrain data so it cannot be saved as a day's gain.
       points.forEach(p=>{p.ele=NaN;});
+      needsLookup=true;
       const typed=distance.value;
       measure();
       if(document.activeElement===distance)distance.value=typed;
       drawProfile("Elevation unavailable. Enter gain manually.");
       setStatus(name+" · Elevation lookup failed. Enter gain manually for each day.");
+      if(changed)save();
     }
   }
   function legStats(a,b){
@@ -344,7 +385,7 @@ window.setupTrails = (plan, blankDay, save) => {
       band.setAttribute("width",600*leg.meters/(total||1));
     }
     $("#leg").textContent = leg.miles+" mi · "+
-      (leg.elevation===null ? "Elevation missing. Existing gain stays unchanged. Enter gain manually."
+      (leg.elevation===null ? "Elevation missing. Enter gain manually."
         : leg.elevation+" ft gain")+" · Points "+(a+1)+" → "+(b+1);
     apply.disabled = !leg.miles;
   }
@@ -352,32 +393,36 @@ window.setupTrails = (plan, blankDay, save) => {
     box.oninput = () => {
       if (box.value && box.validity.valid) {
         slider.value = box.valueAsNumber-1;
+        ensureElevation();
         measure();
       }
     };
     box.onchange = measure;
   }
-  start.oninput = stop.oninput = measure;
+  start.oninput = stop.oninput = ()=>{
+    ensureElevation();
+    measure();
+  };
   apply.onclick = () => {
     const i = +day.value - 1;
     if (!Number.isInteger(i) || i < 0 || i > plan.days.length || i >= 100) {
       status.textContent = "Choose an existing day or the next day.";
       return;
     }
+    ensureElevation();
     if (!plan.days[i]) {
       const previous = plan.days[i - 1];
       const next = blankDay();
       if (previous) {
         next.pack = previous.pack ?? next.pack;
         next.temp = previous.temp ?? next.temp;
-        next.elevation = previous.elevation ?? next.elevation;
       }
       plan.days.push(next);
     }
-    if(elevationLoading)pendingDays.set(plan.days[i],[points[+start.value],points[+stop.value]]);
-    else pendingDays.delete(plan.days[i]);
-    plan.days[i].miles = leg.miles;
-    if (leg.elevation !== null) plan.days[i].elevation = leg.elevation;
+    const saved=plan.days[i];
+    const from=points[+start.value],to=points[+stop.value];
+    saved.miles = leg.miles;
+    assignLeg(saved,from,to);
     save();
     status.textContent =
       "Saved day " +
@@ -385,13 +430,63 @@ window.setupTrails = (plan, blankDay, save) => {
       " · " +
       leg.miles +
       " mi. " +
-      (elevationLoading ? "Elevation will update when ready." : leg.elevation === null ? "Check elevation manually." : "");
+      (saved.elevationManual ? "Your manual elevation gain is kept." :
+        elevationLoading ? "Elevation will update when ready." : leg.elevation === null ? "Check elevation manually." : "");
     day.value = i + 2;
     start.value = stop.value;
     stop.value = stop.max;
     pin.selectedIndex = 1;
     measure();
   };
+  function assignLeg(saved,from,to){
+    useRoute=true;
+    routeDays.set(saved,[from,to]);
+    saved.elevationRoute=true;
+    if(elevationLoading && !saved.elevationManual)pendingDays.set(saved,[from,to]);
+    else pendingDays.delete(saved);
+    if(!saved.elevationManual){
+      const gain=elevationLoading?null:legStats(points.indexOf(from),points.indexOf(to)).elevation;
+      saved.elevation=gain;
+    }
+  }
+  function distances(){
+    const out=[0];
+    for(let i=1;i<points.length;i++)out.push(out[i-1]+span(points[i-1],points[i]));
+    return out;
+  }
+  function pointAt(meters){
+    let traveled=0;
+    if(meters<=0)return points[0];
+    for(let i=1;i<points.length;i++){
+      const a=points[i-1],b=points[i],length=span(a,b);
+      if(traveled+length>=meters-0.01){
+        const remaining=meters-traveled;
+        if(remaining<=0.01)return a;
+        if(length-remaining<=0.01)return b;
+        const inserted=between(a,b,remaining/length);
+        const first=points[+start.value],last=points[+stop.value];
+        points.splice(i,0,inserted);
+        start.max=stop.max=points.length-1;
+        $("#start-number").max=$("#stop-number").max=points.length;
+        start.value=points.indexOf(first);
+        stop.value=points.indexOf(last);
+        $("#start-number").value=+start.value+1;
+        $("#stop-number").value=+stop.value+1;
+        return inserted;
+      }
+      traveled+=length;
+    }
+    return points.at(-1);
+  }
+  function segmentForDay(index){
+    const before=plan.days.slice(0,index).reduce((n,d)=>n+(Number(d.miles)||0),0)*1609.344;
+    const length=(Number(plan.days[index].miles)||0)*1609.344;
+    if(!points.length || length<=0)return null;
+    const total=distances().at(-1);
+    // Only calculate a whole day that lies on the current route.
+    if(before>=total-1 || before+length>total+20)return null;
+    return [pointAt(before),pointAt(Math.min(total,before+length))];
+  }
   $("#track").onchange = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -426,6 +521,11 @@ window.setupTrails = (plan, blankDay, save) => {
         ),
         file.name,
       );
+      pendingDays.clear();
+      rememberRoute(null);
+      useRoute=true;
+      needsLookup=!points.every(p=>Number.isFinite(p.ele));
+      save();
     } catch {
       if (id === ticket) fail();
     } finally {
@@ -440,33 +540,7 @@ window.setupTrails = (plan, blankDay, save) => {
     if (!res.ok) throw Error();
     return res.json();
   };
-  $("#trail-search").onsubmit = async (e) => {
-    e.preventDefault();
-    const id = ++ticket;
-    $("#route-tools").hidden=!points.length;
-    matches.replaceChildren();
-    status.textContent = "Searching…";
-    try {
-      const data = await api(
-        "list/search?query=" +
-          encodeURIComponent($("#trail-search input").value.trim()),
-      );
-      if (id !== ticket) return;
-      for (const r of data.results.slice(0, 10)) {
-        if (
-          !["relation", "way"].includes(r.type) ||
-          !Number.isSafeInteger(r.id)
-        )
-          continue;
-        const button = document.createElement("button");
-        button.type = "button";
-        button.textContent = r.name + " · " + r.id;
-        const preview = document.createElement("div");
-        preview.className = "route-preview";
-        preview.textContent = "Loading preview…";
-        button.prepend(preview);
-        let request;
-        const load = () => request ||= api("details/" + r.type + "/" + r.id).then(data => {
+  const loadRoute=(r)=>api("details/" + r.type + "/" + r.id).then(data => {
             const paths = [];
             function collect(node) {
               if (node.geometry?.type === "LineString") {
@@ -496,6 +570,33 @@ window.setupTrails = (plan, blankDay, save) => {
               ...L.Projection.SphericalMercator.unproject(L.point(x,y)),segment
             })));
         });
+  $("#trail-search").onsubmit = async (e) => {
+    e.preventDefault();
+    const id = ++ticket;
+    $("#route-tools").hidden=!points.length;
+    matches.replaceChildren();
+    status.textContent = "Searching…";
+    try {
+      const data = await api(
+        "list/search?query=" +
+          encodeURIComponent($("#trail-search input").value.trim()),
+      );
+      if (id !== ticket) return;
+      for (const r of data.results.slice(0, 10)) {
+        if (
+          !["relation", "way"].includes(r.type) ||
+          !Number.isSafeInteger(r.id)
+        )
+          continue;
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = r.name + " · " + r.id;
+        const preview = document.createElement("div");
+        preview.className = "route-preview";
+        preview.textContent = "Loading preview…";
+        button.prepend(preview);
+        let request;
+        const load = () => request ||= loadRoute(r);
         const observer = new IntersectionObserver(entries=>{
           if (!entries.some(entry=>entry.isIntersecting)) return;
           observer.disconnect();
@@ -517,6 +618,7 @@ window.setupTrails = (plan, blankDay, save) => {
             const rows = await load();
             if (current!==ticket) return;
             const name=r.name+" · Waymarked Trails / OpenStreetMap";
+            rememberRoute({type:r.type,id:r.id,name:r.name});
             status.textContent="Looking up elevation…";
 
             try { await elevations(rows,current,name); }
@@ -541,8 +643,90 @@ window.setupTrails = (plan, blankDay, save) => {
       if (id === ticket) fail();
     }
   };
+  $("#load-elevation").onclick=()=>{ensureElevation();};
+
+  host.addEventListener("click",event=>{
+    if(event.target.closest("#trail-map"))ensureElevation();
+  });
+
+  // Editing a day's distance recalculates that day's elevation when it belongs to this route.
+  document.getElementById("days").addEventListener("change",event=>{
+    const match=/^day-(\d+)-miles$/.exec(event.target.id);
+    if(!match)return;
+    const index=+match[1],saved=plan.days[index];
+    if(!saved || saved.elevationManual || !useRoute)return;
+    if(!routeDays.has(saved) && !saved.elevationRoute)return;
+    const segment=segmentForDay(index);
+    pendingDays.delete(saved);
+    if(!segment){
+      routeDays.delete(saved);
+      saved.elevation=null;
+    }else{
+      ensureElevation();
+      assignLeg(saved,...segment);
+    }
+    save();
+  });
+  document.getElementById("days").addEventListener("input",event=>{
+    const match=/^day-(\d+)-elevation$/.exec(event.target.id);
+    if(!match)return;
+    const saved=plan.days[+match[1]];
+    // Clearing a manual gain returns the day to the route after the field loses focus.
+    if(saved && event.target.value.trim()==="" && elevationLoading && routeDays.has(saved)){
+      queueMicrotask(()=>{
+        if(elevationLoading && !saved.elevationManual && routeDays.has(saved))
+          pendingDays.set(saved,routeDays.get(saved));
+      });
+    }
+  });
+
   if (window.wonderland && window.L) {
     show(window.wonderland.map((row,segment)=>row.map(([lat,lng])=>({lat,lng,segment}))),
-      "Wonderland Trail example · Search and select Wonderland Trail above to load elevation. Waymarked Trails / OpenStreetMap");
+      "Wonderland Trail example · Waymarked Trails / OpenStreetMap");
+    needsLookup=true;
+    drawProfile("Elevation loads when you split or apply this trail to a day.");
   }
+
+  let remembered=null;
+  try{remembered=JSON.parse(localStorage.getItem(ROUTE_KEY)||"null");}catch{}
+  if(remembered && ["relation","way"].includes(remembered.type) && Number.isSafeInteger(remembered.id) && window.L){
+    const current=++ticket;
+    const before=routeVersion;
+    status.textContent="Loading saved route…";
+    // Don't let the example route overwrite days before the saved route returns.
+    (async()=>{
+      try{
+        const rows=await loadRoute(remembered);
+        if(current!==ticket || before!==routeVersion)return;
+        const name=String(remembered.name||"Saved trail")+" · Waymarked Trails / OpenStreetMap";
+        $("#trail-search input").value=String(remembered.name||"");
+        show(rows,name);
+        useRoute=true;
+        needsLookup=true;
+        drawProfile("Elevation loads when you split or apply this trail to a day.");
+      }catch{
+        if(current===ticket && before===routeVersion){
+          status.textContent="Saved route unavailable. Search for the trail again or load a GPX file.";
+        }
+      }
+    })();
+  }
+
+  return {
+    isLoading:saved=>elevationLoading && pendingDays.has(saved),
+    gainFor(saved){
+      if(elevationLoading || !routeDays.has(saved))return null;
+      const [from,to]=routeDays.get(saved);
+      const a=points.indexOf(from),b=points.indexOf(to);
+      return a<0||b<0?null:legStats(a,b).elevation;
+    },
+    addDay(saved){
+      if(!useRoute || !points.length)return;
+      const index=plan.days.indexOf(saved);
+      const segment=segmentForDay(index);
+      if(!segment)return;
+      ensureElevation();
+      assignLeg(saved,...segment);
+    }
+  };
 };
