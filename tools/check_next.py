@@ -264,7 +264,7 @@ with sync_playwright() as pw:
     assert total==550 and float(L('#leg-miles').input_value())==5
     assert 'ft gain' in L('#leg').inner_text()
     go('gear')
-    assert L('#water a[href*="amazon.com"]').count()==2 and not L('#water a[href*="article-"]').count()
+    assert L('#water a[href*="amazon.com"]').count()==3 and not L('#water a[href*="article-"]').count()
     go('articles')
     assert L('a[href="article-water-treatment.html"]').count()
     articles = sorted(Path('.').glob('article-*.html'))
