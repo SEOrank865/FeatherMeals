@@ -2,6 +2,6 @@ User-agent: *
 Allow: /
 
 # Draft templates and the image scratch page are not meant for search results.
-Disallow: /FeatherMeals/drafts/
+Disallow: /drafts/
 
-Sitemap: https://seorank865.github.io/FeatherMeals/sitemap.xml
+Sitemap: https://feathermeals.com/sitemap.xml

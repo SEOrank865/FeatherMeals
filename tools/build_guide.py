@@ -8,7 +8,7 @@ from pathlib import Path
 from html import escape as esc
 
 root = Path(__file__).resolve().parent.parent
-base = "https://seorank865.github.io/FeatherMeals/"
+base = "https://feathermeals.com/"
 directory = "drying-guide.html"
 library = json.loads((root / "data/ingredients.json").read_text())
 foods = library["ingredients"]
@@ -63,7 +63,7 @@ def page(file, title, desc, body, schema):
 <link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="styles.css">
 <script type="application/ld+json">{structured}</script>
-<meta name="twitter:image" content="https://seorank865.github.io/FeatherMeals/feather-share.png">
+<meta name="twitter:image" content="https://feathermeals.com/feather-share.png">
 </head>
 <body>
 <a class="skip-link" href="#content">Skip to content</a>

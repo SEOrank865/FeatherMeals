@@ -9,7 +9,7 @@ from html import escape
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SITE = "https://seorank865.github.io/FeatherMeals"
+SITE = "https://feathermeals.com"
 
 DIMS = {
     "alina-fedorchenko-8YbwaNCRexI-unsplash.jpg": (1600, 1067),
@@ -91,7 +91,7 @@ def insert_head_tags(name: str, text: str) -> str:
         text = text.replace("</head>", block + "</head>", 1)
     elif name in NOINDEX and 'name="robots"' not in text:
         text = text.replace("</head>", '    <meta name="robots" content="noindex, follow">\n</head>', 1)
-    prefix = "/FeatherMeals/" if name == "404.html" else ""
+    prefix = "/" if name == "404.html" else ""
     tags = [
         (r'<link[^>]+rel="icon"[^>]*>', f'<link rel="icon" href="{prefix}feather.svg" type="image/svg+xml">'),
         (r'<meta[^>]+property="og:image"[^>]*>', f'<meta property="og:image" content="{SITE}/feather-share.png">'),
@@ -137,7 +137,7 @@ def links(text: str) -> str:
 
 
 def nav_and_skip(text: str) -> str:
-    prefix = "/FeatherMeals/" if 'data-site-root="/FeatherMeals/"' in text else ""
+    prefix = "/" if 'data-site-root="/"' in text else ""
     script = f'<script src="{prefix}site-chrome.js"></script>'
     # Use the same two calls as hand-authored pages. The second renders the footer.
     text = re.sub(r'<nav class="navbar".*?</nav>', script, text, flags=re.S)
