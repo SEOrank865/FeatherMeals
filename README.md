@@ -9,7 +9,7 @@ Live site: https://seorank865.github.io/FeatherMeals/
 - Recipe pages, including six kitchen-written dehydrated meals (see below)
 - A daily calorie estimate (Mifflin-St Jeor, plus miles and elevation) and a meal planner in `meal-planning.html`
 - An email form that posts to the existing Google Apps Script / Google Sheet endpoint in `site-chrome.js`
-- A free pantry meal plan dialog (`index.html#meal-plan`) that unlocks `downloads/feathermeals-pantry-meal-plan.pdf` after a valid email. No email provider is connected for that form yet; the empty hook is in `meal-plan-signup.js`.
+- A free pantry meal plan dialog (`index.html#meal-plan`) that unlocks `downloads/feathermeals-pantry-meal-plan.pdf` after a valid email. That form saves the address to the same Google Sheet as the footer form, with the source label `meal-plan-pdf` (`meal-plan-signup.js`).
 - Gear placeholders, an about section on the home page, an affiliate disclosure, and a privacy policy
 
 ## Run it locally
@@ -45,5 +45,5 @@ A check that the new prose does not match published recipe text: `docs/originali
 - Replace the gear placeholder URLs with real affiliate links after you have Amazon, REI, Jetboil, Mountain House, and Backpacker's Pantry ids. Do not invent ids. The disclosure page explains the current state.
 - Swap the landscape photos for pictures of the actual meals when you have them. Schema and social tags point at the photos that are on each page today.
 - The footer email form still posts to the Google Sheet script that was already in the site. Confirm that script is still the one you want.
-- The free pantry meal plan form does not send email yet. Connect a provider later in `meal-plan-signup.js` if you want the PDF mailed automatically. Do not fill in account ids, API keys, form ids, or a new Apps Script URL until that service is chosen.
+- The free pantry meal plan form saves the address to the same Google Sheet as the footer form (`meal-plan-signup.js`, source `meal-plan-pdf`). The PDF is downloaded on the page, not emailed.
 - Display ads (Ezoic, Mediavine, or similar) are not installed. Update the privacy policy before you add them.

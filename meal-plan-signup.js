@@ -1,34 +1,40 @@
 /* Free pantry meal plan signup.
    A valid email unlocks the PDF download on this page.
-   No email provider is connected, so this file does not send mail
-   and does not post the address anywhere. */
+   The address is also saved to the same Google Sheet as the footer
+   email form, through the site owner's Google Apps Script endpoint,
+   with the source label "meal-plan-pdf". The PDF unlock does not
+   depend on that save succeeding. */
 
 (function () {
     var PDF_HREF = (document.documentElement.dataset.siteRoot || "") + "downloads/feathermeals-pantry-meal-plan.pdf";
     var PDF_NAME = "feathermeals-pantry-meal-plan.pdf";
     var UNLOCK_KEY = "fm-pantry-meal-plan-unlocked";
 
-    /* EMAIL PROVIDER HOOK — not connected.
-       When an email service is chosen later, fill in this object and
-       complete sendMealPlanSignup() below.
-       Leave every field empty until then.
-       Do not add a provider name, account id, API key, form id,
-       or Apps Script URL here until that choice is made. */
-    var MEAL_PLAN_EMAIL_PROVIDER = {
-        connected: false,
-        name: "",
-        endpoint: "",
-        formId: "",
-        apiKey: ""
-    };
+    /* Google Sheets endpoint, shared with the footer signup in site-chrome.js. */
+    var MEAL_PLAN_SHEET_ENDPOINT = "https://script.google.com/macros/s/AKfycbzTwkDEjoqkW6saX3hEQhJZ_29aBO70mNOs2-pGVHwV2G72Eh9Q00MR-7PAEWXwMPZ5/exec";
 
     function sendMealPlanSignup(email) {
-        /* Provider connection goes here. This block is intentionally empty.
-           email is the address the visitor entered.
-           Use MEAL_PLAN_EMAIL_PROVIDER only after a service is chosen. */
-        void email;
-        void MEAL_PLAN_EMAIL_PROVIDER;
-        return Promise.resolve({ sent: false, reason: "provider-not-connected" });
+        /* Same request shape as the footer form: no-cors POST of JSON
+           {email, date, source}. A no-cors response is opaque, so the
+           page cannot confirm the row was written. Failures resolve
+           instead of rejecting so the download still unlocks. */
+        try {
+            return fetch(MEAL_PLAN_SHEET_ENDPOINT, {
+                method: "POST",
+                mode: "no-cors",
+                body: JSON.stringify({
+                    email: email,
+                    date: new Date().toISOString(),
+                    source: "meal-plan-pdf"
+                })
+            }).then(function () {
+                return { sent: true };
+            }).catch(function () {
+                return { sent: false, reason: "request-failed" };
+            });
+        } catch (err) {
+            return Promise.resolve({ sent: false, reason: "request-failed" });
+        }
     }
 
     function validEmail(value) {
@@ -51,7 +57,7 @@
         offer.innerHTML = `<button type="button" style="float:right">Close</button>
             <h2 id="offer-title">Free meal plan PDF</h2>
             <p>A free meal plan made with ingredients found in most pantries. The sample day is about 2,462 calories and $7.87, with no dehydrator, vacuum sealer, or other special equipment. These five meals use ingredients found in most pantries.</p>
-            <p>Email delivery isn’t set up yet. Your address stays on this page. Download the PDF here after entering it.</p>
+            <p>Enter your email to download the PDF here. Your address is saved for occasional FeatherMeals updates. See the <a href="${(document.documentElement.dataset.siteRoot || "")}privacy.html">privacy policy</a>.</p>
             <form id="meal-plan-signup"><label for="meal-plan-email">Email address</label>
                     <div class="meal-plan-fields">
                         <input id="meal-plan-email" name="email" type="email" autocomplete="email" required>
@@ -119,18 +125,13 @@
             button.disabled = true;
             status.textContent = "Checking the email address…";
 
-            sendMealPlanSignup(email).then(function (result) {
+            /* Unlock the PDF whether or not the Sheet save succeeds. */
+            sendMealPlanSignup(email).catch(function () {
+                return { sent: false };
+            }).then(function () {
                 try { sessionStorage.setItem(UNLOCK_KEY, "1"); } catch (err) {}
                 status.textContent = "";
                 showDownload(panel, form);
-                if (result && result.sent) {
-                    /* A later provider connection may set sent to true.
-                       Until then this branch is unused, and the page
-                       must not say that an email was sent. */
-                }
-            }).catch(function () {
-                button.disabled = false;
-                status.textContent = "The download could not be unlocked. Please try again.";
             });
         });
     });
