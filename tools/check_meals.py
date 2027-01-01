@@ -25,6 +25,8 @@ with sync_playwright() as pw:
             if request.method == 'POST':
                 if request.url.endswith('/report'):
                     return route.fulfill(json={'ok':True})
+                if meals:
+                    return route.fulfill(status=409,json=dict(error="That product is already listed",existing=meals[0]))
                 meals.append(dict(request.post_data_json,id=1))
                 return route.fulfill(status=201,json=meals[0])
             return route.fulfill(json=meals)
@@ -45,12 +47,25 @@ with sync_playwright() as pw:
         panel.get_by_text('Close',exact=True).wait_for()
         assert panel.locator('[aria-invalid=true]').count() >= 6
         fits()
+        barcode = panel.locator('[name=gtin]')
+        barcode.fill('1234567890')
+        panel.get_by_text("That barcode number",exact=False).wait_for()
         for key,value in dict(brand='Sample', name='Pasta', calories=800, grams=160,
-                              servings=2,water_ml=350,source_url='https://example.org/pasta').items():
+                              servings=2,water_ml=350,gtin='0 36000-29145 2').items():
             panel.locator('[name='+key+']').fill(str(value))
         panel.get_by_text('Publish meal').click()
         panel.get_by_text('Published! Your meal is now in the list.',exact=False).wait_for()
         assert meals[0]['protein'] is None
+        assert meals[0]['gtin']=='0 36000-29145 2'
+        assert panel.locator('.package-row a').count()==0
+        panel.get_by_text("Can't find it? Add a meal").click()
+        for key,value in dict(brand='Another',name='Dinner',calories=800,grams=160,
+                              servings=2,water_ml=350,gtin='00036000291452').items():
+            panel.locator('[name='+key+']').fill(str(value))
+        panel.get_by_text('Publish meal').click()
+        panel.get_by_text('That product is already listed').wait_for()
+        assert panel.locator('.package-row').count()==1
+        panel.get_by_text('Close',exact=True).click()
         search = panel.locator('input[type=search]')
         search.fill('sample')
         panel.get_by_text('1 meal',exact=False).wait_for()

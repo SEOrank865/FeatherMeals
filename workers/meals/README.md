@@ -46,14 +46,22 @@ Playwright and Chromium and intercepts the API at both desktop and phone widths.
 * POST /meals accepts JSON up to 4096 bytes. Example test fixture only:
 
 ```json
-{"brand":"Sample","name":"Pasta","type":"Dinner","calories":800,"grams":160,"water_ml":350,"servings":2,"protein":32,"source_url":"https://example.org/pasta"}
+{"brand":"Sample","name":"Pasta","type":"Dinner","calories":800,"grams":160,"water_ml":350,"servings":2,"protein":32,"gtin":"036000291452"}
 ```
 
-Protein is optional in grams. Use a direct HTTPS product link without tracking
-parameters. Types are Breakfast, Lunch, Dinner, Snack, Dessert and Other.
+Protein is optional in grams. The optional gtin is a string. Keep leading zeros. Types are Breakfast, Lunch, Dinner, Snack, Dessert and Other.
 A valid entry is public immediately (201). Duplicate brand and name pairs,
 including hidden entries, return 409. Validation failures return 400.
-The filter catches common spam, but does not verify product links or nutrition.
+The filter catches common spam but does not verify nutrition.
+
+The shared barcode.js strips non-digits and normalizes to a unique 14-digit
+string. A missing barcode is NULL. Eight digits are checked as UPC-E first
+(number system 0 or 1), then EAN-8. Eleven digits get a UPC-A check digit.
+UPC-A, EAN-13 and GTIN-14 require valid check digits. For a bad 12-digit
+code the corrected candidate can only identify a visible duplicate, never
+create a record. A visible duplicate returns 409 with the existing meal.
+Search accepts digits with spaces or dashes and matches normalized codes
+or suffixes of at least five digits. Hidden records are never returned.
 
 * POST /meals/{id}/report counts one report per address per meal. A database
   trigger hides the listing on the third distinct report. Public submissions

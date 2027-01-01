@@ -2,8 +2,17 @@ const { Miniflare } = require("miniflare");
 const { readFileSync } = require("node:fs");
 const { createHash } = require("node:crypto");
 const assert = require("node:assert/strict");
+require("./barcode.js");
+const canonical = "00036000291452";
+for (const code of ["036000291452","03600029145","0036000291452",canonical,"0 36000-29145 2"])
+    assert.equal(MealBarcode.normalize(code).gtin,canonical);
+assert.equal(MealBarcode.normalize("04252614").gtin,"00042100005264");
+assert.equal(MealBarcode.normalize("96385074").gtin,"00000096385074");
+for (const code of ["036000291453","0360002914","123","96385075"])
+    assert.ok(MealBarcode.normalize(code).error);
+
 const mf = new Miniflare({
-    modules:true, script:readFileSync(__dirname+"/worker.js","utf8"),
+    modules:true, scriptPath:__dirname+"/worker.js",
     compatibilityDate:"2025-06-01",d1Databases:["DB"],
     bindings:{IP_SECRET:"local-only",OWNER_KEY_SHA256:createHash("sha256").update("owner").digest("hex")}
 });
@@ -12,7 +21,7 @@ async function test() {
     const ddl = readFileSync(__dirname+"/schema.sql","utf8");
     for (const stmt of ddl.split(/;\n(?=CREATE)/)) await db.prepare(stmt).run();
     const meal = {brand:"Test Brand",name:"Test Pasta",type:"Dinner",calories:800,
-        grams:170,water_ml:400,servings:2,source_url:"https://example.org/pasta"};
+        grams:170,water_ml:400,servings:2,gtin:"036000291452"};
     const origin = "https://feathermeals.com";
     async function call(path="",body,ip=1,key="",site=origin) {
         return mf.dispatchFetch("http://localhost/meals"+path,{
@@ -23,10 +32,21 @@ async function test() {
     }
     assert.equal((await call("",undefined,1,"","https://localhost.example.org")).status,403);
     assert.equal((await call("",undefined,1,"","http://localhost:8000")).headers.get("Access-Control-Allow-Origin"),"http://localhost:8000");
-    for (const invalid of [{calories:-1},{name:"shit"},{brand:"example.com"},{source_url:"https://bit.ly/x"},{grams:"123"}])
+    for (const invalid of [{calories:-1},{name:"shit"},{brand:"example.com"},{name:"https://spam.example"},{grams:"123"}])
         assert.equal((await call("",{...meal,...invalid})).status,400);
     assert.equal((await call("",meal)).status,201);
     assert.equal((await call("",{...meal,name:" test  PASTA "})).status,409);
+    for (const q of ["03600029145","0036000291452","291-452",canonical])
+        assert.equal((await (await call("?q="+q)).json())[0].gtin,canonical);
+    for (const gtin of [canonical,"036000291453"]) {
+        const clash = await call("",{...meal,name:"Different name",gtin},5);
+        assert.equal(clash.status,409);
+        assert.equal((await clash.json()).existing.id,1);
+    }
+    assert.equal((await call("",{...meal,gtin:"123456789013"},5)).status,400);
+    for (const name of ["Rice","Beans"])
+        assert.equal((await call("",{...meal,name,gtin:null},5)).status,201);
+    assert.equal((await call("",{...meal,name:"Rice",gtin:null},5)).status,409);
     const results = async () => (await call("?q=PAsta")).json();
     assert.equal((await results())[0].servings,2);
     assert.equal((await call("/1/hide",{},1,"bad")).status,403);

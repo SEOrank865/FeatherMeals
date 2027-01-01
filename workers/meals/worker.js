@@ -1,4 +1,6 @@
-const fields = "id,brand,name,type,calories,grams,water_ml,servings,protein,source_url,created_at";
+import "./barcode.js";
+
+const fields = "id,brand,name,type,calories,grams,water_ml,servings,protein,gtin,created_at";
 const encoder = new TextEncoder();
 
 async function digest(text) {
@@ -17,7 +19,7 @@ function validText(value, max) {
 }
 
 function validate(data) {
-    const {type, calories, grams, water_ml, servings, protein = null, source_url} = data;
+    const {type, calories, grams, water_ml, servings, protein = null, gtin} = data;
     if (typeof data.brand !== "string" || typeof data.name !== "string") return;
     const brand = normalize(data.brand), name = normalize(data.name);
     const range = (n, min, max) => Number.isFinite(n) && n >= min && n <= max;
@@ -25,13 +27,8 @@ function validate(data) {
         !["Breakfast","Lunch","Dinner","Snack","Dessert","Other"].includes(type) ||
         !Number.isInteger(calories) || !range(calories,1,10000) ||
         !range(grams,1,2000) || !Number.isInteger(water_ml) || !range(water_ml,0,5000) ||
-        !range(servings,0.25,20) || (protein !== null && !range(protein,0,Math.min(grams,500))) ||
-        typeof source_url !== "string" || source_url.length > 500 ||
-        !/^https:\/\/[a-z0-9.-]+\.[a-z]{2,}(?:\/[^\s?#\\]*)?$/i.test(source_url)) return;
-    let url;
-    try { url = new URL(source_url); } catch { return; }
-    if (/(^|\.)(bit\.ly|tinyurl\.com|t\.co|goo\.gl|linktr\.ee|is\.gd)$/i.test(url.hostname)) return;
-    return {brand,name,type,calories,grams,water_ml,servings,protein,source_url:url.href};
+        !range(servings,0.25,20) || (protein !== null && !range(protein,0,Math.min(grams,500)))) return;
+    return {brand,name,type,calories,grams,water_ml,servings,protein,gtin};
 }
 
 async function handle(req, env, reply) {
@@ -41,6 +38,15 @@ async function handle(req, env, reply) {
     if (req.method === "GET" && pathname === "/meals") {
         const query = normalize(searchParams.get("q") || "").toLowerCase();
         if (query.length > 150) return reply({error:"Search is too long."},400);
+        const digits = query.replace(/[ -]/g,"");
+        if (/^\d{5,14}$/.test(digits)) {
+            const {gtin,candidate} = MealBarcode.normalize(digits);
+            const exact = gtin || candidate || null;
+            const matches = await sql(`SELECT ${fields} FROM meals WHERE hidden=0
+                AND (gtin=? OR substr(gtin,-length(?))=?)
+                ORDER BY (gtin=?) DESC,id DESC LIMIT 25`).bind(exact,digits,digits,exact).all();
+            return reply(matches.results);
+        }
         const rows = await sql(`SELECT ${fields} FROM meals WHERE hidden=0
             AND instr(replace(identity_key,'|',' '),?)>0 ORDER BY id DESC LIMIT 25`).bind(query.replace(/’/g,"'")).all();
         return reply(rows.results);
@@ -86,12 +92,27 @@ async function handle(req, env, reply) {
     }
     let meal;
     try { meal = validate(JSON.parse(new TextDecoder().decode(bytes.subarray(0,size)))); } catch {}
-    if (!meal) return reply({error:"Check the package totals, names and direct product URL. Remove tracking parameters."},400);
+    if (!meal) return reply({error:"Check the package totals and names."},400);
+    const {gtin,candidate,error} = MealBarcode.normalize(meal.gtin);
+    const duplicate = async code => {
+        const existing = await sql(`SELECT ${fields} FROM meals WHERE gtin=? AND hidden=0`).bind(code).first();
+        if (existing) return reply({error:"That product is already listed",existing},409);
+    };
+    if (error) {
+        const match = candidate && await duplicate(candidate);
+        return match || reply({error,field:"gtin"},400);
+    }
+    meal.gtin = gtin;
     const key = (meal.brand + "|" + meal.name).toLowerCase().replace(/’/g,"'");
-    const row = await sql(`INSERT INTO meals(brand,name,type,calories,grams,water_ml,servings,protein,source_url,identity_key)
-        VALUES(?,?,?,?,?,?,?,?,?,?) ON CONFLICT(identity_key) DO NOTHING RETURNING ${fields}`)
+    const row = await sql(`INSERT INTO meals(brand,name,type,calories,grams,water_ml,servings,protein,gtin,identity_key)
+        VALUES(?,?,?,?,?,?,?,?,?,?) ON CONFLICT DO NOTHING RETURNING ${fields}`)
         .bind(...Object.values(meal),key).first();
-    return row ? reply(row,201) : reply({error:"That brand and meal are already listed or under review."},409);
+    if (row) return reply(row,201);
+    if (gtin) {
+        const match = await duplicate(gtin);
+        if (match) return match;
+    }
+    return reply({error:"That brand and meal are already listed or under review."},409);
 }
 
 export default {

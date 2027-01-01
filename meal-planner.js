@@ -610,7 +610,7 @@
     }
     function packageDirectory(index,addPackage) {
         const root = el("details",{className:"package-directory"});
-        const search = el("input",{type:"search",maxlength:150,placeholder:"Try Mountain House or pasta"});
+        const search = el("input",{type:"search",maxlength:150,placeholder:"Search by brand, meal name or UPC"});
         const prefix = "package-"+index+"-";
         search.id = prefix+"search";
         const status = el("p",{role:"status","aria-live":"polite"});
@@ -623,7 +623,7 @@
             });
             const data = await response.json();
             if (!response.ok) {
-                if (response.status < 500 && data.error) throw new Error(data.error,{cause:"validation"});
+                if (response.status < 500 && data.error) throw Object.assign(new Error(data.error,{cause:"validation"}),{existing:data.existing,field:data.field});
                 throw new Error();
             }
             return data;
@@ -654,13 +654,12 @@
                 meal.servings && meal.servings+(meal.servings===1?" serving":" servings"),
                 meal.protein && meal.protein+" g protein"].filter(Boolean);
             const actions = el("div",{className:"package-actions"});
-            if (/^https:\/\//i.test(meal.source_url)) actions.append(el("a",{
-                href:meal.source_url,target:"_blank",rel:"noopener noreferrer nofollow ugc",
-                text:"Product page",title:new URL(meal.source_url).hostname
-            }));
             actions.append(report,add);
             row.append(el("span",{className:"package-brand",text:meal.brand}),
                 el("strong",{text:meal.name}),el("div",{className:"package-facts"},facts.map(text=>el("span",{text}))),actions);
+            if (meal.gtin) row.querySelector(".package-brand").append(el("span",{
+                text:" · UPC ✓",title:meal.gtin,"aria-label":"Barcode "+meal.gtin
+            }));
             return row;
         }
         let timer, revision = 0;
@@ -723,13 +722,13 @@
             ["protein","Protein (optional)",number(0,500,"any"),"g"],
             ["grams","Package weight",number(1,2000,"any"),"g"],
             ["water_ml","Water",number(0,5000),"ml"],
-            ["source_url","Product link",{type:"url",maxlength:500,placeholder:"https://…"}]
+            ["gtin","UPC / barcode (optional)",{type:"text",inputmode:"numeric",maxlength:48}]
         ];
         const checks = [];
         for (const [name,label,attrs,unit] of inputs) {
             const id = prefix+name;
             const control = name === "type" ? el("select",{name},types.map(text=>el("option",{text}))) :
-                el("input",{name,required:name==="protein"?null:"",...attrs});
+                el("input",{name,required:name==="protein" || name==="gtin"?null:"",...attrs});
             control.id = id;
             const error = el("small",{id:id+"-error",className:"package-error"});
             control.setAttribute("aria-describedby",error.id);
@@ -738,9 +737,14 @@
                 wrap.append(el("span",{id:id+"-unit",text:unit}));
                 control.setAttribute("aria-describedby",id+"-unit "+error.id);
             }
-            form.append(el("div",{className:name==="source_url"?"package-wide":""},
+            if (name==="gtin") {
+                wrap.append(el("small",{id:id+"-hint",text:"The number under the barcode on the package"}));
+                control.setAttribute("aria-describedby",id+"-hint "+error.id);
+                error.setAttribute("aria-live","polite");
+            }
+            form.append(el("div",{className:name==="gtin"?"package-wide":""},
                 [el("label",{for:id,text:label}),wrap,error]));
-            function validate() {
+            function validate(submitting=false) {
                 let problem = control.validationMessage;
                 if (control.required && !control.value.trim() && !control.validity.badInput) {
                     problem = {
@@ -749,11 +753,14 @@
                         calories:"Enter calories for the whole package.",
                         grams:"Enter the package weight in grams.",
                         water_ml:"Enter water in ml, or 0 if none is needed.",
-                        source_url:"Enter the product page link."
                     }[name];
                 }
-                if (!problem && name==="source_url" && !/^https:\/\/[a-z0-9.-]+\.[a-z]{2,}(?:\/[^\s?#\\]*)?$/i.test(control.value))
-                    problem = "Use a direct https:// link without tracking codes.";
+                if (name==="gtin") {
+                    const code = MealBarcode.normalize(control.value);
+                    problem = code.error || "";
+                    // The Worker may resolve a mistyped 12-digit code to an existing product.
+                    if (submitting && code.candidate) problem = "";
+                }
                 if (!problem && name==="protein" && form.elements.grams.value &&
                         control.valueAsNumber > form.elements.grams.valueAsNumber)
                     problem = "Protein cannot exceed package weight.";
@@ -761,8 +768,8 @@
                 control.setAttribute("aria-invalid",String(!!problem));
                 return problem ? control : null;
             }
-            control.oninput = () => { if (error.textContent) validate(); };
-            checks.push(validate);
+            control.oninput = () => { if (name==="gtin" || error.textContent) validate(); };
+            checks.push(()=>validate(true));
         }
         const submit = el("button",{text:"Publish meal",className:"btn btn-primary btn-small"});
         const feedback = el("div",{role:"status"});
@@ -789,6 +796,26 @@
                 feedback.textContent = "";
                 lookup(meal);
             } catch (err) {
+                if (err.existing) {
+                    ++revision;
+                    clearTimeout(timer);
+                    feedback.textContent = "";
+                    search.value = err.existing.gtin;
+                    status.className = "";
+                    status.textContent = err.message;
+                    const card = result(err.existing);
+                    list.replaceChildren(card);
+                    card.classList.add("package-new");
+                    card.querySelector(".btn-primary").focus();
+                    return;
+                }
+                if (err.field==="gtin") {
+                    feedback.textContent = "";
+                    form.elements.gtin.setAttribute("aria-invalid","true");
+                    document.getElementById(prefix+"gtin-error").textContent = err.message;
+                    form.elements.gtin.focus();
+                    return;
+                }
                 feedback.textContent = message(err);
                 feedback.setAttribute("tabindex","-1");
                 feedback.focus();
@@ -800,7 +827,7 @@
             el("p",{text:"Entries are public right away, so please skip personal details."}),form);
         root.append(el("summary",{text:"Find a prepackaged meal"}),el("p",{text:
             "Search store-bought meals other hikers have added. Double-check the numbers against your package."}),
-            el("label",{for:search.id,text:"Search by brand or meal"}),el("div",{className:"package-search"},[search]),
+            el("label",{for:search.id,text:"Search by brand, meal name or UPC"}),el("div",{className:"package-search"},[search]),
             el("small",{id:prefix+"hint",text:"Add to day counts the whole pouch for the selected hiker."}),
             status,list,toggle,contribute);
         return root;
