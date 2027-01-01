@@ -610,7 +610,7 @@
     }
     function packageDirectory(index,addPackage) {
         const root = el("details",{className:"package-directory"});
-        const search = el("input",{type:"search",maxlength:150,placeholder:"Search by brand, meal name or UPC"});
+        const search = el("input",{type:"search",maxlength:150,placeholder:"Brand, meal or UPC"});
         const prefix = "package-"+index+"-";
         search.id = prefix+"search";
         const status = el("p",{role:"status","aria-live":"polite"});
@@ -662,6 +662,7 @@
             }));
             return row;
         }
+        const knownBrands = new Map();
         let timer, revision = 0;
         function lookup(published=null) {
             clearTimeout(timer);
@@ -675,6 +676,7 @@
                     let rows = await request("?q="+encodeURIComponent(search.value.trim()));
                     if (current !== revision) return;
                     if (published) rows = [published,...rows.filter(item=>item.id!==published.id)];
+                    for (const row of rows) knownBrands.set(row.brand.toLowerCase(),row.brand);
                     const query = search.value.trim();
                     const success = "Published! Your meal is now in the list.";
                     status.textContent = published ? success : rows.length ?
@@ -708,7 +710,16 @@
             contribute.hidden = !contribute.hidden;
             toggle.textContent = contribute.hidden ? "Can't find it? Add a meal" : "Close";
             toggle.setAttribute("aria-expanded",String(!contribute.hidden));
-            if (!contribute.hidden) form.elements.namedItem("brand").focus();
+            resetPreview();
+            if (contribute.hidden) return;
+            const query = search.value.trim();
+            if (query && !barcode.value && !brand.value && !mealName.value) {
+                if (MealBarcode.normalize(query).gtin) barcode.value = query;
+                else if (knownBrands.has(query.toLowerCase())) brand.value = knownBrands.get(query.toLowerCase());
+                else mealName.value = query.slice(0,95);
+            }
+            (Array.from(form.elements).find(field=>field.required && !field.value) || barcode).focus();
+            preview();
         });
         toggle.setAttribute("aria-controls",contribute.id);
         toggle.setAttribute("aria-expanded","false");
@@ -716,13 +727,13 @@
         const number = (min,max,step=1) => ({type:"number",min,max,step});
         const types = ["Breakfast","Lunch","Dinner","Snack","Dessert","Other"];
         const inputs = [
+            ["gtin","UPC / barcode (optional)",{type:"text",inputmode:"numeric",maxlength:48}],
             ["brand","Brand",{maxlength:50}],["name","Meal name",{maxlength:95}],
             ["type","Meal type"],["servings","Servings",number(0.25,20,"any")],
             ["calories","Calories",number(1,10000),"cal"],
             ["protein","Protein (optional)",number(0,500,"any"),"g"],
             ["grams","Package weight",number(1,2000,"any"),"g"],
             ["water_ml","Water",number(0,5000),"ml"],
-            ["gtin","UPC / barcode (optional)",{type:"text",inputmode:"numeric",maxlength:48}]
         ];
         const checks = [];
         for (const [name,label,attrs,unit] of inputs) {
@@ -744,7 +755,7 @@
             }
             form.append(el("div",{className:name==="gtin"?"package-wide":""},
                 [el("label",{for:id,text:label}),wrap,error]));
-            function validate(submitting=false) {
+            function validate() {
                 let problem = control.validationMessage;
                 if (control.required && !control.value.trim() && !control.validity.badInput) {
                     problem = {
@@ -758,8 +769,6 @@
                 if (name==="gtin") {
                     const code = MealBarcode.normalize(control.value);
                     problem = code.error || "";
-                    // The Worker may resolve a mistyped 12-digit code to an existing product.
-                    if (submitting && code.candidate) problem = "";
                 }
                 if (!problem && name==="protein" && form.elements.grams.value &&
                         control.valueAsNumber > form.elements.grams.valueAsNumber)
@@ -769,21 +778,73 @@
                 return problem ? control : null;
             }
             control.oninput = () => { if (name==="gtin" || error.textContent) validate(); };
-            checks.push(()=>validate(true));
+            checks.push(validate);
         }
         const submit = el("button",{text:"Publish meal",className:"btn btn-primary btn-small"});
         const feedback = el("div",{role:"status"});
+        const barcode = form.elements.namedItem("gtin");
+        const brand = form.elements.namedItem("brand");
+        const mealName = form.elements.namedItem("name");
+        const notice = el("div",{className:"package-wide package-preview","aria-live":"polite"});
+        form.firstElementChild.after(notice);
+        let generation = 0, pending, lastCheck = "", publishing = false;
+        function resetPreview() {
+            ++generation;
+            clearTimeout(pending);
+            lastCheck = "";
+            notice.replaceChildren();
+            submit.disabled = publishing;
+        }
+        async function preview() {
+            clearTimeout(pending);
+            if (contribute.hidden || publishing) return;
+            const params = new URLSearchParams();
+            if (MealBarcode.normalize(barcode.value).gtin)
+                params.set("gtin",barcode.value.replace(/[ -]/g,""));
+            if (brand.value.trim() && mealName.value.trim()) {
+                params.set("brand",brand.value.trim());
+                params.set("name",mealName.value.trim());
+            }
+            const key = params.toString();
+            if (!key || key===lastCheck) return;
+            lastCheck = key;
+            const current = ++generation;
+            try {
+                const {existing,suggestions} = await request("/check?"+key);
+                if (current!==generation || !root.isConnected) return;
+                if (existing) {
+                    const close = button("Close form",()=>{toggle.click();toggle.focus();});
+                    close.className = "package-report";
+                    notice.append(el("strong",{text:"This product is already listed"}),result(existing),close);
+                    submit.disabled = true;
+                } else if (suggestions?.length) {
+                    notice.append(el("strong",{text:"Is it one of these?"}),...suggestions.slice(0,3).map(result));
+                }
+            } catch {
+                // An offline preview must not prevent the authoritative submit check.
+                if (current===generation) lastCheck = "";
+            }
+        }
+        for (const input of [barcode,brand,mealName]) {
+            input.addEventListener("input",()=>{
+                resetPreview();
+                if (barcode.value || input===barcode) pending = setTimeout(preview,400);
+            });
+            input.addEventListener("blur",preview);
+        }
         form.prepend(feedback);
         form.append(submit);
         form.onsubmit = async e => {
             e.preventDefault();
+            if (submit.disabled) return;
             feedback.textContent = "";
             const invalid = checks.map(check=>check()).find(Boolean);
             if (invalid) { invalid.focus(); return; }
             const data = Object.fromEntries(new FormData(form));
             for (const input of form.querySelectorAll('input[type="number"]'))
                 data[input.name] = input.value === "" ? null : input.valueAsNumber;
-            submit.disabled = true;
+            publishing = true;
+            resetPreview();
             feedback.textContent = "Saving…";
             try {
                 const meal = await request("",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});
@@ -820,7 +881,7 @@
                 feedback.setAttribute("tabindex","-1");
                 feedback.focus();
             }
-            finally { submit.disabled = false; }
+            finally { publishing = false; submit.disabled = false; }
         };
         contribute.append(el("h4",{text:"Add a meal"}),
             el("p",{text:"Enter totals for the whole package (if the label lists 2 servings, double the per-serving numbers)."}),

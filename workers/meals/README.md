@@ -54,12 +54,19 @@ A valid entry is public immediately (201). Duplicate brand and name pairs,
 including hidden entries, return 409. Validation failures return 400.
 The filter catches common spam but does not verify nutrition.
 
-The shared barcode.js strips non-digits and normalizes to a unique 14-digit
-string. A missing barcode is NULL. Eight digits are checked as UPC-E first
-(number system 0 or 1), then EAN-8. Eleven digits get a UPC-A check digit.
-UPC-A, EAN-13 and GTIN-14 require valid check digits. For a bad 12-digit
-code the corrected candidate can only identify a visible duplicate, never
-create a record. A visible duplicate returns 409 with the existing meal.
+The shared barcode.js accepts digits, spaces and dashes only and stores a
+unique 14-digit string or NULL. Eight digits are checked as UPC-E first
+(number system 0 or 1), then EAN-8. For eleven digits we try both a valid
+leading-zero UPC-A and a computed trailing check digit. Either can identify
+an existing product. New entries prefer the leading zero when valid.
+UPC-A, EAN-13 and GTIN-14 require valid check digits. Invalid twelve-digit
+codes are never corrected. A visible duplicate returns 409 with the existing meal.
+
+GET /meals/check accepts optional gtin and/or brand and name. It returns
+existing (a visible match or null) and suggestions (up to three same-brand
+meals with overlapping name terms). This read-only preview is advisory.
+The insert still enforces uniqueness. Send the original eleven digits to
+preserve both interpretations during checks, searches and submissions.
 Search accepts digits with spaces or dashes and matches normalized codes
 or suffixes of at least five digits. Hidden records are never returned.
 

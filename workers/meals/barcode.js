@@ -21,18 +21,19 @@ globalThis.MealBarcode = (() => {
     function normalize(value) {
         if (value == null || value === "") return {gtin:null};
         if (typeof value !== "string") return {error};
-        let code = value.replace(/\D/g,"");
+        if (!/^[0-9 -]+$/.test(value.trim())) return {error:"Use only the numbers under the barcode."};
+        let code = value.trim().replace(/[ -]/g,"");
         if (code.length === 8 && /^[01]/.test(code)) {
             const upc = expand(code);
             if (valid(upc)) code = upc;
         }
-        if (code.length === 11) code += check(code);
-        if (![8,12,13,14].includes(code.length)) return {error};
-        if (valid(code)) return {gtin:code.padStart(14,"0")};
-        if (code.length !== 12) return {error};
-        // Lookup only. Never insert a corrected invalid code.
-        const body = "0"+code.slice(0,11);
-        return {error,candidate:(body+check(body)).padStart(14,"0")};
+        if (code.length === 11) {
+            const printed = "0"+code;
+            const computed = (code+check(code)).padStart(14,"0");
+            return valid(printed) ? {gtin:printed.padStart(14,"0"),alternate:computed} : {gtin:computed};
+        }
+        if (![8,12,13,14].includes(code.length) || !valid(code)) return {error};
+        return {gtin:code.padStart(14,"0")};
     }
     return {normalize};
 })();

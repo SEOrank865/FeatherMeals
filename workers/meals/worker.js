@@ -31,20 +31,52 @@ function validate(data) {
     return {brand,name,type,calories,grams,water_ml,servings,protein,gtin};
 }
 
+function identity(brand,name) {
+    return (brand+"|"+name).toLowerCase().replace(/’/g,"'");
+}
+
+function findVisible(sql,gtin,alternate,key) {
+    return sql(`SELECT ${fields} FROM meals WHERE hidden=0
+        AND (gtin IN (?,?) OR identity_key=?) ORDER BY (gtin=?) DESC,id LIMIT 1`)
+        .bind(gtin,alternate,key,gtin).first();
+}
+
+async function checkMeal(sql, params, reply) {
+    const {gtin,alternate=null,error} = MealBarcode.normalize(params.get("gtin"));
+    if (error) return reply({error,field:"gtin"},400);
+    const brand = normalize(params.get("brand") || "");
+    const name = normalize(params.get("name") || "");
+    const key = validText(brand,50) && validText(name,95) ? identity(brand,name) : null;
+    if (!gtin && !key) return reply({existing:null,suggestions:[]});
+    const existing = await findVisible(sql,gtin,alternate,key);
+    if (existing || !key) return reply({existing,suggestions:[]});
+
+    // Only compare names within this brand. Prefer names containing the full query.
+    const [prefix,term] = key.split("|");
+    const words = term.match(/[\p{L}\p{N}]{3,}/gu) || [];
+    const tokens = [term,...words.slice(0,4)];
+    const matches = await sql(`SELECT ${fields} FROM meals WHERE hidden=0
+        AND instr(identity_key,?)=1 AND (${tokens.map(()=>"instr(substr(identity_key,instr(identity_key,'|')+1),?)>0").join(" OR ")}
+            OR instr(?,substr(identity_key,instr(identity_key,'|')+1))>0)
+        ORDER BY instr(identity_key,?)>0 DESC,id DESC LIMIT 3`)
+        .bind(prefix+"|",...tokens,term,term).all();
+    return reply({existing:null,suggestions:matches.results});
+}
+
 async function handle(req, env, reply) {
     const {pathname,searchParams} = new URL(req.url);
     const sql = query => env.DB.prepare(query);
     if (req.method === "OPTIONS") return reply({});
+    if (req.method === "GET" && pathname === "/meals/check") return checkMeal(sql,searchParams,reply);
     if (req.method === "GET" && pathname === "/meals") {
         const query = normalize(searchParams.get("q") || "").toLowerCase();
         if (query.length > 150) return reply({error:"Search is too long."},400);
         const digits = query.replace(/[ -]/g,"");
         if (/^\d{5,14}$/.test(digits)) {
-            const {gtin,candidate} = MealBarcode.normalize(digits);
-            const exact = gtin || candidate || null;
+            const {gtin=null,alternate=null} = MealBarcode.normalize(digits);
             const matches = await sql(`SELECT ${fields} FROM meals WHERE hidden=0
-                AND (gtin=? OR substr(gtin,-length(?))=?)
-                ORDER BY (gtin=?) DESC,id DESC LIMIT 25`).bind(exact,digits,digits,exact).all();
+                AND (gtin IN (?,?) OR substr(gtin,-length(?))=?)
+                ORDER BY (gtin=?) DESC,id DESC LIMIT 25`).bind(gtin,alternate,digits,digits,gtin).all();
             return reply(matches.results);
         }
         const rows = await sql(`SELECT ${fields} FROM meals WHERE hidden=0
@@ -93,25 +125,18 @@ async function handle(req, env, reply) {
     let meal;
     try { meal = validate(JSON.parse(new TextDecoder().decode(bytes.subarray(0,size)))); } catch {}
     if (!meal) return reply({error:"Check the package totals and names."},400);
-    const {gtin,candidate,error} = MealBarcode.normalize(meal.gtin);
-    const duplicate = async code => {
-        const existing = await sql(`SELECT ${fields} FROM meals WHERE gtin=? AND hidden=0`).bind(code).first();
-        if (existing) return reply({error:"That product is already listed",existing},409);
-    };
-    if (error) {
-        const match = candidate && await duplicate(candidate);
-        return match || reply({error,field:"gtin"},400);
-    }
+    const {gtin,alternate=null,error} = MealBarcode.normalize(meal.gtin);
+    if (error) return reply({error,field:"gtin"},400);
     meal.gtin = gtin;
-    const key = (meal.brand + "|" + meal.name).toLowerCase().replace(/’/g,"'");
+    const key = identity(meal.brand,meal.name);
+    // Check the alternative and insert atomically, including hidden entries.
     const row = await sql(`INSERT INTO meals(brand,name,type,calories,grams,water_ml,servings,protein,gtin,identity_key)
-        VALUES(?,?,?,?,?,?,?,?,?,?) ON CONFLICT DO NOTHING RETURNING ${fields}`)
-        .bind(...Object.values(meal),key).first();
+        SELECT ?,?,?,?,?,?,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM meals WHERE gtin=?)
+        ON CONFLICT DO NOTHING RETURNING ${fields}`)
+        .bind(...Object.values(meal),key,alternate).first();
     if (row) return reply(row,201);
-    if (gtin) {
-        const match = await duplicate(gtin);
-        if (match) return match;
-    }
+    const existing = await findVisible(sql,gtin,alternate,key);
+    if (existing) return reply({error:"That product is already listed",existing},409);
     return reply({error:"That brand and meal are already listed or under review."},409);
 }
 

@@ -1,3 +1,4 @@
+from urllib.parse import parse_qs, urlsplit
 from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 from threading import Thread
 from playwright.sync_api import sync_playwright
@@ -20,6 +21,13 @@ with sync_playwright() as pw:
             if not request.url.startswith('https://meals.feathermeals.com/meals'):
                 return route.abort()
             calls.append(request.url)
+            if '/check?' in request.url:
+                q=parse_qs(urlsplit(request.url).query)
+                sample=dict(brand='Test',name='Rice',type='Dinner',id=5,calories=600,grams=120,servings=1)
+                brand=q.get('brand')==['Test']
+                exact=q.get('gtin')==['12345678905'] or (brand and q.get('name')==['Rice'])
+                near=brand and q.get('name')==['Rice stew']
+                return route.fulfill(json=dict(existing=sample if exact else None,suggestions=[sample] if near else []))
             if 'offline' in request.url:
                 return route.fulfill(status=503,json={})
             if request.method == 'POST':
@@ -48,6 +56,10 @@ with sync_playwright() as pw:
         assert panel.locator('[aria-invalid=true]').count() >= 6
         fits()
         barcode = panel.locator('[name=gtin]')
+        barcode.fill('ABC123450000014')
+        panel.get_by_text('Use only the numbers under the barcode.').wait_for()
+        barcode.fill('036000291453')
+        panel.get_by_text("That barcode number",exact=False).wait_for()
         barcode.fill('1234567890')
         panel.get_by_text("That barcode number",exact=False).wait_for()
         for key,value in dict(brand='Sample', name='Pasta', calories=800, grams=160,
@@ -58,7 +70,35 @@ with sync_playwright() as pw:
         assert meals[0]['protein'] is None
         assert meals[0]['gtin']=='0 36000-29145 2'
         assert panel.locator('.package-row a').count()==0
+        search=panel.locator('input[type=search]')
+        brand=panel.locator('[name=brand]')
+        name=panel.locator('[name=name]')
+        publish=panel.get_by_text('Publish meal')
+        duplicate=panel.get_by_text('This product is already listed')
+        search.fill('12345-678905')
         panel.get_by_text("Can't find it? Add a meal").click()
+        duplicate.wait_for()
+        assert barcode.input_value()=='12345-678905' and brand.evaluate('e=>e===document.activeElement')
+        assert publish.is_disabled()
+        fits()
+        barcode.fill('')
+        barcode.fill('12345678905')
+        duplicate.wait_for()
+        assert barcode.evaluate('e=>e===document.activeElement')
+        barcode.fill('')
+        panel.get_by_text('Close',exact=True).click()
+        search.fill('Rice')
+        panel.get_by_text("Can't find it? Add a meal").click()
+        assert name.input_value()=='Rice'
+        brand.fill('Test')
+        brand.press('Tab')
+        duplicate.wait_for()
+        assert publish.is_disabled()
+        name.fill('Rice stew')
+        name.press('Tab')
+        panel.get_by_text('Is it one of these?').wait_for()
+        assert publish.is_enabled()
+        fits()
         for key,value in dict(brand='Another',name='Dinner',calories=800,grams=160,
                               servings=2,water_ml=350,gtin='00036000291452').items():
             panel.locator('[name='+key+']').fill(str(value))

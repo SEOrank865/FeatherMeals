@@ -38,7 +38,7 @@ async function test() {
     assert.equal((await call("",{...meal,name:" test  PASTA "})).status,409);
     for (const q of ["03600029145","0036000291452","291-452",canonical])
         assert.equal((await (await call("?q="+q)).json())[0].gtin,canonical);
-    for (const gtin of [canonical,"036000291453"]) {
+    for (const gtin of [canonical,"03600029145"]) {
         const clash = await call("",{...meal,name:"Different name",gtin},5);
         assert.equal(clash.status,409);
         assert.equal((await clash.json()).existing.id,1);
@@ -47,6 +47,24 @@ async function test() {
     for (const name of ["Rice","Beans"])
         assert.equal((await call("",{...meal,name,gtin:null},5)).status,201);
     assert.equal((await call("",{...meal,name:"Rice",gtin:null},5)).status,409);
+    for (const gtin of ["ABC123450000014","https://spam.example/01234567890","036000291453"]) {
+        const bad = await call("",{...meal,gtin},7);
+        assert.equal(bad.status,400);
+        assert.equal((await bad.json()).error,MealBarcode.normalize(gtin).error);
+    }
+    const check = async params => (await call("/check?"+new URLSearchParams(params))).json();
+    assert.equal((await check({gtin:"03600029145"})).existing.id,1);
+    assert.equal((await check({brand:" test  BRAND ",name:" TEST pasta "})).existing.id,1);
+    assert.equal((await check({brand:"Test Brand",name:"Pasta Deluxe"})).suggestions[0].id,1);
+    assert.equal((await check({brand:"Other",name:"Pasta Deluxe"})).suggestions.length,0);
+    const add = (name,gtin) => call("",{...meal,name,gtin},8);
+    assert.equal((await add("A","012345678905")).status,201);
+    assert.equal((await add("B","12345678905")).status,409);
+    assert.equal((await check({gtin:"12345678905"})).existing.name,"A");
+    assert.equal((await (await add("C","00000000017")).json()).gtin,"00000000000017");
+    assert.equal((await add("D","000000000246")).status,201);
+    assert.equal((await add("E","00000000024")).status,409);
+    assert.equal((await (await call("?q=00000000024")).json())[0].name,"D");
     const results = async () => (await call("?q=PAsta")).json();
     assert.equal((await results())[0].servings,2);
     assert.equal((await call("/1/hide",{},1,"bad")).status,403);
@@ -54,6 +72,7 @@ async function test() {
     assert.equal((await results()).length,1);
     await call("/1/report",{},3);
     assert.equal((await results()).length,0);
+    assert.equal((await check({gtin:canonical})).existing,null);
     assert.equal((await call("/1/delete",{},1,"owner")).status,200);
     const next = await (await call("",meal)).json(); assert.ok(next.id);
     assert.equal((await call("/"+next.id+"/hide",{},1,"owner")).status,200);

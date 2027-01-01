@@ -747,3 +747,6 @@
  .package-form {grid-template-columns:minmax(0,1fr)}
  .package-entry {padding:12px}
 }
+.package-preview:empty {display:none}
+.package-preview {display:grid;gap:8px;min-width:0;color:var(--pine)}
+.package-preview>.package-report {justify-self:start;border:0;background:none;color:var(--pine);font:inherit;text-decoration:underline;min-height:44px;cursor:pointer}
