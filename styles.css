@@ -9,6 +9,7 @@
     --primary-color: #2c5530;
     --secondary-color: #8b5a3c;
     --accent-color: #d4a574;
+    --footer-accent: #e6c49a;
     --text-dark: #2c3e50;
     --text-light: #54606a;
     --bg-light: #f8f9fa;
@@ -2428,7 +2429,74 @@ body .recipe-hero .recipe-title,body .articles-header h1,body .planner-grid head
 #updates input,#updates button {max-width:100%;padding:.55rem;border:0;border-radius:.4rem}
 #updates button {background:#ffda90;color:#173d32;font-weight:bold;cursor:pointer}
 #updates [role=status]:empty {display:none}
-@media print { .updates-row {display:none} }
+@media print { .updates-row, .footer-support {display:none} }
+
+/* Quiet footer support */
+footer .footer-support {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem 1.5rem;
+    margin-bottom: .85rem;
+    padding-top: .85rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    text-align: left;
+    font-size: .88rem;
+    line-height: 1.5;
+}
+footer .footer-support p {
+    flex: 1 1 30rem;
+    min-width: 0;
+    margin: 0;
+    color: var(--bg-light);
+}
+footer .footer-support p strong {
+    color: var(--bg-white);
+    font-weight: 600;
+}
+body footer .footer-support a.footer-support-button,
+body footer .footer-support a.footer-support-button:visited {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    gap: .45rem;
+    min-height: 40px;
+    max-width: 100%;
+    padding: .4rem .9rem;
+    border: 1px solid var(--footer-accent);
+    border-radius: .4rem;
+    background: transparent;
+    color: var(--footer-accent);
+    font-size: .88rem;
+    font-weight: 600;
+    line-height: 1.4;
+    text-align: center;
+    text-decoration: none;
+}
+footer .footer-support-button svg { flex: none; }
+body footer .footer-support a.footer-support-button:hover,
+body footer .footer-support a.footer-support-button:active {
+    background: var(--footer-accent);
+    border-color: var(--footer-accent);
+    color: var(--text-dark);
+}
+footer .footer-support a.footer-support-button:hover svg,
+footer .footer-support a.footer-support-button:active svg { color: var(--text-dark); }
+body footer .footer-support a.footer-support-button:focus-visible {
+    outline: 3px solid var(--bg-white);
+    outline-offset: 3px;
+}
+@media (max-width: 600px) {
+    footer .footer-support {
+        flex-direction: column;
+        align-items: center;
+        gap: .65rem;
+        text-align: center;
+    }
+    footer .footer-support p { flex: 0 0 auto; }
+}
 
 body .articles-header h1, .ingredient-guide .guide-heading h1 {
     font: 700 clamp(2rem,4vw,3.5rem)/1.1 var(--font-heading);

@@ -144,8 +144,10 @@
         '</div><div class="updates-row"><form id="updates">' +
         '<label for="updates-email">Email for our free pantry meal plan and occasional FeatherMeals updates</label>' +
         '<input id="updates-email" type="email" autocomplete="email" required>' +
-        '<button type="submit">Sign up</button><span role="status"></span></form>' +
-        '<a href="https://ko-fi.com/feathermeals" target="_blank" rel="noopener">Support FeatherMeals on Ko-fi</a></div><div class="footer-bottom">' +
+        '<button type="submit">Sign up</button><span role="status"></span></form></div>' +
+        '<div class="footer-support">' +
+        '<p><strong>FeatherMeals is free to use.</strong> If our recipes helped your trip, a donation helps support our work and keep the site going.</p>' +
+        '<a class="footer-support-button" href="https://ko-fi.com/feathermeals" target="_blank" rel="noopener"><svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9z"/><path d="M17 10h2a2.5 2.5 0 0 1 0 5h-2"/><path d="M8 3v3M12 3v3"/></svg><span>Support FeatherMeals on Ko-fi</span></a></div><div class="footer-bottom">' +
         '<p>&copy; 2026 FeatherMeals. All rights reserved.</p>' +
         '<p class="footer-legal"><a href="' + href("affiliate-disclosure.html") + '">Affiliate disclosure</a> · <a href="' + href("privacy.html") + '">Privacy</a></p>' +
         '</div></div></footer>';
