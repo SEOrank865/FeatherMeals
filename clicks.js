@@ -131,25 +131,31 @@
     document.addEventListener("change", onUse, true);
     document.addEventListener("click", onUse, true);
 
-    /* Count a signup when the page's own request to the signup sheet finishes without an error.
+    /* Count a signup only when Kit reports success.
        The wrapper returns the original promise and does not change the request. */
+    var KIT_LISTS = {
+        "https://app.kit.com/forms/10414357/subscriptions": "newsletter",
+        "https://app.kit.com/forms/10414362/subscriptions": "meal-plan-pdf"
+    };
+    window.addEventListener("fm-kit-signup-confirmed", function (event) {
+        if (event.detail === "newsletter" || event.detail === "meal-plan-pdf") send("signup", event.detail);
+    });
     if (window.fetch) {
         var originalFetch = window.fetch;
         window.fetch = function (input, init) {
             var result = originalFetch.apply(this, arguments);
             try {
                 var url = typeof input === "string" ? input : (input && input.url) || "";
-                if (url.indexOf("script.google.com/macros/") !== -1 && init && typeof init.body === "string") {
-                    var source = "";
-                    try { source = JSON.parse(init.body).source || ""; } catch (err) {}
-                    if (source) {
-                        result.then(function (response) {
-                            try {
-                                if (response && !response.ok && response.type !== "opaque") return;
-                                send("signup", source);
-                            } catch (err) {}
-                        }, function () {});
-                    }
+                if (Object.prototype.hasOwnProperty.call(KIT_LISTS, url) && init && String(init.method).toUpperCase() === "POST") {
+                    var source = KIT_LISTS[url];
+                    result.then(function (response) {
+                        try {
+                            if (!response || !response.ok) return;
+                            response.clone().json().then(function (data) {
+                                if (data && data.status === "success") send("signup", source);
+                            }, function () {});
+                        } catch (err) {}
+                    }, function () {});
                 }
             } catch (err) {}
             return result;

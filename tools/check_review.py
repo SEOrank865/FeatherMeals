@@ -76,12 +76,12 @@ with sync_playwright() as pw:
     assert not L('#emailPopup').is_visible()
     assert 'Coming soon' in L('footer').inner_text()
     for success in (False,True):
-        page.route('https://script.google.com/**',lambda r:r.fulfill(status=200,body='ok') if success else r.abort())
+        page.route('https://app.kit.com/**',lambda r:r.fulfill(status=200,json={'status':'success'},headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'accept','Access-Control-Allow-Methods':'POST'}) if success else r.abort())
         L('#updates-email').fill('test@example.invalid')
         L('#updates button').click()
         L('#updates [role=status]').filter(has_text='Signup sent' if success else 'Signup failed').wait_for()
         assert 'subscribed' not in L('#updates').inner_text()
-        page.unroute('https://script.google.com/**')
+        page.unroute('https://app.kit.com/**')
     assert not errors,errors
     print('Mixed forms, meal search, manual meals, share payloads, navigation and mobile layout passed')
     browser.close()

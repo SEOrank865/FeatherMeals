@@ -1,33 +1,18 @@
 /* Free pantry meal plan signup.
    A valid email unlocks the PDF download on this page.
-   The address is also saved to the same Google Sheet as the footer
-   email form, through the site owner's Google Apps Script endpoint,
-   with the source label "meal-plan-pdf". The PDF unlock does not
-   depend on that save succeeding. */
+   The address is also sent to our meal plan form at Kit, our email provider,
+   through the shared helper in site-chrome.js. Kit's confirmation email
+   also contains the download link. The PDF unlock does not
+   depend on that signup succeeding. */
 
 (function () {
     var PDF_HREF = (document.documentElement.dataset.siteRoot || "") + "downloads/feathermeals-pantry-meal-plan.pdf";
     var PDF_NAME = "feathermeals-pantry-meal-plan.pdf";
     var UNLOCK_KEY = "fm-pantry-meal-plan-unlocked";
 
-    /* Google Sheets endpoint, shared with the footer signup in site-chrome.js. */
-    var MEAL_PLAN_SHEET_ENDPOINT = "https://script.google.com/macros/s/AKfycbzTwkDEjoqkW6saX3hEQhJZ_29aBO70mNOs2-pGVHwV2G72Eh9Q00MR-7PAEWXwMPZ5/exec";
-
     function sendMealPlanSignup(email) {
-        /* Same request shape as the footer form: no-cors POST of JSON
-           {email, date, source}. A no-cors response is opaque, so the
-           page cannot confirm the row was written. Failures resolve
-           instead of rejecting so the download still unlocks. */
         try {
-            return fetch(MEAL_PLAN_SHEET_ENDPOINT, {
-                method: "POST",
-                mode: "no-cors",
-                body: JSON.stringify({
-                    email: email,
-                    date: new Date().toISOString(),
-                    source: "meal-plan-pdf"
-                })
-            }).then(function () {
+            return window.fmKitSignup("meal-plan-pdf", email).then(function () {
                 return { sent: true };
             }).catch(function () {
                 return { sent: false, reason: "request-failed" };
@@ -66,7 +51,7 @@
                     <span role="status"></span>
                 </form>
                 <div id="meal-plan-download" hidden>
-                    <p>The meal plan is ready to download on this page.</p>
+                    <p role="status">The meal plan is ready to download on this page.</p>
                     <a class="btn btn-primary" href="downloads/feathermeals-pantry-meal-plan.pdf" download="feathermeals-pantry-meal-plan.pdf">Download the meal plan PDF</a>
                 </div>`;
         document.body.append(offer);
@@ -104,8 +89,34 @@
             downloadLink.setAttribute("download", PDF_NAME);
         }
 
+        var messages = {
+            sent: "Check your inbox to confirm your email address. The download link is in the confirmation email. You can also download the meal plan on this page now.",
+            failed: "Signup failed. Please try again. You can still download the meal plan on this page."
+        };
+        var retry = document.createElement("button");
+        retry.type = "button";
+        retry.textContent = "Try signing up again";
+        retry.hidden = true;
+        retry.style.marginLeft = ".5rem";
+        panel.appendChild(retry);
+        retry.addEventListener("click", function () {
+            panel.hidden = true;
+            form.hidden = false;
+            status.textContent = "Signup failed. Please try again.";
+            form.querySelector("button").disabled = false;
+            emailInput.focus();
+        });
+        function setResult(result) {
+            if (!messages[result]) return;
+            panel.querySelector("p").textContent = messages[result];
+            retry.hidden = result !== "failed";
+            try { sessionStorage.setItem(UNLOCK_KEY + "-signup", result); } catch (err) {}
+        }
+        var sending = false;
+
         try {
             if (sessionStorage.getItem(UNLOCK_KEY) === "1") {
+                setResult(sessionStorage.getItem(UNLOCK_KEY + "-signup"));
                 showDownload(panel, form);
             }
         } catch (err) {
@@ -121,14 +132,19 @@
                 return;
             }
 
+            if (sending) return;
+            sending = true;
             var button = form.querySelector("button");
             button.disabled = true;
             status.textContent = "Checking the email address…";
 
-            /* Unlock the PDF whether or not the Sheet save succeeds. */
+            /* Unlock the PDF whether or not the Kit signup succeeds. */
             sendMealPlanSignup(email).catch(function () {
                 return { sent: false };
-            }).then(function () {
+            }).then(function (result) {
+                sending = false;
+                button.disabled = false;
+                setResult(result && result.sent ? "sent" : "failed");
                 try { sessionStorage.setItem(UNLOCK_KEY, "1"); } catch (err) {}
                 status.textContent = "";
                 showDownload(panel, form);
