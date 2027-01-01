@@ -608,6 +608,292 @@
     function visibleDay(day) {
         return view.value==="day" ? day : {...day,meals:day.meals.filter(m=>m.member===member)};
     }
+    function packageDirectory(index,addPackage) {
+        const root = el("details",{className:"package-directory"});
+        const search = el("input",{type:"search",maxlength:150,placeholder:"Brand, meal or UPC"});
+        const prefix = "package-"+index+"-";
+        search.id = prefix+"search";
+        const status = el("p",{role:"status","aria-live":"polite"});
+        const list = el("div",{className:"package-results"});
+        const button = (text,onclick) => el("button",{type:"button",className:"btn btn-small",text,onclick});
+        const offline = "The directory is unavailable. You can still enter a custom meal above.";
+        async function request(path, options) {
+            const response = await fetch("https://meals.feathermeals.com/meals" + path,{
+                ...options,referrerPolicy:"no-referrer",signal:AbortSignal.timeout(6000)
+            });
+            const data = await response.json();
+            if (!response.ok) {
+                if (response.status < 500 && data.error) throw Object.assign(new Error(data.error,{cause:"validation"}),{existing:data.existing,field:data.field});
+                throw new Error();
+            }
+            return data;
+        }
+        const message = err => err.cause === "validation" ? err.message : offline;
+        function result(meal) {
+            const title = meal.brand + " — " + meal.name;
+            const row = el("div",{className:"package-row"});
+            const report = button("Report",async () => {
+                if (!confirm("Report "+title+" for incorrect details or spam?")) return;
+                report.disabled = true;
+                try {
+                    await request("/"+meal.id+"/report",{method:"POST"});
+                    report.textContent = "Reported";
+                    status.textContent = "Thanks for reporting " + title + ".";
+                } catch (err) {
+                    report.disabled = false;
+                    status.textContent = message(err);
+                }
+            });
+            report.className = "package-report";
+            const add = button("Add to day",()=>addPackage(title,meal));
+            add.classList.add("btn-primary");
+            add.setAttribute("aria-describedby",prefix+"hint");
+            for (const control of [report,add]) control.setAttribute("aria-label",control.textContent+" · "+title);
+            const facts = [meal.type,meal.calories && meal.calories+" cal",meal.grams && meal.grams+" g",
+                meal.water_ml && meal.water_ml+" ml water",
+                meal.servings && meal.servings+(meal.servings===1?" serving":" servings"),
+                meal.protein && meal.protein+" g protein"].filter(Boolean);
+            const actions = el("div",{className:"package-actions"});
+            actions.append(report,add);
+            row.append(el("span",{className:"package-brand",text:meal.brand}),
+                el("strong",{text:meal.name}),el("div",{className:"package-facts"},facts.map(text=>el("span",{text}))),actions);
+            if (meal.gtin) row.querySelector(".package-brand").append(el("span",{
+                text:" · UPC ✓",title:meal.gtin,"aria-label":"Barcode "+meal.gtin
+            }));
+            return row;
+        }
+        const knownBrands = new Map();
+        let timer, revision = 0;
+        function lookup(published=null) {
+            clearTimeout(timer);
+            const current = ++revision;
+            list.replaceChildren();
+            status.className = "";
+            status.textContent = published ? "Published. Refreshing meals…" : "Searching…";
+            timer = setTimeout(async () => {
+                if (!root.isConnected || !root.open) return;
+                try {
+                    let rows = await request("?q="+encodeURIComponent(search.value.trim()));
+                    if (current !== revision) return;
+                    if (published) rows = [published,...rows.filter(item=>item.id!==published.id)];
+                    for (const row of rows) knownBrands.set(row.brand.toLowerCase(),row.brand);
+                    const query = search.value.trim();
+                    const success = "Published! Your meal is now in the list.";
+                    status.textContent = published ? success : rows.length ?
+                        rows.length+(rows.length===1?" meal":" meals") :
+                        query ? "No matches for ‘"+query+"’. Try a brand name, or add it below." :
+                            "No meals yet. Be the first to add one.";
+                    let shown = 0;
+                    const more = button("Show more",()=>showBatch(true));
+                    function showBatch(focus) {
+                        const cards = rows.slice(shown,shown+6).map(result);
+                        shown += cards.length;
+                        more.remove();
+                        list.append(...cards);
+                        if (shown < rows.length) list.append(more);
+                        if (focus) cards[0].querySelector(".btn-primary").focus();
+                    }
+                    showBatch(false);
+                    if (published) list.firstElementChild.classList.add("package-new");
+                } catch (err) {
+                    if (current !== revision) return;
+                    status.className = "package-notice";
+                    status.textContent = (published ? "Published! Your meal is now in the list. " : "")+message(err);
+                    if (published) list.replaceChildren(result(published));
+                }
+            },published ? 0 : 300);
+        }
+        search.oninput = () => lookup();
+        root.ontoggle = () => { if (root.open) lookup(); };
+        const contribute = el("div",{id:prefix+"entry",hidden:"",className:"package-entry"});
+        const toggle = button("Can't find it? Add a meal",()=>{
+            contribute.hidden = !contribute.hidden;
+            toggle.textContent = contribute.hidden ? "Can't find it? Add a meal" : "Close";
+            toggle.setAttribute("aria-expanded",String(!contribute.hidden));
+            resetPreview();
+            if (contribute.hidden) return;
+            const query = search.value.trim();
+            if (query && !barcode.value && !brand.value && !mealName.value) {
+                if (MealBarcode.normalize(query).gtin) barcode.value = query;
+                else if (knownBrands.has(query.toLowerCase())) brand.value = knownBrands.get(query.toLowerCase());
+                else mealName.value = query.slice(0,95);
+            }
+            (Array.from(form.elements).find(field=>field.required && !field.value) || barcode).focus();
+            preview();
+        });
+        toggle.setAttribute("aria-controls",contribute.id);
+        toggle.setAttribute("aria-expanded","false");
+        const form = el("form",{className:"package-form",novalidate:""});
+        const number = (min,max,step=1) => ({type:"number",min,max,step});
+        const types = ["Breakfast","Lunch","Dinner","Snack","Dessert","Other"];
+        const inputs = [
+            ["gtin","UPC / barcode (optional)",{type:"text",inputmode:"numeric",maxlength:48}],
+            ["brand","Brand",{maxlength:50}],["name","Meal name",{maxlength:95}],
+            ["type","Meal type"],["servings","Servings",number(0.25,20,"any")],
+            ["calories","Calories",number(1,10000),"cal"],
+            ["protein","Protein (optional)",number(0,500,"any"),"g"],
+            ["grams","Package weight",number(1,2000,"any"),"g"],
+            ["water_ml","Water",number(0,5000),"ml"],
+        ];
+        const checks = [];
+        for (const [name,label,attrs,unit] of inputs) {
+            const id = prefix+name;
+            const control = name === "type" ? el("select",{name},types.map(text=>el("option",{text}))) :
+                el("input",{name,required:name==="protein" || name==="gtin"?null:"",...attrs});
+            control.id = id;
+            const error = el("small",{id:id+"-error",className:"package-error"});
+            control.setAttribute("aria-describedby",error.id);
+            const wrap = el("div",{className:"package-control"},[control]);
+            if (unit) {
+                wrap.append(el("span",{id:id+"-unit",text:unit}));
+                control.setAttribute("aria-describedby",id+"-unit "+error.id);
+            }
+            if (name==="gtin") {
+                wrap.append(el("small",{id:id+"-hint",text:"The number under the barcode on the package"}));
+                control.setAttribute("aria-describedby",id+"-hint "+error.id);
+                error.setAttribute("aria-live","polite");
+            }
+            form.append(el("div",{className:name==="gtin"?"package-wide":""},
+                [el("label",{for:id,text:label}),wrap,error]));
+            function validate() {
+                let problem = control.validationMessage;
+                if (control.required && !control.value.trim() && !control.validity.badInput) {
+                    problem = {
+                        brand:"Enter the brand.", name:"Enter the meal name.",
+                        servings:"Enter the number of servings in the package.",
+                        calories:"Enter calories for the whole package.",
+                        grams:"Enter the package weight in grams.",
+                        water_ml:"Enter water in ml, or 0 if none is needed.",
+                    }[name];
+                }
+                if (name==="gtin") {
+                    const code = MealBarcode.normalize(control.value);
+                    problem = code.error || "";
+                }
+                if (!problem && name==="protein" && form.elements.grams.value &&
+                        control.valueAsNumber > form.elements.grams.valueAsNumber)
+                    problem = "Protein cannot exceed package weight.";
+                error.textContent = problem;
+                control.setAttribute("aria-invalid",String(!!problem));
+                return problem ? control : null;
+            }
+            control.oninput = () => { if (name==="gtin" || error.textContent) validate(); };
+            checks.push(validate);
+        }
+        const submit = el("button",{text:"Publish meal",className:"btn btn-primary btn-small"});
+        const feedback = el("div",{role:"status"});
+        const barcode = form.elements.namedItem("gtin");
+        const brand = form.elements.namedItem("brand");
+        const mealName = form.elements.namedItem("name");
+        const notice = el("div",{className:"package-wide package-preview","aria-live":"polite"});
+        form.firstElementChild.after(notice);
+        let generation = 0, pending, lastCheck = "", publishing = false;
+        function resetPreview() {
+            ++generation;
+            clearTimeout(pending);
+            lastCheck = "";
+            notice.replaceChildren();
+            submit.disabled = publishing;
+        }
+        async function preview() {
+            clearTimeout(pending);
+            if (contribute.hidden || publishing) return;
+            const params = new URLSearchParams();
+            if (MealBarcode.normalize(barcode.value).gtin)
+                params.set("gtin",barcode.value.replace(/[ -]/g,""));
+            if (brand.value.trim() && mealName.value.trim()) {
+                params.set("brand",brand.value.trim());
+                params.set("name",mealName.value.trim());
+            }
+            const key = params.toString();
+            if (!key || key===lastCheck) return;
+            lastCheck = key;
+            const current = ++generation;
+            try {
+                const {existing,suggestions} = await request("/check?"+key);
+                if (current!==generation || !root.isConnected) return;
+                if (existing) {
+                    const close = button("Close form",()=>{toggle.click();toggle.focus();});
+                    close.className = "package-report";
+                    notice.append(el("strong",{text:"This product is already listed"}),result(existing),close);
+                    submit.disabled = true;
+                } else if (suggestions?.length) {
+                    notice.append(el("strong",{text:"Is it one of these?"}),...suggestions.slice(0,3).map(result));
+                }
+            } catch {
+                // An offline preview must not prevent the authoritative submit check.
+                if (current===generation) lastCheck = "";
+            }
+        }
+        for (const input of [barcode,brand,mealName]) {
+            input.addEventListener("input",()=>{
+                resetPreview();
+                if (barcode.value || input===barcode) pending = setTimeout(preview,400);
+            });
+            input.addEventListener("blur",preview);
+        }
+        form.prepend(feedback);
+        form.append(submit);
+        form.onsubmit = async e => {
+            e.preventDefault();
+            if (submit.disabled) return;
+            feedback.textContent = "";
+            const invalid = checks.map(check=>check()).find(Boolean);
+            if (invalid) { invalid.focus(); return; }
+            const data = Object.fromEntries(new FormData(form));
+            for (const input of form.querySelectorAll('input[type="number"]'))
+                data[input.name] = input.value === "" ? null : input.valueAsNumber;
+            publishing = true;
+            resetPreview();
+            feedback.textContent = "Saving…";
+            try {
+                const meal = await request("",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});
+                form.reset();
+                contribute.hidden = true;
+                toggle.setAttribute("aria-expanded","false");
+                toggle.textContent = "Can't find it? Add a meal";
+                search.value = meal.name;
+                search.focus();
+                feedback.textContent = "";
+                lookup(meal);
+            } catch (err) {
+                if (err.existing) {
+                    ++revision;
+                    clearTimeout(timer);
+                    feedback.textContent = "";
+                    search.value = err.existing.gtin;
+                    status.className = "";
+                    status.textContent = err.message;
+                    const card = result(err.existing);
+                    list.replaceChildren(card);
+                    card.classList.add("package-new");
+                    card.querySelector(".btn-primary").focus();
+                    return;
+                }
+                if (err.field==="gtin") {
+                    feedback.textContent = "";
+                    form.elements.gtin.setAttribute("aria-invalid","true");
+                    document.getElementById(prefix+"gtin-error").textContent = err.message;
+                    form.elements.gtin.focus();
+                    return;
+                }
+                feedback.textContent = message(err);
+                feedback.setAttribute("tabindex","-1");
+                feedback.focus();
+            }
+            finally { publishing = false; submit.disabled = false; }
+        };
+        contribute.append(el("h4",{text:"Add a meal"}),
+            el("p",{text:"Enter totals for the whole package (if the label lists 2 servings, double the per-serving numbers)."}),
+            el("p",{text:"Entries are public right away, so please skip personal details."}),form);
+        root.append(el("summary",{text:"Find a prepackaged meal"}),el("p",{text:
+            "Search store-bought meals other hikers have added. Double-check the numbers against your package."}),
+            el("label",{for:search.id,text:"Search by brand, meal name or UPC"}),el("div",{className:"package-search"},[search]),
+            el("small",{id:prefix+"hint",text:"Add to day counts the whole pouch for the selected hiker."}),
+            status,list,toggle,contribute);
+        return root;
+    }
+
     function renderDays() {
         activePicker?.close();
         if (!daysEl) return;
@@ -801,6 +1087,13 @@
             };
             card.append(el("details",{},[el("summary",{text:"Enter a custom meal"}),manual,
                 el("small",{text:"Use your label for one serving. Weight totals exclude meals without a weight."})]));
+            card.append(packageDirectory(index,(name,meal) => {
+                source.meals.push({member:+owner.value,ref:"manual",name,kcal:meal.calories,
+                    grams:meal.grams,servings:1,href:""});
+                savePlan();
+                render();
+                document.querySelectorAll(".package-directory > summary")[index]?.focus();
+            }));
 
             const balanceState = dayBalance(day.meals.length, need, eaten, carried, gap);
             card.appendChild(el("p", { className: balanceState.className, id: "day-" + index + "-balance", text: balanceState.text }));
