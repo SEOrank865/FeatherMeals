@@ -1,0 +1,13 @@
+name = "feathermeals-clicks"
+main = "worker.js"
+compatibility_date = "2026-09-01"
+account_id = "b03d24af99235f5bfe0e6d94f30eda05"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "feathermeals-clicks"
+database_id = "1c00c7e1-99a1-4fca-b663-5803dfafb38f"
+
+[[routes]]
+pattern = "clicks.feathermeals.com"
+custom_domain = true

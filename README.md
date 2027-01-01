@@ -16,6 +16,8 @@ Live site: https://feathermeals.com/
 
 We use Cloudflare Web Analytics, a privacy-focused service, to understand how people use our site. It does not use cookies and does not track visitors across sites. We see only aggregate visit data, such as pages viewed, referrers, countries, and device or browser type. See the [privacy policy](privacy.html) for details.
 
+We also count clicks on links and buttons in aggregate, without cookies or any information about who clicked. The counter is the Worker in `workers/clicks/`, and `clicks.js` sends the counts.
+
 The beacon is included before `</body>` on every public HTML page. `tools/build_guide.py`, `tools/build_recipes.py`, and `tools/patch_site.py` include it when they write pages. Files in `drafts/` are left out.
 
 ## Run it locally
