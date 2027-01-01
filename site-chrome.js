@@ -149,7 +149,7 @@
         '<p><strong>FeatherMeals is free to use.</strong> If our recipes or planning tools helped your trip, a donation helps support our work and keep the site going.</p>' +
         '<a class="footer-support-button" href="https://ko-fi.com/feathermeals" target="_blank" rel="noopener"><svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9z"/><path d="M17 10h2a2.5 2.5 0 0 1 0 5h-2"/><path d="M8 3v3M12 3v3"/></svg><span>Support FeatherMeals on Ko-fi</span></a></div><div class="footer-bottom">' +
         '<p>&copy; 2026 FeatherMeals. All rights reserved.</p>' +
-        '<p class="footer-legal"><a href="' + href("affiliate-disclosure.html") + '">Affiliate disclosure</a> · <a href="' + href("privacy.html") + '">Privacy</a></p>' +
+        '<p class="footer-legal"><a href="' + href("affiliate-disclosure.html") + '">Affiliate disclosure</a> · <a href="' + href("privacy.html") + '">Privacy</a> · <a href="mailto:hello@feathermeals.com">Contact</a></p>' +
         '</div></div></footer>';
 
     if (!window.__fmChromeHeader) {
