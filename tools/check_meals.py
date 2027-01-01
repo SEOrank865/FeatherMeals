@@ -38,20 +38,26 @@ with sync_playwright() as pw:
             assert panel.evaluate('p=>p.scrollWidth <= p.clientWidth+1'), width
         assert not calls
         panel.locator('summary').first.click()
-        panel.get_by_text('No matches.',exact=False).wait_for()
-        panel.locator('summary').last.click()
+        panel.get_by_text('No matches yet.',exact=False).wait_for()
+        panel.get_by_text("Can't find it? Add a meal").click()
+        panel.get_by_text('Publish meal').click()
+        assert panel.locator('[aria-invalid=true]').count() >= 6
         fits()
         for key,value in dict(brand='Sample', name='Pasta', calories=800, grams=160,
                               servings=2,water_ml=350,source_url='https://example.org/pasta').items():
             panel.locator('[name='+key+']').fill(str(value))
         panel.get_by_text('Publish meal').click()
-        panel.get_by_text('Published.',exact=False).wait_for()
+        panel.get_by_text('Published successfully.',exact=False).wait_for()
         assert meals[0]['protein'] is None
         search = panel.locator('input[type=search]')
         search.fill('sample')
-        panel.get_by_text('Showing 1',exact=False).wait_for()
+        panel.get_by_text('1 meal',exact=False).wait_for()
         assert calls[-1].endswith('?q=sample')
         fits()
+        page.once('dialog',lambda dialog:dialog.dismiss())
+        panel.get_by_text('Report',exact=True).click()
+        assert not calls[-1].endswith('/report')
+        page.once('dialog',lambda dialog:dialog.accept())
         panel.get_by_text('Report',exact=True).click()
         panel.get_by_text('Reported',exact=True).wait_for()
         assert calls[-1].endswith('/1/report')
@@ -59,7 +65,7 @@ with sync_playwright() as pw:
         panel.get_by_text('directory is unavailable',exact=False).wait_for()
         fits()
         search.fill('Pasta')
-        panel.get_by_text('Add package',exact=True).click()
+        panel.get_by_text('Add to day',exact=True).click()
         assert 'Sample' in page.locator('#days').inner_text()
         assert '800' in page.locator('.meal-stats').first.inner_text()
         fits()

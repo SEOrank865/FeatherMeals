@@ -692,10 +692,46 @@
 }
 
 .package-directory {min-width:0;overflow-wrap:anywhere;margin-block:.75rem}
-.package-directory summary {cursor:pointer;font-weight:600}
-.package-directory input,.package-directory select {width:100%;min-width:0;max-width:100%}
-.package-directory .manual-meal label {flex-basis:13rem}
-.package-directory [role=status] {flex-basis:100%;font-size:.94rem}
-.package-row {border-top:1px solid currentColor;padding-block:.75rem}
-.package-row a {display:block;margin-bottom:.5rem}
-.package-row button {margin:0 .5rem .5rem 0}
+.package-directory p,.package-directory small,.package-brand {color:var(--text-light)}
+.package-directory label {display:block;margin:16px 0 5px;font-weight:600;color:var(--pine)}
+.package-directory :is(input,select) {display:block;width:100%;min-width:0;max-width:100%;min-height:46px;margin:0;border:1px solid #748778;border-radius:9px;padding:.6rem;font:1rem var(--font-body);background:white;color:var(--text-dark)}
+.package-search,.package-control {position:relative}
+.package-search input[type=search] {padding-left:2.6rem}
+.package-search::before,.package-search::after {content:"";position:absolute;pointer-events:none;color:var(--pine)}
+.package-search::before {left:14px;top:13px;width:12px;height:12px;border:2px solid;border-radius:50%}
+.package-search::after {left:26px;top:29px;width:9px;height:2px;background:currentColor;transform:rotate(45deg)}
+.package-directory small {display:block;margin-top:5px}
+.package-directory [role=status] {font-size:.9rem;margin:12px 0 8px;color:var(--text-light)}
+.package-notice,.package-entry {background:var(--sage);padding:16px;border-radius:12px}
+.package-results {display:grid;gap:8px;max-height:420px;overflow:auto;grid-template-columns:minmax(0,1fr)}
+.package-results:not(:empty) {margin-bottom:16px}
+.package-row {padding:14px;background:#fafcf9;border:1px solid var(--line);border-radius:12px}
+.package-brand {display:block;font-size:.76rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase}
+.package-row strong {display:block;font-size:1.12rem;color:var(--pine)}
+.package-facts,.package-actions {display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px}
+.package-facts span {font-size:.84rem;padding:3px 9px;border-radius:20px;color:var(--pine);background:#e5efe6}
+.package-actions a,.package-actions .package-report {display:inline-flex;align-items:center;min-height:44px;font:600 .875rem var(--font-body);background:none;border:none;color:var(--pine);text-decoration:none;cursor:pointer}
+.package-actions .package-report {margin-left:auto;color:var(--text-light);padding:0 10px}
+.package-actions :is(a,.package-report):hover {text-decoration:underline}
+.package-entry {margin-top:16px}
+.package-entry p {font-size:.94rem;margin:.25rem 0}
+.package-form {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+.package-form label {margin:0 0 5px}
+.package-control input[type=number] {padding-right:3rem}
+.package-control span {position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--text-light);pointer-events:none}
+.package-wide,.package-form button,.package-form [role=status] {grid-column:1/-1}
+.package-form button {justify-self:end}
+.package-form :is(.package-error,[role=status]) {color:#872b18}
+.package-form :empty:is(small,[role=status]) {display:none}
+.package-form [aria-invalid=true] {border-color:#872b18}
+.package-new {animation:package-highlight 3s ease-out}
+@keyframes package-highlight {from {background:#daefdb;border-color:var(--pine)}}
+@media (max-width:640px) {
+ .planner-page #days article:has(.package-directory[open]) {border-left:1px solid var(--line);padding-inline:12px}
+ .package-results {max-height:60vh}
+ .package-actions .btn,.package-directory>.btn,.package-form button {width:100%}
+ .package-actions .btn {order:-1}
+ .package-form {grid-template-columns:minmax(0,1fr)}
+ .package-entry {padding:12px}
+}
+.package-actions a::after {content:"";width:14px;height:14px;margin-left:4px;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 13L13 3M4 3H13V12' fill='none' stroke='%23245641' stroke-width='2'/%3E%3C/svg%3E")}

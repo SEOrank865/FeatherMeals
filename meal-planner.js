@@ -608,11 +608,13 @@
     function visibleDay(day) {
         return view.value==="day" ? day : {...day,meals:day.meals.filter(m=>m.member===member)};
     }
-    function packageDirectory(addPackage) {
+    function packageDirectory(index,addPackage) {
         const root = el("details",{className:"package-directory"});
         const search = el("input",{type:"search",maxlength:150,placeholder:"Try Mountain House or pasta"});
-        const status = el("p",{role:"status"});
-        const list = el("div");
+        const prefix = "package-"+index+"-";
+        search.id = prefix+"search";
+        const status = el("p",{role:"status","aria-live":"polite"});
+        const list = el("div",{className:"package-results"});
         const button = (text,onclick) => el("button",{type:"button",className:"btn btn-small",text,onclick});
         const offline = "The directory is unavailable. You can still enter a custom meal above.";
         async function request(path, options) {
@@ -631,6 +633,7 @@
             const title = meal.brand + " — " + meal.name;
             const row = el("div",{className:"package-row"});
             const report = button("Report",async () => {
+                if (!confirm("Report "+title+" for incorrect details or spam?")) return;
                 report.disabled = true;
                 try {
                     await request("/"+meal.id+"/report",{method:"POST"});
@@ -641,62 +644,109 @@
                     status.textContent = message(err);
                 }
             });
-            const add = button("Add package",()=>addPackage(title,meal));
+            report.className = "package-report";
+            const add = button("Add to day",()=>addPackage(title,meal));
+            add.classList.add("btn-primary");
+            add.setAttribute("aria-describedby",prefix+"hint");
             for (const control of [report,add]) control.setAttribute("aria-label",control.textContent+" · "+title);
-            row.append(el("strong",{text:title}),el("p",{text:
-                meal.type+" · "+meal.servings+" serving(s) per package · "+meal.calories+
-                " cal · "+meal.grams+" g · "+meal.water_ml+" ml water"+
-                (meal.protein == null ? "" : " · "+meal.protein+" g protein")}));
-            if (/^https:\/\//i.test(meal.source_url)) row.append(el("a",{
+            const facts = [meal.type,meal.calories+" cal",meal.grams+" g",meal.water_ml+" ml water",
+                meal.servings+(meal.servings===1?" serving":" servings")];
+            if (meal.protein != null) facts.push(meal.protein+" g protein");
+            const actions = el("div",{className:"package-actions"});
+            if (/^https:\/\//i.test(meal.source_url)) actions.append(el("a",{
                 href:meal.source_url,target:"_blank",rel:"noopener noreferrer nofollow ugc",
-                text:"Source · "+new URL(meal.source_url).hostname
+                text:"Product page",title:new URL(meal.source_url).hostname
             }));
-            row.append(add,report);
+            actions.append(report,add);
+            row.append(el("span",{className:"package-brand",text:meal.brand}),
+                el("strong",{text:meal.name}),el("div",{className:"package-facts"},facts.map(text=>el("span",{text}))),actions);
             return row;
         }
         let timer, revision = 0;
-        function lookup() {
+        function lookup(published=null) {
             clearTimeout(timer);
             const current = ++revision;
             list.replaceChildren();
-            status.textContent = "Looking up meals…";
+            status.className = "";
+            status.textContent = published ? "Published. Refreshing meals…" : "Searching…";
             timer = setTimeout(async () => {
                 if (!root.isConnected || !root.open) return;
                 try {
-                    const rows = await request("?q="+encodeURIComponent(search.value.trim()));
+                    let rows = await request("?q="+encodeURIComponent(search.value.trim()));
                     if (current !== revision) return;
+                    if (published) rows = [published,...rows.filter(item=>item.id!==published.id)];
                     list.replaceChildren(...rows.map(result));
-                    status.textContent = rows.length ? "Showing "+rows.length+" result(s)." : "No matches. Add a meal below.";
+                    status.textContent = (published ? "Published successfully. " : "") +
+                        (rows.length ? rows.length+(rows.length===1?" meal":" meals") : "No matches yet.");
+                    if (published) list.firstElementChild.classList.add("package-new");
+                    list.scrollTop = 0;
                 } catch (err) {
-                    if (current === revision) status.textContent = message(err);
+                    if (current !== revision) return;
+                    status.className = "package-notice";
+                    status.textContent = (published ? "Published successfully. " : "")+message(err);
+                    if (published) list.replaceChildren(result(published));
                 }
-            },300);
+            },published ? 0 : 300);
         }
-        search.oninput = lookup;
+        search.oninput = () => lookup();
         root.ontoggle = () => { if (root.open) lookup(); };
-        const contribute = el("details");
-        const form = el("form",{className:"manual-meal"});
+        const contribute = el("div",{id:prefix+"entry",hidden:"",className:"package-entry"});
+        const toggle = button("Can't find it? Add a meal",()=>{
+            contribute.hidden = !contribute.hidden;
+            toggle.setAttribute("aria-expanded",String(!contribute.hidden));
+            if (!contribute.hidden) form.elements.namedItem("brand").focus();
+        });
+        toggle.setAttribute("aria-controls",contribute.id);
+        toggle.setAttribute("aria-expanded","false");
+        const form = el("form",{className:"package-form",novalidate:""});
         const number = (min,max,step=1) => ({type:"number",min,max,step});
         const types = ["Breakfast","Lunch","Dinner","Snack","Dessert","Other"];
         const inputs = [
             ["brand","Brand",{maxlength:50}],["name","Meal name",{maxlength:95}],
-            ["type","Meal type"],["calories","Calories",number(1,10000)],
-            ["grams","Package weight (g)",number(1,2000,"any")],
-            ["water_ml","Water (ml)",number(0,5000)],
-            ["servings","Servings",number(0.25,20,"any")],
-            ["protein","Protein (g, optional)",number(0,500,"any")],
-            ["source_url","Product URL (https)",{type:"url",maxlength:500}]
+            ["type","Meal type"],["servings","Servings",number(0.25,20,"any")],
+            ["calories","Calories",number(1,10000),"cal"],
+            ["protein","Protein (optional)",number(0,500,"any"),"g"],
+            ["grams","Package weight",number(1,2000,"any"),"g"],
+            ["water_ml","Water",number(0,5000),"ml"],
+            ["source_url","Product link",{type:"url",maxlength:500,placeholder:"https://…"}]
         ];
-        for (const [name,label,attrs] of inputs) {
+        const checks = [];
+        for (const [name,label,attrs,unit] of inputs) {
+            const id = prefix+name;
             const control = name === "type" ? el("select",{name},types.map(text=>el("option",{text}))) :
                 el("input",{name,required:name==="protein"?null:"",...attrs});
-            form.append(field(label,control));
+            control.id = id;
+            const error = el("small",{id:id+"-error",className:"package-error"});
+            control.setAttribute("aria-describedby",error.id);
+            const wrap = el("div",{className:"package-control"},[control]);
+            if (unit) {
+                wrap.append(el("span",{id:id+"-unit",text:unit}));
+                control.setAttribute("aria-describedby",id+"-unit "+error.id);
+            }
+            form.append(el("div",{className:name==="source_url"?"package-wide":""},
+                [el("label",{for:id,text:label}),wrap,error]));
+            function validate() {
+                let problem = control.validationMessage;
+                if (!problem && control.required && !control.value.trim()) problem = "Please enter "+label.toLowerCase()+".";
+                if (!problem && name==="source_url" && !/^https:\/\/[a-z0-9.-]+\.[a-z]{2,}(?:\/[^\s?#\\]*)?$/i.test(control.value))
+                    problem = "Use a direct https:// link without tracking codes.";
+                if (!problem && name==="protein" && form.elements.grams.value &&
+                        control.valueAsNumber > form.elements.grams.valueAsNumber)
+                    problem = "Protein cannot exceed package weight.";
+                error.textContent = problem;
+                control.setAttribute("aria-invalid",String(!!problem));
+                return problem ? control : null;
+            }
+            control.oninput = () => { if (error.textContent) validate(); };
+            checks.push(validate);
         }
         const submit = el("button",{text:"Publish meal",className:"btn btn-primary btn-small"});
         const feedback = el("div",{role:"status"});
         form.append(submit,feedback);
         form.onsubmit = async e => {
             e.preventDefault();
+            const invalid = checks.map(check=>check()).find(Boolean);
+            if (invalid) { invalid.focus(); return; }
             const data = Object.fromEntries(new FormData(form));
             for (const input of form.querySelectorAll('input[type="number"]'))
                 data[input.name] = input.value === "" ? null : input.valueAsNumber;
@@ -704,22 +754,24 @@
             feedback.textContent = "Saving…";
             try {
                 const meal = await request("",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});
-                ++revision;
                 form.reset();
-                contribute.open = false;
+                contribute.hidden = true;
+                toggle.setAttribute("aria-expanded","false");
                 search.value = meal.name;
                 search.focus();
-                list.replaceChildren(result(meal));
-                status.textContent = "Published. Add the package to your day when ready.";
                 feedback.textContent = "";
+                lookup(meal);
             } catch (err) { feedback.textContent = message(err); }
             finally { submit.disabled = false; }
         };
-        contribute.append(el("summary",{text:"Add a meal"}),el("p",{text:
-            "Use totals for the whole package. If the label lists two servings, double the per-serving calories and protein. Link directly to the product without tracking codes. Entries go public right away. Leave out personal details."}),form);
+        contribute.append(el("h4",{text:"Add a meal"}),
+            el("p",{text:"Enter totals for the whole package (if the label lists 2 servings, double the per-serving numbers)."}),
+            el("p",{text:"Entries are public right away, so please skip personal details."}),form);
         root.append(el("summary",{text:"Find a prepackaged meal"}),el("p",{text:
-            "Check these community entries against your label. Add package counts the whole pouch for the selected hiker."}),
-            field("Search by brand or meal",search),status,list,contribute);
+            "Search store-bought meals other hikers have added. Double-check the numbers against your package."}),
+            el("label",{for:search.id,text:"Search by brand or meal"}),el("div",{className:"package-search"},[search]),
+            el("small",{id:prefix+"hint",text:"Add to day counts the whole pouch for the selected hiker."}),
+            status,list,toggle,contribute);
         return root;
     }
 
@@ -916,7 +968,7 @@
             };
             card.append(el("details",{},[el("summary",{text:"Enter a custom meal"}),manual,
                 el("small",{text:"Use your label for one serving. Weight totals exclude meals without a weight."})]));
-            card.append(packageDirectory((name,meal) => {
+            card.append(packageDirectory(index,(name,meal) => {
                 source.meals.push({member:+owner.value,ref:"manual",name,kcal:meal.calories,
                     grams:meal.grams,servings:1,href:""});
                 savePlan();
