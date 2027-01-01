@@ -23,7 +23,7 @@ function corsHeaders(request) {
   const headers = { "Vary": "Origin" };
   if (origin === CORS_ORIGIN) {
     headers["Access-Control-Allow-Origin"] = CORS_ORIGIN;
-    headers["Access-Control-Allow-Methods"] = "POST, OPTIONS";
+    headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS";
     headers["Access-Control-Allow-Headers"] = "Content-Type";
     headers["Access-Control-Max-Age"] = "86400";
   } else if (origin) {
@@ -31,7 +31,7 @@ function corsHeaders(request) {
       const u = new URL(origin);
       if (LOCAL_HOSTS.has(u.hostname)) {
         headers["Access-Control-Allow-Origin"] = origin;
-        headers["Access-Control-Allow-Methods"] = "POST, OPTIONS";
+        headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS";
         headers["Access-Control-Allow-Headers"] = "Content-Type";
       }
     } catch {}
@@ -100,10 +100,50 @@ function table(title, rows) {
   return "<h2>" + escapeHtml(title) + "</h2><table><thead><tr><th>Event</th><th>Label</th><th>Count</th></tr></thead><tbody>" + body + "</tbody></table>";
 }
 
+const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+function validDay(value) {
+  if (!DAY_RE.test(value)) return false;
+  const d = new Date(value + "T00:00:00Z");
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === value;
+}
+
+async function dailyRows(env, from, to) {
+  const where = [];
+  const binds = [];
+  if (from) { where.push("day >= ?"); binds.push(from); }
+  if (to) { where.push("day <= ?"); binds.push(to); }
+  const sql = "SELECT day, event, label, count FROM clicks" + (where.length ? " WHERE " + where.join(" AND ") : "") + " ORDER BY day, event, label";
+  const stmt = binds.length ? env.DB.prepare(sql).bind(...binds) : env.DB.prepare(sql);
+  const { results } = await stmt.all();
+  return (results || []).map((r) => ({ day: r.day, event: r.event, label: r.label, count: Number(r.count) }));
+}
+
 async function stats(request, env, url) {
+  const cors = corsHeaders(request);
   const key = url.searchParams.get("key") || "";
   if (!env.STATS_KEY || !safeEqual(key, env.STATS_KEY)) {
-    return new Response("Not found", { status: 404, headers: { "Cache-Control": "no-store" } });
+    return new Response("Not found", { status: 404, headers: { ...cors, "Cache-Control": "no-store" } });
+  }
+  const from = url.searchParams.get("from");
+  const to = url.searchParams.get("to");
+  if ((from !== null && !validDay(from)) || (to !== null && !validDay(to)) || (from && to && from > to)) {
+    return new Response(JSON.stringify({ error: "Use from and to as YYYY-MM-DD, with from on or before to." }), {
+      status: 400,
+      headers: { ...cors, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
+    });
+  }
+  if (from !== null || to !== null || url.searchParams.get("daily") === "1") {
+    const rows = await dailyRows(env, from, to);
+    return new Response(JSON.stringify({
+      generated_at: new Date().toISOString(),
+      timezone: "UTC",
+      from: from,
+      to: to,
+      rows,
+    }, null, 2), {
+      headers: { ...cors, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex" },
+    });
   }
   const data = {
     generated_at: new Date().toISOString(),
@@ -115,7 +155,7 @@ async function stats(request, env, url) {
   const wantsJson = url.searchParams.get("format") === "json" || (request.headers.get("Accept") || "").includes("application/json");
   if (wantsJson) {
     return new Response(JSON.stringify(data, null, 2), {
-      headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex" },
+      headers: { ...cors, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex" },
     });
   }
   const html = "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"robots\" content=\"noindex\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>FeatherMeals click counts</title><style>body{font-family:system-ui,sans-serif;margin:2rem;color:#222}table{border-collapse:collapse;margin-bottom:1.5rem}th,td{border:1px solid #ccc;padding:.35rem .6rem;text-align:left}td:last-child,th:last-child{text-align:right}</style></head><body><h1>FeatherMeals click counts</h1><p>Aggregate counts only. Days are UTC. Generated " + escapeHtml(data.generated_at) + ".</p>"
@@ -123,12 +163,15 @@ async function stats(request, env, url) {
     + table("Last 30 days", data.last_30_days)
     + table("All time", data.all_time)
     + "</body></html>";
-  return new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex" } });
+  return new Response(html, { headers: { ...cors, "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex" } });
 }
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === "/stats" && request.method === "OPTIONS") {
+      return new Response(null, { status: 204, headers: corsHeaders(request) });
+    }
     if (url.pathname === "/stats" && request.method === "GET") return stats(request, env, url);
 
     if (url.pathname === "/hit" && request.method === "OPTIONS") {

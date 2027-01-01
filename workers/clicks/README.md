@@ -51,3 +51,12 @@ npx wrangler secret put STATS_KEY
 ```
 
 The custom domain `clicks.feathermeals.com` stays attached to the Worker across redeploys.
+
+
+## Dashboard
+
+GET /stats?format=json&daily=1&key=<secret> returns every daily row as day, event, label, and count.
+Add from=YYYY-MM-DD and to=YYYY-MM-DD to limit the range. The hidden dashboard page uses this.
+Stats responses allow CORS from https://feathermeals.com, and from localhost for testing. A wrong key still returns 404.
+
+Page views from Cloudflare Web Analytics are not included. Creating an API token needs Account API Tokens Write, which this connection does not have.
