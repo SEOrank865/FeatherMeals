@@ -75,7 +75,7 @@ with sync_playwright() as pw:
     go('index')
     assert not L('#emailPopup').is_visible()
     assert L('footer a[href="https://ko-fi.com/feathermeals"]').inner_text()=='Support FeatherMeals on Ko-fi'
-    assert L('footer .footer-support p').inner_text()=='FeatherMeals is free to use. If our recipes helped your trip, a donation helps support our work and keep the site going.'
+    assert L('footer .footer-support p').inner_text()=='FeatherMeals is free to use. If our recipes or planning tools helped your trip, a donation helps support our work and keep the site going.'
     assert L('footer .footer-support a').get_attribute('target')=='_blank'
     assert L('footer .footer-support a').get_attribute('rel')=='noopener'
     for success in (False,True):
