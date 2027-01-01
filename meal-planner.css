@@ -690,3 +690,12 @@
     background-image: linear-gradient(105deg,#0d332dfa,#173e32b8), url("images/alina-fedorchenko-8YbwaNCRexI-unsplash-800.webp");
   }
 }
+
+.package-directory {min-width:0;overflow-wrap:anywhere;margin-block:.75rem}
+.package-directory summary {cursor:pointer;font-weight:600}
+.package-directory input,.package-directory select {width:100%;min-width:0;max-width:100%}
+.package-directory .manual-meal label {flex-basis:13rem}
+.package-directory [role=status] {flex-basis:100%;font-size:.94rem}
+.package-row {border-top:1px solid currentColor;padding-block:.75rem}
+.package-row a {display:block;margin-bottom:.5rem}
+.package-row button {margin:0 .5rem .5rem 0}

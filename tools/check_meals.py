@@ -1,0 +1,70 @@
+from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
+from threading import Thread
+from playwright.sync_api import sync_playwright
+import json,shutil
+class Quiet(SimpleHTTPRequestHandler):
+    def log_message(self,*args):pass
+server=ThreadingHTTPServer(('127.0.0.1',0),Quiet)
+Thread(target=server.serve_forever,daemon=True).start()
+with sync_playwright() as pw:
+    browser=pw.chromium.launch(executable_path=shutil.which('chromium'))
+    base = f'http://127.0.0.1:{server.server_port}/'
+    for width in [1280,390]:
+        page = browser.new_page(viewport=dict(width=width,height=850))
+        page.set_default_timeout(6000)
+        errors, calls, meals = [], [], []
+        def handle(route):
+            request = route.request
+            if request.url.startswith(base):
+                return route.continue_()
+            if not request.url.startswith('https://meals.feathermeals.com/meals'):
+                return route.abort()
+            calls.append(request.url)
+            if 'offline' in request.url:
+                return route.fulfill(status=503,json={})
+            if request.method == 'POST':
+                if request.url.endswith('/report'):
+                    return route.fulfill(json={'ok':True})
+                meals.append(dict(request.post_data_json,id=1))
+                return route.fulfill(status=201,json=meals[0])
+            return route.fulfill(json=meals)
+        page.route('**/*',handle)
+        page.on('pageerror',lambda e:errors.append(str(e)))
+        page.on('console',lambda m:errors.append(m.text) if m.type=='error' and 'Failed to load resource' not in m.text else None)
+        page.goto(base+'meal-planning.html')
+        panel = page.locator('.package-directory').first
+        def fits():
+            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), width
+            assert panel.evaluate('p=>p.scrollWidth <= p.clientWidth+1'), width
+        assert not calls
+        panel.locator('summary').first.click()
+        panel.get_by_text('No matches.',exact=False).wait_for()
+        panel.locator('summary').last.click()
+        fits()
+        for key,value in dict(brand='Sample', name='Pasta', calories=800, grams=160,
+                              servings=2,water_ml=350,source_url='https://example.org/pasta').items():
+            panel.locator('[name='+key+']').fill(str(value))
+        panel.get_by_text('Publish meal').click()
+        panel.get_by_text('Published.',exact=False).wait_for()
+        assert meals[0]['protein'] is None
+        search = panel.locator('input[type=search]')
+        search.fill('sample')
+        panel.get_by_text('Showing 1',exact=False).wait_for()
+        assert calls[-1].endswith('?q=sample')
+        fits()
+        panel.get_by_text('Report',exact=True).click()
+        panel.get_by_text('Reported',exact=True).wait_for()
+        assert calls[-1].endswith('/1/report')
+        search.fill('offline')
+        panel.get_by_text('directory is unavailable',exact=False).wait_for()
+        fits()
+        search.fill('Pasta')
+        panel.get_by_text('Add package',exact=True).click()
+        assert 'Sample' in page.locator('#days').inner_text()
+        assert '800' in page.locator('.meal-stats').first.inner_text()
+        fits()
+        assert not errors, errors
+        page.close()
+    browser.close()
+server.shutdown()
+print('Meal directory passed at 1280 and 390')
