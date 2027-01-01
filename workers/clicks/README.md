@@ -30,7 +30,9 @@ The Worker `feathermeals-clicks` is served at `https://clicks.feathermeals.com`.
   - Success returns 204.
 - `GET /stats?key=<secret>` returns an HTML table of totals by event and label for the last 7 days, the last 30 days, and all time. Add `&format=json` for JSON. A missing or wrong key returns 404.
 
-The stats key is the Worker secret `STATS_KEY`.
+The stats key is the Worker secret `STATS_KEY`. Optionally, `/stats` also accepts an owner's key whose SHA-256 hex digest matches the Worker secret `OWNER_KEY_SHA256`. If `OWNER_KEY_SHA256` is unset, only `STATS_KEY` is accepted.
+
+To set the owner's key, store the lowercase SHA-256 hex digest of the key (without a trailing newline) as the `OWNER_KEY_SHA256` Worker secret, for example with `npx wrangler secret put OWNER_KEY_SHA256`. Do not commit either key or its digest to the repository.
 
 ## Site side
 
@@ -44,7 +46,7 @@ From this folder, with Wrangler logged in to the FeatherMeals Cloudflare account
 npx wrangler deploy
 ```
 
-Or upload `worker.js` as a module Worker named `feathermeals-clicks` with a D1 binding named `DB` pointing at `feathermeals-clicks`. Keep the existing `STATS_KEY` secret. If the secret is lost, set a new one:
+Or upload `worker.js` as a module Worker named `feathermeals-clicks` with a D1 binding named `DB` pointing at `feathermeals-clicks`. Keep the existing `STATS_KEY` and `OWNER_KEY_SHA256` secrets. When uploading through the API, include `secret_text` in `keep_bindings`. If the secret is lost, set a new one:
 
 ```bash
 npx wrangler secret put STATS_KEY

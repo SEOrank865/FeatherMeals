@@ -80,6 +80,11 @@ function safeEqual(a, b) {
   return diff === 0;
 }
 
+async function sha256Hex(value) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
@@ -122,7 +127,12 @@ async function dailyRows(env, from, to) {
 async function stats(request, env, url) {
   const cors = corsHeaders(request);
   const key = url.searchParams.get("key") || "";
-  if (!env.STATS_KEY || !safeEqual(key, env.STATS_KEY)) {
+  const statsKeyMatch = Boolean(env.STATS_KEY) && safeEqual(key, env.STATS_KEY);
+  let ownerKeyMatch = false;
+  if (key && typeof env.OWNER_KEY_SHA256 === "string" && /^[0-9a-f]{64}$/.test(env.OWNER_KEY_SHA256)) {
+    ownerKeyMatch = safeEqual(await sha256Hex(key), env.OWNER_KEY_SHA256);
+  }
+  if (!statsKeyMatch && !ownerKeyMatch) {
     return new Response("Not found", { status: 404, headers: { ...cors, "Cache-Control": "no-store" } });
   }
   const from = url.searchParams.get("from");
