@@ -56,4 +56,4 @@ A check that the new prose does not match published recipe text: `docs/originali
 - The `CNAME` file sets the custom domain to `feathermeals.com`. The same domain should be set under the repository’s Pages settings.
 - Replace the gear placeholder URLs with real affiliate links after you have Amazon, REI, Jetboil, Mountain House, and Backpacker's Pantry ids. Do not invent ids. The disclosure page explains the current state.
 - Swap the landscape photos for pictures of the actual meals when you have them. Schema and social tags point at the photos that are on each page today.
-- Display ads (Ezoic, Mediavine, or similar) are not installed. Update the privacy policy before you add them.
+- Display ads are not installed. The privacy policy and affiliate disclosure describe planned ads. See the [ad placement plan](docs/ad-placement-plan.md) for the steps needed before enabling them.
