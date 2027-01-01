@@ -79,8 +79,9 @@ with sync_playwright() as pw:
         page.route('https://app.kit.com/**',lambda r:r.fulfill(status=200,json={'status':'success'},headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'accept','Access-Control-Allow-Methods':'POST'}) if success else r.abort())
         L('#updates-email').fill('test@example.invalid')
         L('#updates button').click()
-        L('#updates [role=status]').filter(has_text='Signup sent' if success else 'Signup failed').wait_for()
-        assert 'subscribed' not in L('#updates').inner_text()
+        L('#updates [role=status]').filter(has_text="You're subscribed! Check your inbox for your free meal plan." if success else 'Signup failed').wait_for()
+        assert 'confirm' not in L('#updates [role=status]').inner_text().lower()
+        if not success: assert 'subscribed' not in L('#updates').inner_text()
         page.unroute('https://app.kit.com/**')
     assert not errors,errors
     print('Mixed forms, meal search, manual meals, share payloads, navigation and mobile layout passed')

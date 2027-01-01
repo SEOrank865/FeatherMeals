@@ -9,12 +9,12 @@ Live site: https://feathermeals.com/
 - Recipe pages, including six kitchen-written dehydrated meals (see below)
 - A daily calorie estimate (Mifflin-St Jeor, plus miles and elevation) and a meal planner in `meal-planning.html`
 - An email form in `site-chrome.js` that posts to our newsletter form at [Kit](https://kit.com), our email provider
-- A free pantry meal plan dialog (`index.html#meal-plan`) that unlocks `downloads/feathermeals-pantry-meal-plan.pdf` after a valid email. That form sends the address to our separate meal plan form at Kit (`meal-plan-signup.js`). The confirmation email contains a download link, and the PDF is also available to download on the page.
+- A signup dialog (`index.html#meal-plan`, `meal-plan-signup.js`) that sends the visitor's email address to our meal plan form at Kit. The meal plan is sent only by email. `pantry-meal-plan.html` redirects to this dialog.
 - Gear placeholders, an about section on the home page, an affiliate disclosure, and a privacy policy
 
 ## Email signups
 
-Both email forms send the visitor’s email address directly to [Kit](https://kit.com), our email provider. The footer form uses Kit form 10414357, and the meal plan form uses 10414362. Visitors confirm their subscription by email and can unsubscribe from any email we send. The meal plan confirmation email contains the PDF download link.
+Both email forms send the visitor's email address directly to [Kit](https://kit.com), our email provider. The footer form uses Kit form 10414357, and the meal plan form uses 10414362. Subscribing through either form adds the visitor to our email list at Kit, and we email them our free pantry meal plan plus occasional updates. Visitors can unsubscribe from any email we send.
 
 ## Analytics
 

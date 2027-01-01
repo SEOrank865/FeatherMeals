@@ -84,7 +84,8 @@
             try { url = new URL(link.href, location.href); } catch (err) { return; }
 
             if (/\.pdf$/i.test(url.pathname) && (url.origin === location.origin || /(^|\.)feathermeals\.com$/.test(url.hostname))) {
-                send("pdf_download", url.pathname.split("/").pop() || "pdf");
+                var pdfName = url.pathname.split("/").pop() || "pdf";
+                if (pdfName !== "feathermeals-pantry-meal-plan.pdf") send("pdf_download", pdfName);
                 return;
             }
             if (url.protocol !== "http:" && url.protocol !== "https:") return;

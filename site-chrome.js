@@ -140,9 +140,9 @@
         '<div class="footer-container"><div class="footer-content">' +
         '<div class="footer-section"><h3>FeatherMeals</h3>' +
         '<p>Backcountry meals, made at home. Real food, dried at home, eaten where the trail stops.</p></div>' +
-        '<div class="footer-section"><h3>Quick Links</h3><ul>' + items() + '<li><a href="' + "#meal-plan" + '">Free meal plan</a></li><li><a href="' + href("drying-guide.html") + '">Ingredient guide</a></li></ul></div>' +
+        '<div class="footer-section"><h3>Quick Links</h3><ul>' + items() + '<li><a href="' + "#meal-plan" + '">Free meal plan by email</a></li><li><a href="' + href("drying-guide.html") + '">Ingredient guide</a></li></ul></div>' +
         '</div><div class="updates-row"><form id="updates">' +
-        '<label for="updates-email">Email for occasional FeatherMeals updates</label>' +
+        '<label for="updates-email">Email for our free pantry meal plan and occasional FeatherMeals updates</label>' +
         '<input id="updates-email" type="email" autocomplete="email" required>' +
         '<button type="submit">Sign up</button><span role="status"></span></form>' +
         '<span>Support FeatherMeals · Coming soon</span></div><div class="footer-bottom">' +
@@ -170,7 +170,7 @@
             status.textContent = "Sending…";
             try {
                 await window.fmKitSignup("newsletter", form.querySelector("input").value.trim());
-                status.textContent = "Signup sent. Check your inbox to confirm your email address.";
+                status.textContent = "You're subscribed! Check your inbox for your free meal plan.";
                 form.reset();
             } catch {
                 status.textContent = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.querySelector("input").value.trim())
