@@ -74,7 +74,7 @@ with sync_playwright() as pw:
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1"),name
     go('index')
     assert not L('#emailPopup').is_visible()
-    assert 'Coming soon' in L('footer').inner_text()
+    assert L('footer a[href="https://ko-fi.com/feathermeals"]').inner_text()=='Support FeatherMeals on Ko-fi'
     for success in (False,True):
         page.route('https://app.kit.com/**',lambda r:r.fulfill(status=200,json={'status':'success'},headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'accept','Access-Control-Allow-Methods':'POST'}) if success else r.abort())
         L('#updates-email').fill('test@example.invalid')

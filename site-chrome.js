@@ -145,7 +145,7 @@
         '<label for="updates-email">Email for our free pantry meal plan and occasional FeatherMeals updates</label>' +
         '<input id="updates-email" type="email" autocomplete="email" required>' +
         '<button type="submit">Sign up</button><span role="status"></span></form>' +
-        '<span>Support FeatherMeals · Coming soon</span></div><div class="footer-bottom">' +
+        '<a href="https://ko-fi.com/feathermeals" target="_blank" rel="noopener">Support FeatherMeals on Ko-fi</a></div><div class="footer-bottom">' +
         '<p>&copy; 2026 FeatherMeals. All rights reserved.</p>' +
         '<p class="footer-legal"><a href="' + href("affiliate-disclosure.html") + '">Affiliate disclosure</a> · <a href="' + href("privacy.html") + '">Privacy</a></p>' +
         '</div></div></footer>';
