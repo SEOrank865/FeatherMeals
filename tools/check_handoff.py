@@ -31,7 +31,9 @@ with sync_playwright() as pw:
     page.unroute(kit)
     page.route(kit,lambda r:r.fulfill(status=200,json={'status':'success'},headers=cors))
     L('#meal-plan-signup button').click()
-    L('#meal-plan-status').filter(has_text="You're in! Your meal plan is on its way to your inbox.").wait_for()
+    L('#meal-plan-status').filter(has_text="Your meal plan is on its way to your inbox.").wait_for()
+    assert L('#offer-title').inner_text() == "You're in!"
+    assert not L('#meal-plan-intro').is_visible() and not L('#meal-plan-signup').is_visible()
     assert L('#meal-plan [download], #meal-plan a[href$=".pdf"]').count()==0
     assert not Path('downloads/feathermeals-pantry-meal-plan.pdf').exists()
     page.keyboard.press('Escape')
