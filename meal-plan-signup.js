@@ -16,7 +16,7 @@
         offer.setAttribute("aria-labelledby", "offer-title");
         offer.innerHTML = '<button type="button" class="meal-plan-close" style="float:right">Close</button>' +
             '<h2 id="offer-title" style="display:flow-root">Get our free pantry meal plan by email</h2>' +
-            '<p>Enter your email and we will send you our free pantry meal plan, made with ingredients found in most pantries, plus occasional FeatherMeals updates. You can unsubscribe from any email. See our <a href="' + root + 'privacy.html">privacy policy</a>.</p>' +
+            '<p id="meal-plan-intro">Enter your email and we will send you our free pantry meal plan, made with ingredients found in most pantries, plus occasional FeatherMeals updates. You can unsubscribe from any email. See our <a href="' + root + 'privacy.html">privacy policy</a>.</p>' +
             '<form id="meal-plan-signup"><label for="meal-plan-email">Email address</label>' +
             '<div class="meal-plan-fields">' +
             '<input id="meal-plan-email" name="email" type="email" autocomplete="email" required>' +
@@ -75,7 +75,9 @@
             }).then(function () {
                 form.hidden = true;
                 form.reset();
-                status.textContent = "You're in! Your meal plan is on its way to your inbox.";
+                offer.querySelector("#meal-plan-intro").hidden = true;
+                offer.querySelector("#offer-title").textContent = "You're in!";
+                status.textContent = "Your meal plan is on its way to your inbox.";
             }).catch(function () {
                 status.textContent = "Signup failed. Please try again.";
             }).then(function () {
