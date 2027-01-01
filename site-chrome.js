@@ -118,6 +118,7 @@
         ["recipe-builder.html", "Recipe Builder"],
         ["articles.html", "Articles"],
         ["gear.html", "Gear"],
+        ["account.html", "Account"],
     ];
 
     function items() {

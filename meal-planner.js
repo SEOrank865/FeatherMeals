@@ -79,10 +79,12 @@
             view: plan.view
         };
         localStorage.setItem(STORAGE_PLAN, JSON.stringify(data));
+        window.dispatchEvent(new Event("fm-save"));
     }
 
     function saveRecipes() {
         localStorage.setItem(STORAGE_RECIPES, JSON.stringify(customRecipes));
+        window.dispatchEvent(new Event("fm-save"));
     }
 
     function readProfile() {
@@ -2113,6 +2115,7 @@
             });
             const combined=customRecipes.concat(additions);
             localStorage.setItem(STORAGE_RECIPES,JSON.stringify(combined));
+        window.dispatchEvent(new Event("fm-save"));
             customRecipes=combined;
             renderSaved();
             status.textContent="Added "+additions.length+" recipe copies. Your originals are unchanged."+
