@@ -714,6 +714,9 @@ NAV = """
     <a class="skip-link" href="#content">Skip to content</a>
     <script src="site-chrome.js"></script>
 """
+CF_BEACON = """<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "1c052f50da124d81ae2e77067a63606e"}'></script>"""
+
+
 FOOTER = '<script src="site-chrome.js"></script>'
 
 
@@ -932,6 +935,7 @@ def page(recipe: dict, stats: dict) -> str:
     <script src="script.js"></script>
     <script src="portion.js"></script>
     {FOOTER}
+{CF_BEACON}
 </body>
 </html>
 """

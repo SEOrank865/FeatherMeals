@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex,nofollow">
+    <meta name="referrer" content="no-referrer">
+    <title>FeatherMeals dashboard</title>
+    <link rel="icon" href="/feather.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/fonts.css">
+    <style>
+        :root {
+            --primary-color: #2c5530;
+            --secondary-color: #8b5a3c;
+            --accent-color: #d4a574;
+            --text-dark: #2c3e50;
+            --text-light: #54606a;
+            --bg-light: #f8f9fa;
+            --bg-white: #ffffff;
+            --border-color: #dee2e6;
+            --shadow-sm: 0 2px 4px rgba(0,0,0,0.1);
+            --font-heading: 'Playfair Display', serif;
+            --font-body: 'Inter', sans-serif;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: var(--font-body), system-ui, sans-serif;
+            line-height: 1.5;
+            color: var(--text-dark);
+            background: var(--bg-light);
+        }
+        header {
+            background: var(--text-dark);
+            color: white;
+            padding: 1rem 1.25rem;
+        }
+        header h1 {
+            margin: 0;
+            font-family: var(--font-heading), Georgia, serif;
+            font-size: 1.6rem;
+            font-weight: 600;
+        }
+        header p { margin: 0.2rem 0 0; color: #d9e2dc; font-size: 0.95rem; }
+        main { max-width: 1100px; margin: 0 auto; padding: 1.25rem; }
+        .card {
+            background: var(--bg-white);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            box-shadow: var(--shadow-sm);
+            padding: 1rem 1.1rem;
+            margin-bottom: 1rem;
+        }
+        h2 {
+            margin: 0 0 0.75rem;
+            font-family: var(--font-heading), Georgia, serif;
+            font-size: 1.25rem;
+            color: var(--primary-color);
+        }
+        label { display: block; font-size: 0.9rem; margin-bottom: 0.25rem; }
+        input[type="password"], input[type="date"], input[type="search"] {
+            width: 100%;
+            padding: 0.55rem 0.65rem;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font: inherit;
+        }
+        button, .linkish {
+            font: inherit;
+            cursor: pointer;
+        }
+        button {
+            background: var(--primary-color);
+            color: white;
+            border: 0;
+            border-radius: 6px;
+            padding: 0.5rem 0.85rem;
+        }
+        button.secondary {
+            background: white;
+            color: var(--primary-color);
+            border: 1px solid var(--primary-color);
+        }
+        button[aria-pressed="true"] {
+            background: var(--primary-color);
+            color: white;
+        }
+        .row { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: end; }
+        .row > div { flex: 1 1 140px; }
+        .presets { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.75rem; }
+        .events { display: flex; flex-wrap: wrap; gap: 0.4rem 0.8rem; }
+        .events label { display: flex; gap: 0.35rem; align-items: center; margin: 0; }
+        .summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.6rem; }
+        .stat {
+            background: var(--bg-light);
+            border-radius: 8px;
+            padding: 0.7rem 0.8rem;
+        }
+        .stat strong { display: block; font-size: 1.4rem; color: var(--primary-color); }
+        .stat span { color: var(--text-light); font-size: 0.9rem; }
+        .empty {
+            color: var(--text-light);
+            background: var(--bg-light);
+            border-radius: 8px;
+            padding: 1rem;
+        }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { text-align: left; padding: 0.45rem 0.4rem; border-bottom: 1px solid var(--border-color); vertical-align: top; }
+        th button {
+            background: none;
+            color: var(--text-dark);
+            padding: 0;
+            font-weight: 600;
+        }
+        td.num, th.num { text-align: right; }
+        .muted { color: var(--text-light); font-size: 0.9rem; }
+        .error { color: #8a2b2b; }
+        .chart { width: 100%; height: auto; display: block; }
+        .toolbar { display: flex; justify-content: space-between; gap: 0.75rem; align-items: center; flex-wrap: wrap; }
+        a { color: var(--primary-color); }
+        [hidden] { display: none !important; }
+        @media (max-width: 640px) {
+            main { padding: 0.8rem; }
+            header h1 { font-size: 1.35rem; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>FeatherMeals dashboard</h1>
+        <p>Aggregate click counts. Days are UTC.</p>
+    </header>
+    <main>
+        <section class="card" id="key-card">
+            <h2>Stats key</h2>
+            <p class="muted">Enter the stats key once. It stays in this browser only.</p>
+            <form id="key-form">
+                <label for="key-input">Stats key</label>
+                <div class="row">
+                    <div><input id="key-input" type="password" autocomplete="off" required></div>
+                    <div style="flex: 0 0 auto"><button type="submit">Show dashboard</button></div>
+                </div>
+            </form>
+            <p id="key-error" class="error" hidden></p>
+        </section>
+
+        <div id="dash" hidden>
+            <section class="card">
+                <div class="toolbar">
+                    <h2>Filters</h2>
+                    <p class="muted"><a href="#" id="forget-key">Forget key</a> · <button type="button" class="secondary" id="refresh">Refresh</button></p>
+                </div>
+                <div class="presets" id="presets">
+                    <button type="button" class="secondary" data-range="7" aria-pressed="true">7 days</button>
+                    <button type="button" class="secondary" data-range="30" aria-pressed="false">30 days</button>
+                    <button type="button" class="secondary" data-range="90" aria-pressed="false">90 days</button>
+                    <button type="button" class="secondary" data-range="all" aria-pressed="false">All time</button>
+                </div>
+                <div class="row">
+                    <div>
+                        <label for="from-date">From</label>
+                        <input id="from-date" type="date">
+                    </div>
+                    <div>
+                        <label for="to-date">To</label>
+                        <input id="to-date" type="date">
+                    </div>
+                    <div style="flex: 0 0 auto"><button type="button" id="apply-dates">Apply dates</button></div>
+                </div>
+                <p class="muted" id="range-note"></p>
+                <h2>Event types</h2>
+                <div class="events" id="event-filters"></div>
+                <div style="margin-top: 0.8rem">
+                    <label for="label-search">Label search</label>
+                    <input id="label-search" type="search" placeholder="Product, domain, or source">
+                </div>
+                <p id="load-error" class="error" hidden></p>
+            </section>
+
+            <section class="card">
+                <h2>Totals by event</h2>
+                <div class="summary" id="summary"></div>
+            </section>
+
+            <section class="card">
+                <h2>Daily trend</h2>
+                <div id="chart"></div>
+            </section>
+
+            <section class="card">
+                <h2>Event and label counts</h2>
+                <div id="table-wrap"></div>
+            </section>
+        </div>
+    </main>
+    <script>
+    (function () {
+        var STORE = "fm-dash-stats-key";
+        var ENDPOINT = "https://clicks.feathermeals.com/stats";
+        var EVENTS = [
+            ["outbound", "Outbound"],
+            ["affiliate", "Gear and affiliate"],
+            ["pdf_download", "PDF downloads"],
+            ["signup", "Signups"],
+            ["planner_use", "Trip Planner use"],
+            ["builder_use", "Recipe Builder use"],
+            ["print", "Print"],
+            ["share", "Share"]
+        ];
+        var rows = [];
+        var sortKey = "count";
+        var sortDir = -1;
+        var preset = "7";
+
+        var keyCard = document.getElementById("key-card");
+        var dash = document.getElementById("dash");
+        var keyError = document.getElementById("key-error");
+        var loadError = document.getElementById("load-error");
+
+        function savedKey() {
+            try { return localStorage.getItem(STORE) || ""; } catch (e) { return ""; }
+        }
+        function saveKey(value) {
+            try { localStorage.setItem(STORE, value); } catch (e) {}
+        }
+        function clearKey() {
+            try { localStorage.removeItem(STORE); } catch (e) {}
+        }
+        function utcToday() {
+            return new Date().toISOString().slice(0, 10);
+        }
+        function shiftDay(day, delta) {
+            var d = new Date(day + "T00:00:00Z");
+            d.setUTCDate(d.getUTCDate() + delta);
+            return d.toISOString().slice(0, 10);
+        }
+        function selectedEvents() {
+            return Array.prototype.map.call(document.querySelectorAll("#event-filters input:checked"), function (el) { return el.value; });
+        }
+        function range() {
+            var from = document.getElementById("from-date").value;
+            var to = document.getElementById("to-date").value;
+            return { from: from, to: to };
+        }
+        function setPreset(name) {
+            preset = name;
+            var today = utcToday();
+            var from = "";
+            var to = today;
+            if (name === "7") from = shiftDay(today, -6);
+            else if (name === "30") from = shiftDay(today, -29);
+            else if (name === "90") from = shiftDay(today, -89);
+            else { from = ""; to = ""; }
+            document.getElementById("from-date").value = from;
+            document.getElementById("to-date").value = to;
+            Array.prototype.forEach.call(document.querySelectorAll("#presets button"), function (btn) {
+                btn.setAttribute("aria-pressed", btn.getAttribute("data-range") === name ? "true" : "false");
+            });
+        }
+        function showKeyForm(message) {
+            dash.hidden = true;
+            keyCard.hidden = false;
+            if (message) {
+                keyError.hidden = false;
+                keyError.textContent = message;
+            } else {
+                keyError.hidden = true;
+            }
+        }
+        function showDash() {
+            keyCard.hidden = true;
+            dash.hidden = false;
+        }
+        function filteredRows() {
+            var events = selectedEvents();
+            var q = document.getElementById("label-search").value.trim().toLowerCase();
+            var r = range();
+            return rows.filter(function (row) {
+                if (events.indexOf(row.event) === -1) return false;
+                if (q && String(row.label || "").toLowerCase().indexOf(q) === -1) return false;
+                if (r.from && row.day < r.from) return false;
+                if (r.to && row.day > r.to) return false;
+                return true;
+            });
+        }
+        function renderSummary(list) {
+            var box = document.getElementById("summary");
+            var totals = {};
+            var all = 0;
+            list.forEach(function (row) {
+                totals[row.event] = (totals[row.event] || 0) + row.count;
+                all += row.count;
+            });
+            var html = '<div class="stat"><strong>' + all + '</strong><span>All selected clicks</span></div>';
+            EVENTS.forEach(function (pair) {
+                if (selectedEvents().indexOf(pair[0]) === -1) return;
+                html += '<div class="stat"><strong>' + (totals[pair[0]] || 0) + '</strong><span>' + pair[1] + '</span></div>';
+            });
+            box.innerHTML = html;
+        }
+        function eachDay(from, to) {
+            var days = [];
+            if (!from || !to || from > to) return days;
+            var cur = from;
+            var guard = 0;
+            while (cur <= to && guard < 800) {
+                days.push(cur);
+                cur = shiftDay(cur, 1);
+                guard++;
+            }
+            return days;
+        }
+        function renderChart(list) {
+            var box = document.getElementById("chart");
+            var r = range();
+            var from = r.from;
+            var to = r.to;
+            if (!from || !to) {
+                var daysPresent = list.map(function (row) { return row.day; }).sort();
+                from = daysPresent[0] || "";
+                to = daysPresent[daysPresent.length - 1] || "";
+            }
+            var days = eachDay(from, to);
+            if (!days.length) {
+                box.innerHTML = '<p class="empty">No clicks in this range yet.</p>';
+                return;
+            }
+            var counts = {};
+            days.forEach(function (d) { counts[d] = 0; });
+            list.forEach(function (row) {
+                if (counts[row.day] == null) counts[row.day] = 0;
+                counts[row.day] += row.count;
+            });
+            var max = 0;
+            days.forEach(function (d) { if (counts[d] > max) max = counts[d]; });
+            var w = 720, h = 220, padL = 36, padR = 12, padT = 16, padB = 36;
+            var innerW = w - padL - padR;
+            var innerH = h - padT - padB;
+            var step = days.length > 1 ? innerW / (days.length - 1) : 0;
+            var points = days.map(function (d, i) {
+                var x = padL + (days.length === 1 ? innerW / 2 : i * step);
+                var y = padT + innerH - (max ? (counts[d] / max) * innerH : 0);
+                return [x, y, d, counts[d]];
+            });
+            var line = points.map(function (p, i) { return (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1); }).join(" ");
+            var dots = points.map(function (p) {
+                return '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3" fill="#2c5530"><title>' + p[2] + ": " + p[3] + '</title></circle>';
+            }).join("");
+            var labels = "";
+            var labelIdx = [0, Math.floor((days.length - 1) / 2), days.length - 1].filter(function (v, i, a) { return a.indexOf(v) === i; });
+            labelIdx.forEach(function (i) {
+                var anchor = i === 0 ? "start" : (i === days.length - 1 ? "end" : "middle");
+                labels += '<text x="' + points[i][0].toFixed(1) + '" y="' + (h - 12) + '" text-anchor="' + anchor + '" font-size="11" fill="#54606a">' + days[i].slice(5) + '</text>';
+            });
+            var note = max === 0 ? '<p class="empty">No clicks in this range yet. The line stays at zero until clicks are recorded.</p>' : "";
+            box.innerHTML = note + '<svg class="chart" viewBox="0 0 ' + w + " " + h + '" role="img" aria-label="Daily click trend">'
+                + '<line x1="' + padL + '" y1="' + (padT + innerH) + '" x2="' + (w - padR) + '" y2="' + (padT + innerH) + '" stroke="#dee2e6"/>'
+                + '<text x="4" y="' + (padT + 4) + '" font-size="11" fill="#54606a">' + max + '</text>'
+                + '<text x="4" y="' + (padT + innerH) + '" font-size="11" fill="#54606a">0</text>'
+                + '<path d="' + line + '" fill="none" stroke="#2c5530" stroke-width="2"/>'
+                + dots + labels + '</svg>';
+        }
+        function grouped(list) {
+            var map = {};
+            list.forEach(function (row) {
+                var id = row.event + "\n" + row.label;
+                if (!map[id]) map[id] = { event: row.event, label: row.label, count: 0 };
+                map[id].count += row.count;
+            });
+            var out = Object.keys(map).map(function (k) { return map[k]; });
+            out.sort(function (a, b) {
+                var av = a[sortKey], bv = b[sortKey];
+                if (av < bv) return -1 * sortDir;
+                if (av > bv) return 1 * sortDir;
+                return 0;
+            });
+            return out;
+        }
+        function esc(value) {
+            return String(value == null ? "" : value).replace(/[&<>"']/g, function (c) {
+                return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+            });
+        }
+        function renderTable(list) {
+            var box = document.getElementById("table-wrap");
+            var data = grouped(list);
+            if (!data.length) {
+                box.innerHTML = '<p class="empty">No matching clicks yet. Counts will show here once people use the links and buttons.</p>';
+                return;
+            }
+            function head(key, label, num) {
+                var mark = sortKey === key ? (sortDir < 0 ? " ↓" : " ↑") : "";
+                return '<th' + (num ? ' class="num"' : "") + '><button type="button" data-sort="' + key + '">' + label + mark + "</button></th>";
+            }
+            var html = "<table><thead><tr>" + head("event", "Event") + head("label", "Label") + head("count", "Count", true) + "</tr></thead><tbody>";
+            data.forEach(function (row) {
+                html += "<tr><td>" + esc(row.event) + "</td><td>" + esc(row.label || "(none)") + '</td><td class="num">' + row.count + "</td></tr>";
+            });
+            html += "</tbody></table>";
+            box.innerHTML = html;
+        }
+        function render() {
+            var list = filteredRows();
+            var r = range();
+            var note = document.getElementById("range-note");
+            if (!r.from && !r.to) note.textContent = "Showing all recorded days.";
+            else note.textContent = "Showing " + (r.from || "the start") + " through " + (r.to || "today") + ".";
+            renderSummary(list);
+            renderChart(list);
+            renderTable(list);
+        }
+        function load() {
+            var key = savedKey();
+            if (!key) { showKeyForm(); return Promise.resolve(); }
+            loadError.hidden = true;
+            var url = ENDPOINT + "?format=json&daily=1&key=" + encodeURIComponent(key);
+            return fetch(url, { credentials: "omit", cache: "no-store" }).then(function (res) {
+                if (res.status === 404) {
+                    clearKey();
+                    showKeyForm("That key was not accepted.");
+                    return null;
+                }
+                if (!res.ok) throw new Error("Could not load counts.");
+                return res.json();
+            }).then(function (data) {
+                if (!data) return;
+                rows = (data.rows || []).map(function (row) {
+                    return { day: row.day, event: row.event, label: row.label || "", count: Number(row.count) || 0 };
+                });
+                showDash();
+                render();
+            }).catch(function () {
+                showDash();
+                loadError.hidden = false;
+                loadError.textContent = "Could not load counts. Try Refresh.";
+            });
+        }
+
+        var filters = document.getElementById("event-filters");
+        EVENTS.forEach(function (pair) {
+            var label = document.createElement("label");
+            var input = document.createElement("input");
+            input.type = "checkbox";
+            input.value = pair[0];
+            input.checked = true;
+            input.addEventListener("change", render);
+            label.appendChild(input);
+            label.appendChild(document.createTextNode(pair[1]));
+            filters.appendChild(label);
+        });
+
+        document.getElementById("key-form").addEventListener("submit", function (e) {
+            e.preventDefault();
+            var value = document.getElementById("key-input").value.trim();
+            if (!value) return;
+            saveKey(value);
+            document.getElementById("key-input").value = "";
+            load();
+        });
+        document.getElementById("forget-key").addEventListener("click", function (e) {
+            e.preventDefault();
+            clearKey();
+            rows = [];
+            showKeyForm();
+        });
+        document.getElementById("refresh").addEventListener("click", function () { load(); });
+        document.getElementById("presets").addEventListener("click", function (e) {
+            var btn = e.target.closest("button[data-range]");
+            if (!btn) return;
+            setPreset(btn.getAttribute("data-range"));
+            render();
+        });
+        document.getElementById("apply-dates").addEventListener("click", function () {
+            preset = "custom";
+            Array.prototype.forEach.call(document.querySelectorAll("#presets button"), function (btn) {
+                btn.setAttribute("aria-pressed", "false");
+            });
+            render();
+        });
+        document.getElementById("label-search").addEventListener("input", render);
+        document.getElementById("table-wrap").addEventListener("click", function (e) {
+            var btn = e.target.closest("button[data-sort]");
+            if (!btn) return;
+            var key = btn.getAttribute("data-sort");
+            if (sortKey === key) sortDir *= -1;
+            else { sortKey = key; sortDir = key === "count" ? -1 : 1; }
+            render();
+        });
+
+        setPreset("7");
+        if (savedKey()) load();
+        else showKeyForm();
+    })();
+    </script>
+</body>
+</html>

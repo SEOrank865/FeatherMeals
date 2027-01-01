@@ -25,6 +25,9 @@ sources = """<p>See <a href="https://extension.missouri.edu/publications/gh1563"
 image = base + "feather-share.png"
 
 
+CF_BEACON = """<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "1c052f50da124d81ae2e77067a63606e"}'></script>"""
+
+
 def page(file, title, desc, body, schema):
     url = base + file
     schema.update(
@@ -73,6 +76,7 @@ def page(file, title, desc, body, schema):
 </main>
 <script src="script.js"></script>
 <script src="site-chrome.js"></script>
+{CF_BEACON}
 </body>
 </html>
 """)
