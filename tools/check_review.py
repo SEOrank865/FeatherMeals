@@ -75,6 +75,9 @@ with sync_playwright() as pw:
     go('index')
     assert not L('#emailPopup').is_visible()
     assert L('footer a[href="https://ko-fi.com/feathermeals"]').inner_text()=='Support FeatherMeals on Ko-fi'
+    assert L('footer .footer-support p').inner_text()=='FeatherMeals is free to use. If our recipes or planning tools helped your trip, a donation helps support our work and keep the site going.'
+    assert L('footer .footer-support a').get_attribute('target')=='_blank'
+    assert L('footer .footer-support a').get_attribute('rel')=='noopener'
     for success in (False,True):
         page.route('https://app.kit.com/**',lambda r:r.fulfill(status=200,json={'status':'success'},headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'accept','Access-Control-Allow-Methods':'POST'}) if success else r.abort())
         L('#updates-email').fill('test@example.invalid')
