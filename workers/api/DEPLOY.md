@@ -6,8 +6,13 @@ Set its UUID in wrangler.toml. Run from workers/api after approval.
 1. Register a Google web OAuth client with callback https://api.feathermeals.com/google
    and configure GOOGLE_CLIENT_ID. Set GOOGLE_SECRET using Wrangler secrets.
 2. Create a managed Turnstile widget for feathermeals.com. Set TURNSTILE_SITE_KEY
-   and secret TURNSTILE_SECRET. Verify the feathermeals.com sender on Resend and
-   set secret EMAIL_KEY. The mail function isolates this provider.
+   and secret TURNSTILE_SECRET. Enable Cloudflare Email Service for transactional
+   sending, verify feathermeals.com and complete its DNS requirements. Bind EMAIL
+   via send_email without destination restrictions. Verify hello@feathermeals.com
+   can send to an external inbox before launch. Routing-only accounts with
+   verified destinations are insufficient. No Resend key is needed.
+   Google consent requires openid and email. Register https://feathermeals.com
+   as the web origin and publish the consent screen after testing.
 3. Apply schema.sql with wrangler d1 execute feathermeals-accounts --remote --file schema.sql.
    Run wrangler deploy for api.feathermeals.com before releasing the static files.
    Do not enable request body or query logging. Test both sign-in methods, sign-out,
@@ -16,5 +21,8 @@ Set its UUID in wrangler.toml. Run from workers/api after approval.
    Set NODE_PATH to its node_modules and run node test.cjs. All providers are mocked.
 
 Private autosaves use session and origin checks, not interactive posting challenges.
-Workspaces are browser snapshots with a 1 MB request limit. Restore from Account.
+Use a fresh database for this draft. Each trip and recipe has its own ID.
+Sync merges by updated_at (Unix milliseconds). Null data is a deletion marker.
+Legacy undated imports start at 1 so dated account items win. Requests are
+limited to 1 MB. Sign-in links work once on any device for 15 minutes.
 Sign out on shared devices. Deletion cannot clear other devices' local storage.

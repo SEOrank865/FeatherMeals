@@ -1,7 +1,7 @@
 (() => {
     const api="https://api.feathermeals.com";
     const planKey="feathermeals-plan-v1", recipesKey="feathermeals-custom-recipes-v1";
-    const slotKey="fm-account-slot", ownerKey="fm-account-owner";
+    const ownerKey="fm-account-owner";
     const byId=id=>document.getElementById(id);
     async function request(path,data) {
         const options={credentials:"include",referrerPolicy:"no-referrer"};
@@ -57,28 +57,108 @@
             catch (error) { status(error.message+" Your browser copy is unchanged."); }
         };
     }
+    const stateKey="fm-sync-items", activeKey="fm-active-trip";
+    const get=key=>localStorage.getItem(key);
+    const readItems=()=>JSON.parse(get(stateKey)||"[]");
+    const put=(key,value)=>localStorage.setItem(key,JSON.stringify(value));
+    const keyOf=item=>item.kind+":"+item.id;
+    function capture(importing=false) {
+        const items=new Map(readItems().map(item=>[keyOf(item),item]));
+        function change(kind,id,data) {
+            const key=kind+":"+id, old=items.get(key);
+            if (JSON.stringify(old?.data)===JSON.stringify(data)) return;
+            const updated_at=importing && !old?1:Math.max(Date.now(),(old?.updated_at||0)+1);
+            items.set(key,{kind,id,data,updated_at,dirty:true});
+        }
+        const recipes=JSON.parse(get(recipesKey)||"[]");
+        for (const recipe of recipes) change("recipe",recipe.id,recipe);
+        for (const item of items.values()) {
+            if (item.kind==="recipe" && item.data && !recipes.some(r=>r.id===item.id))
+                change("recipe",item.id,null);
+        }
+        const plan=JSON.parse(get(planKey)||"null");
+        if (plan) {
+            const id=get(activeKey)||crypto.randomUUID();
+            localStorage.setItem(activeKey,id);
+            change("trip",id,plan);
+        }
+        put(stateKey,[...items.values()]);
+    }
+    function selectTrip(trip) {
+        if (trip) {
+            localStorage.setItem(activeKey,trip.id);
+            put(planKey,trip.data);
+        } else {
+            localStorage.removeItem(activeKey);
+            localStorage.removeItem(planKey);
+        }
+    }
     let queue=Promise.resolve();
     function sync() {
-        const owner=localStorage.getItem(ownerKey);
+        const owner=get(ownerKey);
         if (!owner) return Promise.resolve();
-        const slot=localStorage.getItem(slotKey) || crypto.randomUUID();
-        localStorage.setItem(slotKey,slot);
-        const data={owner,slot,plan:JSON.parse(localStorage.getItem(planKey)||"null"),
-            recipes:JSON.parse(localStorage.getItem(recipesKey)||"[]")};
-        if (!data.plan && !data.recipes.length && !localStorage.getItem(planKey)) return Promise.resolve();
-        queue=queue.catch(()=>{}).then(()=>request("/work",data));
+        queue=queue.catch(()=>{}).then(async()=>{
+            if (owner!==get(ownerKey)) return;
+            const before=get(stateKey);
+            const pending=readItems().filter(i=>i.dirty);
+            let items;
+            do {
+                items=await request("/work",{owner,items:pending.splice(0,20)});
+            } while (pending.length);
+            if (owner!==get(ownerKey) || before!==get(stateKey)) return;
+            const prior=get(planKey);
+            const previous=JSON.parse(get(recipesKey)||"[]");
+            const trips=items.filter(i=>i.kind==="trip" && i.data);
+            const recipes=items.filter(i=>i.kind==="recipe" && i.data).map(i=>i.data);
+            put(recipesKey,recipes);
+            selectTrip(trips.find(i=>i.id===get(activeKey))||trips[0]);
+            put(stateKey,items);
+            if (byId("trips")) showTrips(trips);
+            else if (prior!==get(planKey) || previous.length!==recipes.length ||
+                recipes.some(r=>JSON.stringify(r)!==JSON.stringify(previous.find(p=>p.id===r.id)))) location.reload();
+        });
         return queue;
     }
+    function showTrips(trips) {
+        const host=byId("trips");
+        host.replaceChildren();
+        for (const trip of trips) {
+            const row=document.createElement("p");
+            const open=document.createElement("button"), remove=document.createElement("button");
+            open.className=remove.className="btn btn-outline";
+            open.textContent=(trip.data.start||"Trip")+" · "+trip.data.days.length+" days · "+trip.id.slice(0,5);
+            open.onclick=()=>{selectTrip(trip);location.assign("meal-planning.html");};
+            remove.textContent="Delete trip";
+            remove.onclick=run(async()=>{
+                if (!confirm("Delete this trip on all devices?")) return;
+                if (get(activeKey)===trip.id) selectTrip(null);
+                put(stateKey,readItems().map(i=>keyOf(i)===keyOf(trip)?
+                    {...i,data:null,updated_at:Math.max(Date.now(),i.updated_at+1),dirty:true}:i));
+                row.remove();
+                await sync();
+            });
+            row.append(open,remove);
+            host.append(row);
+        }
+    }
     let timer;
+    const refresh=()=>sync().catch(()=>status("Saved on this device. Open My account to retry syncing."));
     window.addEventListener("fm-save",()=>{
+        capture();
         clearTimeout(timer);
-        timer=setTimeout(()=>sync().catch(()=>status("Saved on this device. Open My account to retry syncing.")),400);
+        timer=setTimeout(refresh,400);
     });
+    if (byId("signin") || document.querySelector('script[src="meal-planner.js"]') ||
+        /\/(meal-planning|recipe-builder)(\.html)?$/.test(location.pathname)) {
+        window.addEventListener("online",refresh);
+        window.addEventListener("focus",refresh);
+        if (!byId("signin") && get(ownerKey)) refresh();
+    }
     if (!byId("signin")) return;
     const code=new URLSearchParams(location.hash.slice(1)).get("login");
     if (code) history.replaceState(null,"",location.pathname);
     function clearLocal() {
-        for (const key of [ownerKey,slotKey,planKey,recipesKey]) localStorage.removeItem(key);
+        for (const key of [ownerKey,stateKey,activeKey,planKey,recipesKey]) localStorage.removeItem(key);
     }
     async function start() {
         const user=await request("/me");
@@ -96,6 +176,12 @@
             }
             clearLocal();
         }
+        if (!get(ownerKey) && (get(planKey)||get(recipesKey)) &&
+            !confirm("Sync this device’s recipes and trips with "+user.email+"?")) {
+            await request("/logout",{});
+            return location.reload();
+        }
+        capture(true);
         localStorage.setItem(ownerKey,user.id);
         byId("member").hidden=false;
         byId("private-email").textContent=user.email+" (private)";
@@ -117,27 +203,11 @@
             location.reload();
         });
         await sync();
-        for (const item of await request("/work")) {
-            const open=document.createElement("button");
-            open.className="btn btn-outline";
-            open.textContent=(item.slot===localStorage.getItem(slotKey)?"This device · ":"Open copy · ")+new Date(item.updated*1000).toLocaleString();
-            open.disabled=item.slot===localStorage.getItem(slotKey);
-            open.onclick=run(async()=>{
-                if (!confirm("Replace this device’s work with this copy?")) return;
-                await sync();
-                const copy=await request("/work?slot="+item.slot);
-                localStorage.setItem(recipesKey,JSON.stringify(copy.recipes));
-                localStorage.setItem(planKey,JSON.stringify(copy.plan));
-                localStorage.setItem(slotKey,crypto.randomUUID());
-                location.reload();
-            });
-            byId("copies").append(open);
-        }
         status("Your account is up to date.");
     }
     byId("magic").onsubmit=run(async event=>{
         await post("/signin",{email:event.target.elements.email.value});
-        status("Check your inbox. Open the link in this browser within 15 minutes.");
+        status("Check your inbox. Open the link on any device within 15 minutes.");
     });
     byId("google").onclick=run(async()=>location.assign((await post("/signin",{google:true})).url));
     run(start)();

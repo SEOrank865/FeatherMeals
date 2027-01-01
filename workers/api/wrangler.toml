@@ -13,3 +13,6 @@ database_id = "REPLACE_WITH_NEW_DATABASE_ID"
 [vars]
 GOOGLE_CLIENT_ID = ""
 TURNSTILE_SITE_KEY = ""
+
+[[send_email]]
+name = "EMAIL"

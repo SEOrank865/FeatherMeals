@@ -25,10 +25,7 @@ async function external(env,url,options) {
     return response.json();
 }
 async function mail(env,to,subject,text) {
-    return external(env,"https://api.resend.com/emails",{
-        method:"POST",headers:{Authorization:"Bearer "+env.EMAIL_KEY,"Content-Type":"application/json"},
-        body:JSON.stringify({from:"hello@feathermeals.com",to,subject,text})
-    });
+    return env.EMAIL.send({from:"hello@feathermeals.com",to,subject,text});
 }
 async function challenge(env,token) {
     requireThat(env.TURNSTILE_SECRET && typeof token==="string" && token.length<=2048,"Complete the security check.",403);
@@ -111,13 +108,13 @@ async function route(req,env) {
         const email = String(body.email||"").trim().toLowerCase();
         requireThat(email.length<=254 && /^[^@\s,;<>]+@[^@\s,;<>]+\.[^@\s,;<>]+$/.test(email),"Check your email.");
         await limit(sql,"mail:"+email,4);
-        const token = uuid()+uuid(), browser=uuid();
-        await sql("INSERT INTO links VALUES(?,?,?)",await hash(token+browser),email,epoch()+900).run();
-        await mail(env,email,"Sign in to FeatherMeals","Open this link in the browser that requested it within 15 minutes. It works once. Ignore it if you did not request it.\n"+site+"/account.html#login="+token);
-        return json({ok:true},200,{"Set-Cookie":cookie("signin",browser,900)});
+        const token = uuid()+uuid();
+        await sql("INSERT INTO links VALUES(?,?,?)",await hash(token),email,epoch()+900).run();
+        await mail(env,email,"Sign in to FeatherMeals","Open this link on any device within 15 minutes. It works once. Ignore it if you did not request it.\n"+site+"/account.html#login="+token);
+        return json({ok:true});
     }
     if (post && path==="/verify") {
-        const link = await sql("DELETE FROM links WHERE digest=? AND expires>? RETURNING email",await hash(body.code+read("signin")),epoch()).first();
+        const link = await sql("DELETE FROM links WHERE digest=? AND expires>? RETURNING email",await hash(body.code),epoch()).first();
         requireThat(link,"Expired or used link. Request another.",403);
         return login(sql,link.email);
     }
@@ -139,20 +136,26 @@ async function route(req,env) {
         return json({ok:true},200,{"Set-Cookie":cookie("fm","",0)});
     }
     if (path==="/work") {
-        if (post) requireThat(body.owner===user.id,"Please reopen your account.",403);
-        if (!post) {
-            if (q.has("slot")) {
-                const row = await sql("SELECT data FROM work WHERE user=? AND slot=?",user.id,q.get("slot")).first();
-                return json(row ? JSON.parse(row.data) : null);
-            }
-            return json((await sql("SELECT slot,updated FROM work WHERE user=? ORDER BY updated DESC",user.id).all()).results);
+        if (post) {
+            requireThat(body.owner===user.id,"Please reopen your account.",403);
+            requireThat(Array.isArray(body.items) && body.items.length<=40);
+            await limit(sql,user.id+":sync",600);
+            const writes=body.items.map(({kind,id,updated_at,data})=>{
+                requireThat(typeof id==="string" && /^[a-zA-Z0-9_-]{1,100}$/.test(id));
+                requireThat(Number.isSafeInteger(updated_at) && updated_at>0 && updated_at<=Date.now()+300000);
+                requireThat(kind==="trip" || kind==="recipe");
+                requireThat(data===null || (kind==="trip" ? Array.isArray(data?.days) :
+                    data?.id===id && Array.isArray(data.lines) && typeof data.name==="string"));
+                return sql(`INSERT INTO work(user,kind,id,updated_at,data) VALUES(?,?,?,?,?)
+                    ON CONFLICT(user,kind,id) DO UPDATE SET updated_at=excluded.updated_at,data=excluded.data
+                    WHERE excluded.updated_at>work.updated_at OR
+                    (excluded.updated_at=work.updated_at AND excluded.data IS NULL)`,
+                    user.id,kind,id,updated_at,data===null?null:JSON.stringify(data));
+            });
+            if (writes.length) await env.DB.batch(writes);
         }
-        requireThat(typeof body.slot==="string" && /^[a-f0-9-]{36}$/.test(body.slot));
-        requireThat(Array.isArray(body.recipes) && (!body.plan || Array.isArray(body.plan.days)));
-        await limit(sql,user.id+":sync",600);
-        await sql("INSERT INTO work VALUES(?,?,?,?) ON CONFLICT(user,slot) DO UPDATE SET data=excluded.data,updated=excluded.updated",
-            user.id,body.slot,JSON.stringify({recipes:body.recipes,plan:body.plan}),epoch()).run();
-        return json({ok:true});
+        const rows=await sql("SELECT kind,id,updated_at,data FROM work WHERE user=? ORDER BY updated_at DESC",user.id).all();
+        return json(rows.results.map(row=>({...row,data:JSON.parse(row.data)})));
     }
     throw json({error:"Not found"},404);
 }
