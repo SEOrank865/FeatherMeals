@@ -18,18 +18,27 @@ with sync_playwright() as pw:
     page.on('pageerror',lambda e:errors.append(str(e)))
     L=page.locator
     def go(name):page.goto(base+name+'.html')
+    kit='https://app.kit.com/forms/10414362/subscriptions'
+    cors={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'accept','Access-Control-Allow-Methods':'POST'}
+    page.route(kit,lambda r:r.fulfill(status=500,headers=cors,body=''))
     go('index')
     L('.hero a').click()
     assert L('#meal-plan:modal').is_visible()
     L('#meal-plan-email').fill('test@example.invalid')
     L('#meal-plan-signup button').click()
-    with page.expect_download() as download:
-        L('#meal-plan-download a').click()
-    assert download.value.path().read_bytes().startswith(b'%PDF')
+    L('#meal-plan-status').filter(has_text='Signup failed').wait_for()
+    assert L('#meal-plan-signup').is_visible()
+    page.unroute(kit)
+    page.route(kit,lambda r:r.fulfill(status=200,json={'status':'success'},headers=cors))
+    L('#meal-plan-signup button').click()
+    L('#meal-plan-status').filter(has_text="You're in! Your meal plan is on its way to your inbox.").wait_for()
+    assert L('#meal-plan [download], #meal-plan a[href$=".pdf"]').count()==0
+    assert not Path('downloads/feathermeals-pantry-meal-plan.pdf').exists()
     page.keyboard.press('Escape')
+    page.unroute(kit)
     go('meal-planning')
     L('footer a[href="#meal-plan"]').click()
-    assert L('#meal-plan-download').is_visible() and not L('#meal-plan:modal').count()
+    assert L('#meal-plan:modal').is_visible() and L('#meal-plan-signup').is_visible()
     L('#meal-plan button').first.click()
     L('#add-hiker').click()
     L('[name=weight]').last.fill('210')

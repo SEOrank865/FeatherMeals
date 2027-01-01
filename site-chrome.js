@@ -1,3 +1,99 @@
+/* Email signups are handled by Kit. Both forms send only the email address.
+   Kit can return HTTP 200 for a response that is not a successful signup,
+   so only a JSON status of "success" counts. If Kit asks for a security
+   check, the visitor completes it on Kit's own page in a dialog. */
+(function () {
+    if (window.fmKitSignup) return;
+    function securityCheck(address) {
+        return new Promise(function (resolve) {
+            var target;
+            try { target = new URL(address); } catch (e) { resolve(false); return; }
+            if (target.origin !== "https://app.kit.com" || target.pathname.indexOf("/forms/guards/") !== 0) {
+                resolve(false);
+                return;
+            }
+            var dialog = document.createElement("dialog");
+            dialog.setAttribute("aria-label", "Kit security check");
+            dialog.style.cssText = "width:min(92vw,30rem);max-height:90vh;box-sizing:border-box;margin:auto;padding:1rem;border:0;border-radius:1rem;background:#fff;color:#173d32;overflow:auto";
+            var text = document.createElement("p");
+            text.textContent = "Please complete this security check to finish signing up.";
+            var frame = document.createElement("iframe");
+            frame.title = "Kit security check";
+            frame.style.cssText = "display:block;width:100%;height:420px;border:0";
+            var cancel = document.createElement("button");
+            cancel.type = "button";
+            cancel.textContent = "Cancel";
+            dialog.append(text, frame, cancel);
+            var done = false;
+            function finish(ok) {
+                if (done) return;
+                done = true;
+                window.removeEventListener("message", onMessage);
+                if (dialog.open) dialog.close();
+                dialog.remove();
+                resolve(ok);
+            }
+            function onMessage(event) {
+                if (event.origin !== "https://app.kit.com" || event.source !== frame.contentWindow) return;
+                var data = event.data;
+                if (!data || typeof data !== "object") return;
+                if (data.name === "ckjs:guard:confirmed") finish(true);
+                if (data.name === "ckjs:guard:size" && Number(data.height) > 0) {
+                    frame.style.height = Math.min(Math.max(Number(data.height), 200), 700) + "px";
+                }
+            }
+            window.addEventListener("message", onMessage);
+            cancel.addEventListener("click", function () { finish(false); });
+            dialog.addEventListener("cancel", function (event) { event.preventDefault(); finish(false); });
+            dialog.addEventListener("close", function () { finish(false); });
+            document.body.appendChild(dialog);
+            try {
+                dialog.showModal();
+                frame.src = target.href;
+            } catch (e) {
+                finish(false);
+            }
+        });
+    }
+
+    window.fmKitSignup = async function (list, email) {
+        var endpoints = {
+            "newsletter": "https://app.kit.com/forms/10414357/subscriptions",
+            "meal-plan-pdf": "https://app.kit.com/forms/10414362/subscriptions"
+        };
+        if (!Object.prototype.hasOwnProperty.call(endpoints, list)) throw new Error("Unknown list");
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error("Invalid email");
+        var data = new FormData();
+        data.append("email_address", email);
+        var controller = typeof AbortController === "function" ? new AbortController() : null;
+        var timer = controller ? setTimeout(function () { controller.abort(); }, 20000) : null;
+        var result;
+        try {
+            var options = {
+                method: "POST",
+                mode: "cors",
+                credentials: "omit",
+                headers: { "Accept": "application/json" },
+                body: data
+            };
+            if (controller) options.signal = controller.signal;
+            var response = await fetch(endpoints[list], options);
+            if (!response.ok) throw new Error("Signup failed");
+            result = await response.json();
+        } finally {
+            if (timer) clearTimeout(timer);
+        }
+        if (result && result.status === "success") return;
+        if (result && result.status === "quarantined") {
+            if (await securityCheck(result.url)) {
+                window.dispatchEvent(new CustomEvent("fm-kit-signup-confirmed", { detail: list }));
+                return;
+            }
+        }
+        throw new Error("Signup failed");
+    };
+})();
+
 /* One header and one footer for every page.
    The first time this file runs it writes the header.
    The second time it writes the footer.
@@ -44,9 +140,9 @@
         '<div class="footer-container"><div class="footer-content">' +
         '<div class="footer-section"><h3>FeatherMeals</h3>' +
         '<p>Backcountry meals, made at home. Real food, dried at home, eaten where the trail stops.</p></div>' +
-        '<div class="footer-section"><h3>Quick Links</h3><ul>' + items() + '<li><a href="' + "#meal-plan" + '">Free meal plan</a></li><li><a href="' + href("drying-guide.html") + '">Ingredient guide</a></li></ul></div>' +
+        '<div class="footer-section"><h3>Quick Links</h3><ul>' + items() + '<li><a href="' + "#meal-plan" + '">Free meal plan by email</a></li><li><a href="' + href("drying-guide.html") + '">Ingredient guide</a></li></ul></div>' +
         '</div><div class="updates-row"><form id="updates">' +
-        '<label for="updates-email">Email for occasional FeatherMeals updates</label>' +
+        '<label for="updates-email">Email for our free pantry meal plan and occasional FeatherMeals updates</label>' +
         '<input id="updates-email" type="email" autocomplete="email" required>' +
         '<button type="submit">Sign up</button><span role="status"></span></form>' +
         '<span>Support FeatherMeals · Coming soon</span></div><div class="footer-bottom">' +
@@ -73,18 +169,13 @@
             button.disabled = true;
             status.textContent = "Sending…";
             try {
-                const response = await fetch("https://script.google.com/macros/s/AKfycbzTwkDEjoqkW6saX3hEQhJZ_29aBO70mNOs2-pGVHwV2G72Eh9Q00MR-7PAEWXwMPZ5/exec", {
-                    method: "POST", mode: "no-cors",
-                    body: JSON.stringify({
-                        email: form.querySelector("input").value.trim(),
-                        date: new Date().toISOString(), source: "newsletter"
-                    })
-                });
-                if (!response.ok && response.type !== "opaque") throw Error();
-                status.textContent = "Signup sent. We can’t confirm whether your address was saved.";
+                await window.fmKitSignup("newsletter", form.querySelector("input").value.trim());
+                status.textContent = "You're subscribed! Check your inbox for your free meal plan.";
                 form.reset();
             } catch {
-                status.textContent = "Signup failed. Please try again.";
+                status.textContent = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.querySelector("input").value.trim())
+                    ? "Signup failed. Please try again."
+                    : "Enter a valid email address to sign up.";
             } finally {
                 button.disabled = false;
             }
