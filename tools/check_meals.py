@@ -38,16 +38,18 @@ with sync_playwright() as pw:
             assert panel.evaluate('p=>p.scrollWidth <= p.clientWidth+1'), width
         assert not calls
         panel.locator('summary').first.click()
-        panel.get_by_text('No matches yet.',exact=False).wait_for()
+        panel.get_by_text('No meals yet.',exact=False).wait_for()
         panel.get_by_text("Can't find it? Add a meal").click()
         panel.get_by_text('Publish meal').click()
+        panel.get_by_text('Enter the brand.').wait_for()
+        panel.get_by_text('Close',exact=True).wait_for()
         assert panel.locator('[aria-invalid=true]').count() >= 6
         fits()
         for key,value in dict(brand='Sample', name='Pasta', calories=800, grams=160,
                               servings=2,water_ml=350,source_url='https://example.org/pasta').items():
             panel.locator('[name='+key+']').fill(str(value))
         panel.get_by_text('Publish meal').click()
-        panel.get_by_text('Published successfully.',exact=False).wait_for()
+        panel.get_by_text('Published! Your meal is now in the list.',exact=False).wait_for()
         assert meals[0]['protein'] is None
         search = panel.locator('input[type=search]')
         search.fill('sample')
@@ -61,6 +63,16 @@ with sync_playwright() as pw:
         panel.get_by_text('Report',exact=True).click()
         panel.get_by_text('Reported',exact=True).wait_for()
         assert calls[-1].endswith('/1/report')
+        meals.extend(dict(meals[0],id=i,name=f'Test {i}',water_ml=0,protein=0) for i in range(2,9))
+        search.fill('test')
+        panel.get_by_text('Show more').click()
+        assert panel.locator('.package-row').count()==8
+        assert '0 ml water' not in panel.locator('.package-row').last.inner_text()
+        fits()
+        meals.clear()
+        search.fill('missing')
+        panel.get_by_text('No matches for ‘missing’.',exact=False).wait_for()
+        meals.append(dict(brand='Sample',name='Pasta',id=1,calories=800,grams=160,servings=2))
         search.fill('offline')
         panel.get_by_text('directory is unavailable',exact=False).wait_for()
         fits()

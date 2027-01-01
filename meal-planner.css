@@ -703,15 +703,24 @@
 .package-directory small {display:block;margin-top:5px}
 .package-directory [role=status] {font-size:.9rem;margin:12px 0 8px;color:var(--text-light)}
 .package-notice,.package-entry {background:var(--sage);padding:16px;border-radius:12px}
-.package-results {display:grid;gap:8px;max-height:420px;overflow:auto;grid-template-columns:minmax(0,1fr)}
+.package-results {display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
 .package-results:not(:empty) {margin-bottom:16px}
-.package-row {padding:14px;background:#fafcf9;border:1px solid var(--line);border-radius:12px}
-.package-brand {display:block;font-size:.76rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase}
-.package-row strong {display:block;font-size:1.12rem;color:var(--pine)}
-.package-facts,.package-actions {display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px}
-.package-facts span {font-size:.84rem;padding:3px 9px;border-radius:20px;color:var(--pine);background:#e5efe6}
-.package-actions a,.package-actions .package-report {display:inline-flex;align-items:center;min-height:44px;font:600 .875rem var(--font-body);background:none;border:none;color:var(--pine);text-decoration:none;cursor:pointer}
-.package-actions .package-report {margin-left:auto;color:var(--text-light);padding:0 10px}
+.package-results>.btn {justify-self:center}
+.package-row {
+ display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:center;gap:2px 10px;
+ padding:10px 12px;background:#fafcf9;border:1px solid var(--line);border-radius:12px;line-height:1.25
+}
+.package-brand {font-size:.75rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase}
+.package-row strong {font-size:1.06rem;color:var(--pine)}
+.package-facts,.package-actions {display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.package-facts span {font-size:.78rem;padding:2px 7px;border-radius:20px;color:var(--pine);background:#e5efe6}
+.package-actions {grid-area:1/2/4/3;display:grid;grid-template-columns:auto auto;gap:0 12px;align-self:center}
+.package-actions .btn {grid-area:1/1/2/3}
+.package-actions a,.package-actions .package-report {
+ display:inline-flex;align-items:center;min-height:26px;font:600 .8rem var(--font-body);
+ background:none;border:none;color:var(--text-light);text-decoration:none;cursor:pointer;padding:0
+}
+.package-actions .package-report {justify-self:end}
 .package-actions :is(a,.package-report):hover {text-decoration:underline}
 .package-entry {margin-top:16px}
 .package-entry p {font-size:.94rem;margin:.25rem 0}
@@ -725,13 +734,17 @@
 .package-form :empty:is(small,[role=status]) {display:none}
 .package-form [aria-invalid=true] {border-color:#872b18}
 .package-new {animation:package-highlight 3s ease-out}
-@keyframes package-highlight {from {background:#daefdb;border-color:var(--pine)}}
+@keyframes package-highlight {from {box-shadow:inset 0 0 0 2px var(--pine);border-color:var(--pine)}}
 @media (max-width:640px) {
- .planner-page #days article:has(.package-directory[open]) {border-left:1px solid var(--line);padding-inline:12px}
- .package-results {max-height:60vh}
- .package-actions .btn,.package-directory>.btn,.package-form button {width:100%}
- .package-actions .btn {order:-1}
+ .planner-page #days article:has(.package-directory[open]) {border:0;padding-inline:0;box-shadow:none}
+ .package-row {display:flex;flex-direction:column;border:0;border-top:1px solid var(--line);border-radius:0;padding:8px 0;background:none;gap:3px}
+ .package-results {gap:0}
+ .package-facts span {padding:2px 5px;font-size:.75rem}
+ .package-actions {width:100%;display:flex;gap:8px;margin-top:3px}
+ .package-actions .btn {order:-1;flex:1;padding-inline:5px}
+ .package-actions a,.package-actions .package-report {min-height:44px}
+ .package-directory>.btn,.package-form button {width:100%}
  .package-form {grid-template-columns:minmax(0,1fr)}
  .package-entry {padding:12px}
 }
-.package-actions a::after {content:"";width:14px;height:14px;margin-left:4px;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 13L13 3M4 3H13V12' fill='none' stroke='%23245641' stroke-width='2'/%3E%3C/svg%3E")}
+.package-actions a::after {content:"";width:14px;height:14px;margin-left:4px;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 13L13 3M4 3H13V12' fill='none' stroke='%2354606a' stroke-width='2'/%3E%3C/svg%3E")}

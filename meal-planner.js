@@ -649,9 +649,10 @@
             add.classList.add("btn-primary");
             add.setAttribute("aria-describedby",prefix+"hint");
             for (const control of [report,add]) control.setAttribute("aria-label",control.textContent+" · "+title);
-            const facts = [meal.type,meal.calories+" cal",meal.grams+" g",meal.water_ml+" ml water",
-                meal.servings+(meal.servings===1?" serving":" servings")];
-            if (meal.protein != null) facts.push(meal.protein+" g protein");
+            const facts = [meal.type,meal.calories && meal.calories+" cal",meal.grams && meal.grams+" g",
+                meal.water_ml && meal.water_ml+" ml water",
+                meal.servings && meal.servings+(meal.servings===1?" serving":" servings"),
+                meal.protein && meal.protein+" g protein"].filter(Boolean);
             const actions = el("div",{className:"package-actions"});
             if (/^https:\/\//i.test(meal.source_url)) actions.append(el("a",{
                 href:meal.source_url,target:"_blank",rel:"noopener noreferrer nofollow ugc",
@@ -675,15 +676,28 @@
                     let rows = await request("?q="+encodeURIComponent(search.value.trim()));
                     if (current !== revision) return;
                     if (published) rows = [published,...rows.filter(item=>item.id!==published.id)];
-                    list.replaceChildren(...rows.map(result));
-                    status.textContent = (published ? "Published successfully. " : "") +
-                        (rows.length ? rows.length+(rows.length===1?" meal":" meals") : "No matches yet.");
+                    const query = search.value.trim();
+                    const success = "Published! Your meal is now in the list.";
+                    status.textContent = published ? success : rows.length ?
+                        rows.length+(rows.length===1?" meal":" meals") :
+                        query ? "No matches for ‘"+query+"’. Try a brand name, or add it below." :
+                            "No meals yet. Be the first to add one.";
+                    let shown = 0;
+                    const more = button("Show more",()=>showBatch(true));
+                    function showBatch(focus) {
+                        const cards = rows.slice(shown,shown+6).map(result);
+                        shown += cards.length;
+                        more.remove();
+                        list.append(...cards);
+                        if (shown < rows.length) list.append(more);
+                        if (focus) cards[0].querySelector(".btn-primary").focus();
+                    }
+                    showBatch(false);
                     if (published) list.firstElementChild.classList.add("package-new");
-                    list.scrollTop = 0;
                 } catch (err) {
                     if (current !== revision) return;
                     status.className = "package-notice";
-                    status.textContent = (published ? "Published successfully. " : "")+message(err);
+                    status.textContent = (published ? "Published! Your meal is now in the list. " : "")+message(err);
                     if (published) list.replaceChildren(result(published));
                 }
             },published ? 0 : 300);
@@ -693,6 +707,7 @@
         const contribute = el("div",{id:prefix+"entry",hidden:"",className:"package-entry"});
         const toggle = button("Can't find it? Add a meal",()=>{
             contribute.hidden = !contribute.hidden;
+            toggle.textContent = contribute.hidden ? "Can't find it? Add a meal" : "Close";
             toggle.setAttribute("aria-expanded",String(!contribute.hidden));
             if (!contribute.hidden) form.elements.namedItem("brand").focus();
         });
@@ -727,7 +742,16 @@
                 [el("label",{for:id,text:label}),wrap,error]));
             function validate() {
                 let problem = control.validationMessage;
-                if (!problem && control.required && !control.value.trim()) problem = "Please enter "+label.toLowerCase()+".";
+                if (control.required && !control.value.trim() && !control.validity.badInput) {
+                    problem = {
+                        brand:"Enter the brand.", name:"Enter the meal name.",
+                        servings:"Enter the number of servings in the package.",
+                        calories:"Enter calories for the whole package.",
+                        grams:"Enter the package weight in grams.",
+                        water_ml:"Enter water in ml, or 0 if none is needed.",
+                        source_url:"Enter the product page link."
+                    }[name];
+                }
                 if (!problem && name==="source_url" && !/^https:\/\/[a-z0-9.-]+\.[a-z]{2,}(?:\/[^\s?#\\]*)?$/i.test(control.value))
                     problem = "Use a direct https:// link without tracking codes.";
                 if (!problem && name==="protein" && form.elements.grams.value &&
@@ -742,9 +766,11 @@
         }
         const submit = el("button",{text:"Publish meal",className:"btn btn-primary btn-small"});
         const feedback = el("div",{role:"status"});
-        form.append(submit,feedback);
+        form.prepend(feedback);
+        form.append(submit);
         form.onsubmit = async e => {
             e.preventDefault();
+            feedback.textContent = "";
             const invalid = checks.map(check=>check()).find(Boolean);
             if (invalid) { invalid.focus(); return; }
             const data = Object.fromEntries(new FormData(form));
@@ -757,11 +783,16 @@
                 form.reset();
                 contribute.hidden = true;
                 toggle.setAttribute("aria-expanded","false");
+                toggle.textContent = "Can't find it? Add a meal";
                 search.value = meal.name;
                 search.focus();
                 feedback.textContent = "";
                 lookup(meal);
-            } catch (err) { feedback.textContent = message(err); }
+            } catch (err) {
+                feedback.textContent = message(err);
+                feedback.setAttribute("tabindex","-1");
+                feedback.focus();
+            }
             finally { submit.disabled = false; }
         };
         contribute.append(el("h4",{text:"Add a meal"}),
