@@ -231,9 +231,18 @@
             clearLocal();
             location.reload();
         });
-        await sync();
-        status("Your account is up to date.");
-        const meals=await request("/mine").catch(()=>[]);
+        const mine=request("/mine").catch(()=>null);
+        try {
+            await sync();
+            status("Your account is up to date.");
+        } catch (error) {
+            status(error.message+" Your browser copy is unchanged.");
+        }
+        const meals=await mine;
+        if (!meals) {
+            byId("mine").textContent="Community meals are unavailable. Refresh to try again.";
+            return;
+        }
         for (const meal of meals) {
             const row=document.createElement("p");
             row.textContent=meal.title+" · "+meal.status+" ";

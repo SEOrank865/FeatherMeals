@@ -17,7 +17,10 @@ with sync_playwright() as pw:
     logouts=[]
     def route(r):
         if r.request.url.startswith(base): return r.continue_()
+        if r.request.url.endswith("/mine"):
+            return r.fulfill(json=[dict(id="test",title="Trail Rice",status="published")])
         if r.request.url.endswith("/me"):
+            if logouts: return r.fulfill(content_type="application/json",body="null")
             return r.fulfill(json=dict(id="member",display="Hiker",email="test@example.org"))
         if r.request.url.endswith("/logout"):
             logouts.append(True)
@@ -63,6 +66,7 @@ with sync_playwright() as pw:
         page.evaluate("""localStorage['feathermeals-plan-v1']=JSON.stringify({days:[{}]})""")
         page.goto(base+"account.html")
         page.get_by_text("Offline",exact=False).first.wait_for()
+        page.locator("#mine").get_by_text("Trail Rice",exact=False).first.wait_for()
         page.locator("#logout").click()
         page.get_by_role("button",name="Cancel").click()
         assert page.evaluate("!!localStorage['feathermeals-plan-v1']") and not logouts
