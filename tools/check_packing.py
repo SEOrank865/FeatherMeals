@@ -62,12 +62,17 @@ with sync_playwright() as pw:
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         for query, top in [
             ('rice', ['White rice', 'Brown rice', 'Instant white rice']),
-            ('milk', ['Milk powder', 'Coconut milk (canned)', 'Coconut milk powder']),
+            ('milk', ['Milk powder', 'Buttermilk powder', 'Low-moisture whole milk mozzarella', 'Coconut milk (canned)']),
+            ('oats', ['Oats']),
             ('eggs', ['Egg', 'Powdered egg']),
         ]:
             L('#ingredient-search').fill(query)
             hits = L('#ingredient-suggest strong').all_text_contents()
             assert hits[:len(top)] == top and 'Cheddar' not in hits, hits
+            if query == 'milk':
+                assert 'Instant mashed potatoes' not in hits, hits
+            if query == 'oats':
+                assert 'Gatorade orange drink powder' not in hits, hits
         L('#ingredient-search').fill('beans cooked')
         assert 'Cooked great northern beans' in L('#ingredient-suggest strong').all_text_contents()
     L('#ingredient-search').fill('onion')

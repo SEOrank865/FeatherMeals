@@ -1429,7 +1429,7 @@
     // Common staples should precede foods that merely contain them.
     const staples = {
         rice: ["rice_white", "rice_brown", "rice_instant"],
-        milk: ["milk", "coconut", "fdc_2629367", "fdc_170846", "fdc_171274"],
+        milk: ["milk", "fdc_171274", "fdc_170846", "coconut", "fdc_2629367"],
         eggs: ["egg", "egg_powder"]
     };
 
@@ -1438,7 +1438,7 @@
         if (!query) return [];
         const terms = query.split(" ");
         const preferred = Object.hasOwn(staples, query) ? staples[query] : [];
-        const hits = [];
+        const hits = [], fallback = [];
         for (const food of ingredients) {
             const { names, words, description } = foodIndex.get(food.id);
             const priority = preferred.indexOf(food.id);
@@ -1447,11 +1447,17 @@
             else if (names.includes(query)) rank = 10;
             else if (terms.every(term => words.has(term))) rank = 20;
             else if (terms.every(term => names.some(name => name.includes(term)))) rank = 30;
-            else if (terms.every(term => description.includes(term))) rank = 40;
-            else continue;
-            if (food.id.startsWith("fdc_")) rank++;
+            else {
+                // USDA descriptions can mention unrelated brands or excluded ingredients.
+                if (!hits.length && fallback.length < 8 && terms.every(term => description.includes(term))) {
+                    fallback.push(food);
+                }
+                continue;
+            }
+            if (priority < 0 && food.id.startsWith("fdc_")) rank++;
             hits.push({ food, rank });
         }
+        if (!hits.length) return fallback;
         return hits.sort((a, b) => a.rank - b.rank).slice(0, 8).map(hit => hit.food);
     }
 
