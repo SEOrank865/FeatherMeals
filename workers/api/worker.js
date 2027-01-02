@@ -143,11 +143,56 @@ async function flag(env,sql,user,body,req) {
     requireThat(result[0].meta.changes,"Entry unavailable.",404);
     return json({ok:true});
 }
+async function suggestIngredient(env,sql,user,body,req) {
+    const optional=(value,max)=>value==null || value==="" ? "" : clean(value,max);
+    const name=clean(body.name,100).replace(/\s+/g," ");
+    const brand=optional(body.brand,100), notes=optional(body.notes,500);
+    const link=body.url ?? "";
+    requireThat(typeof link==="string" && link.length<=500);
+    let url="";
+    if (link) {
+        let product;
+        try { product=new URL(link); } catch {}
+        requireThat(product?.protocol==="https:" && !product.username && !product.password &&
+            product.hostname.includes(".") && product.href.length<=500,"Use a full HTTPS product link.");
+        // Only the dedicated product field permits a URL. Never fetch it on the server.
+        url=product.href;
+    }
+    await challenge(env,body.token);
+    await limit(sql,"ingredient-ip:"+req.headers.get("CF-Connecting-IP"),10);
+    if (user) await limit(sql,"ingredient-user:"+user.id,10);
+    const writes=[sql(`INSERT INTO ingredient_requests(id,name,normalized,brand,notes,product_url,created)
+        VALUES(?,?,?,?,?,?,?)
+        ON CONFLICT(normalized) WHERE status='pending' DO UPDATE SET
+        request_count=request_count+1,
+        brand=coalesce(nullif(brand,''),excluded.brand),
+        notes=coalesce(nullif(notes,''),excluded.notes),
+        product_url=coalesce(nullif(product_url,''),excluded.product_url)`,
+        uuid(),name,name.toLowerCase(),brand,notes,url,epoch())];
+    if (user) writes.push(sql(`INSERT OR IGNORE INTO ingredient_request_users(request_id,user_id)
+        SELECT id,? FROM ingredient_requests WHERE normalized=? AND status='pending'`,user.id,name.toLowerCase()));
+    await env.DB.batch(writes);
+    return json({ok:true});
+}
+
+async function reviewIngredients(sql,body,post) {
+    if (!post) {
+        const rows=await sql(`SELECT id,name,brand,notes,product_url,request_count FROM ingredient_requests
+            WHERE status='pending' ORDER BY request_count DESC,created,id`).all();
+        return json(rows.results);
+    }
+    requireThat(["added","declined"].includes(body.action) && typeof body.id==="string");
+    const result=await sql("UPDATE ingredient_requests SET status=? WHERE id=? AND status='pending'",body.action,body.id).run();
+    requireThat(result.meta.changes,"Request already resolved.",409);
+    return json({ok:true});
+}
+
 async function moderate(env,sql,req,body,post) {
     const auth=req.headers.get("Authorization")||"";
     const enc=new TextEncoder();
     requireThat(/^Bearer \S+$/.test(auth) && /^[a-f0-9]{64}$/.test(env.OWNER_KEY_SHA256||"") &&
         crypto.subtle.timingSafeEqual(enc.encode(await hash(auth.slice(7))),enc.encode(env.OWNER_KEY_SHA256)),"Owner access required.",403);
+    if (new URL(req.url).searchParams.get("queue")==="ingredients") return reviewIngredients(sql,body,post);
     if (!post) {
         const rows=await sql(`SELECT m.id,m.status,m.content,u.display,f.reasons,f.note,
             (SELECT json_group_array(json_object('reason',reason,'explanation',explanation)) FROM flags WHERE target=m.id) AS reports
@@ -261,6 +306,7 @@ async function route(req,env) {
     const digest = await hash(read("fm")||"");
     const user = await sql("SELECT users.* FROM users JOIN sessions ON sessions.user=users.id WHERE digest=? AND expires>?",digest,epoch()).first();
     if (!post && path==="/me") return json(user);
+    if (post && path==="/ingredient-requests") return suggestIngredient(env,sql,user,body,req);
     if (path==="/moderate") return moderate(env,sql,req,body,post);
     if (path==="/feedback") return feedback(env,sql,user,body,q,post);
     if (post && path==="/flag") return flag(env,sql,user,body,req);

@@ -83,6 +83,7 @@
                 </div><small>Enter the weight you’ll carry, dried or raw, instead of the package weight.</small></div>
                         <button id="add-ingredient" class="btn btn-outline btn-small" type="button">Add ingredient</button>
                     </div>
+                    <button type="button" id="suggest-ingredient" class="request-link" aria-haspopup="dialog">Suggest a missing ingredient</button>
                     <p id="library-status" class="hint" role="status">Loading the ingredient library…</p>
                     <div id="builder-lines" class="table-wrap"></div>
                     <p class="hint recipe-table-hint">The table lists each food you added, with the amount and the calories and macros for that amount. Change a number to update the row. These figures are estimates from USDA rows.</p>
@@ -134,6 +135,19 @@
         </div>
     </main>
     
+    <dialog id="ingredient-request" aria-labelledby="request-title">
+        <form class="fm-panel">
+            <h2 id="request-title">Suggest a missing ingredient</h2>
+            <p>Tell us what you’d like to pack. Please leave out personal details.</p>
+            <label>Ingredient name<input name="name" required maxlength="100" autofocus></label>
+            <label>Brand or product (optional)<input name="brand" maxlength="100"></label>
+            <label>Notes (optional)<textarea name="notes" maxlength="500"></textarea></label>
+            <label>Product link (optional)<input name="url" type="url" maxlength="500" placeholder="https://"></label>
+            <button class="btn btn-primary" type="submit">Send suggestion</button>
+            <button type="button" class="btn btn-outline">Close</button>
+            <p role="status"></p>
+        </form>
+    </dialog>
     <script src="units.js"></script>
     <script src="script.js"></script>
     <script src="energy.js"></script>

@@ -1476,7 +1476,10 @@
         if (!hits.length) {
             list.hidden = false;
             box.setAttribute("aria-expanded", "true");
-            list.appendChild(el("li", { className: "suggest-empty", text: "No ingredient matches that." }));
+            const empty = el("li", { className: "suggest-empty" });
+            empty.append(el("button", { type: "button", className: "request-link",
+                text: "Can't find it? Suggest an ingredient", onclick: () => document.getElementById("suggest-ingredient").click() }));
+            list.append(empty);
             return;
         }
         hits.forEach((food) => {
@@ -2681,6 +2684,45 @@
 
     if (librarySearch) librarySearch.addEventListener("input", renderLibrary);
     const ingredientSearch = document.getElementById("ingredient-search");
+    const requestDialog = document.getElementById("ingredient-request");
+    if (requestDialog) {
+        let requestGeneration = 0;
+        const form = requestDialog.querySelector("form");
+        const send = form.querySelector('[type="submit"]');
+        const close = form.querySelector('[type="button"]');
+        const status = form.querySelector('[role="status"]');
+        document.getElementById("suggest-ingredient").onclick = openIngredientRequest;
+        close.onclick = () => requestDialog.close();
+        function openIngredientRequest() {
+            requestGeneration++;
+            form.reset();
+            send.disabled = false;
+            status.textContent = "";
+            form.elements.namedItem("name").value = ingredientSearch.value.trim().slice(0, 100);
+            document.getElementById("ingredient-suggest").hidden = true;
+            ingredientSearch.setAttribute("aria-expanded", "false");
+            requestDialog.showModal();
+        }
+        form.onsubmit = async event => {
+            event.preventDefault();
+            if (send.disabled) return;
+            send.disabled = true;
+            const current = requestGeneration;
+            status.textContent = "Sending…";
+            try {
+                await FMAccount.post("/ingredient-requests", Object.fromEntries(new FormData(form)));
+                if (!requestDialog.open || current !== requestGeneration) return;
+                form.reset();
+                status.textContent = "Thanks, we'll look into adding it.";
+                close.focus();
+            } catch (error) {
+                if (!requestDialog.open || current !== requestGeneration) return;
+                status.textContent = error.message || "Please try again later.";
+            } finally {
+                if (current === requestGeneration) send.disabled = false;
+            }
+        };
+    }
     if (ingredientSearch) {
         ingredientSearch.addEventListener("input", () => {
             pickedId = "";

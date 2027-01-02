@@ -750,3 +750,27 @@
 .package-preview:empty {display:none}
 .package-preview {display:grid;gap:8px;min-width:0;color:var(--pine)}
 .package-preview>.package-report {justify-self:start;border:0;background:none;color:var(--pine);font:inherit;text-decoration:underline;min-height:44px;cursor:pointer}
+
+#ingredient-request {
+    box-sizing: border-box;
+    width: calc(100% - 2rem);
+    max-width: 30rem;
+    margin: auto;
+    padding: clamp(1rem, 4vw, 1.75rem);
+    box-shadow: 0 12px 40px rgb(0 0 0 / 18%);
+    max-height: 90dvh;
+    border: 1px solid var(--border-color);
+    border-radius: 1rem;
+    color: inherit;
+}
+#ingredient-request::backdrop { background: rgb(0 0 0 / 45%); }
+#ingredient-request .fm-panel { margin: 0; }
+.request-link {
+    background: none;
+    border: 0;
+    padding: .5rem 0;
+    font: inherit;
+    color: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+}

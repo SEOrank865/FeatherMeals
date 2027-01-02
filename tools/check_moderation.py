@@ -22,6 +22,9 @@ with sync_playwright() as pw:
         url=r.request.url
         if url.startswith(base): return r.continue_()
         if '/stats?' in url: return r.fulfill(json=dict(rows=[]))
+        if url.endswith('/moderate?queue=ingredients'):
+            assert r.request.headers['authorization']=='Bearer test'
+            return r.fulfill(json=[dict(id='request',name='Bean flakes',request_count=3)])
         if url.endswith('/moderate'):
             assert r.request.headers['authorization']=='Bearer test'
             return r.fulfill(json=[dict(id='test',status='hidden',content=meal,display='Hiker',
@@ -38,6 +41,35 @@ with sync_playwright() as pw:
     page.locator('#owner-review summary').click()
     page.get_by_text('Request fixes').wait_for()
     assert 'Test report' in page.locator('#owner-review').inner_text()
+    page.get_by_text("Bean flakes × 3").wait_for()
+    for width in (390,1280):
+        page.set_viewport_size(dict(width=width,height=800))
+        page.goto(base+"recipe-builder.html")
+        page.evaluate("() => { FMAccount.post=async (path,data)=>{window.sent=[path,data.name]} }")
+        page.locator("#ingredient-search").fill("Bean flakes")
+        page.get_by_text("Can't find it? Suggest an ingredient").click()
+        form=page.locator("#ingredient-request")
+        assert form.locator("[name=name]").input_value()=="Bean flakes"
+        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        form.get_by_text("Send suggestion").click()
+        form.get_by_text("Thanks, we'll look into adding it.").wait_for()
+        assert page.evaluate("window.sent")==["/ingredient-requests","Bean flakes"]
+        form.get_by_text("Close").click()
+        page.locator("#suggest-ingredient").click()
+        assert form.is_visible()
+        bounds=form.bounding_box()
+        assert abs(bounds["x"]*2+bounds["width"]-width)<=2, bounds
+        assert abs(bounds["y"]*2+bounds["height"]-800)<=2, bounds
+        assert form.evaluate("el=>parseFloat(getComputedStyle(el).paddingLeft)>=16")
+        page.evaluate("() => { FMAccount.post=()=>new Promise(resolve=>window.finish=resolve) }")
+        form.get_by_text("Send suggestion").click()
+        form.get_by_text("Close").click()
+        page.locator("#suggest-ingredient").click()
+        form.locator("[name=name]").fill("Vinegar powder")
+        page.evaluate("window.finish()")
+        assert form.locator("[name=name]").input_value()=="Vinegar powder"
+        assert form.locator("[role=status]").inner_text()==""
+        assert form.get_by_text("Send suggestion").is_enabled()
     assert not errors,errors
     browser.close()
 server.shutdown()
