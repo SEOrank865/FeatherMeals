@@ -11,13 +11,14 @@ root = Path(__file__).resolve().parent.parent
 base = "https://feathermeals.com/"
 directory = "drying-guide.html"
 library = json.loads((root / "data/ingredients.json").read_text())
-foods = library["ingredients"]
 veg = json.loads((root / "tools/vegetables.json").read_text())
 notes = {}
 for line in (root / "tools/ingredient-notes.txt").read_text().splitlines():
     key, weight, intro, text, target = line.split("|")
     assert key not in notes
     notes[key] = (int(weight), intro, text, target)
+# Only ingredients with authored guide content have pages.
+foods = [f for f in library["ingredients"] if f["id"] in notes or f["id"] in veg]
 assert not notes.keys() & veg.keys()
 assert set(notes) | set(veg) == {f["id"] for f in foods}
 assert len(foods) == len(notes) + len(veg)
