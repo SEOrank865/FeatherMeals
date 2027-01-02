@@ -31,13 +31,14 @@
         dialog.className="fm-challenge";
         dialog.append(target,cancel);
         document.body.append(dialog);
-        dialog.showModal();
+        // Only show the dialog if Turnstile needs interaction.
         let widget;
         try {
             return await new Promise((resolve,reject)=>{
                 const fail=()=>reject(Error("Security check incomplete."));
                 dialog.onclose=fail;
-                widget=turnstile.render(target,{sitekey:siteKey,size:"flexible",callback:resolve,"error-callback":fail});
+                setTimeout(fail,60000);
+                widget=turnstile.render(target,{sitekey:siteKey,size:"flexible",appearance:"interaction-only","before-interactive-callback":()=>dialog.showModal(),callback:resolve,"error-callback":fail});
             });
         } finally {
             if (widget!=null) turnstile.remove(widget);
@@ -191,7 +192,7 @@
             status("Display name saved.");
         });
         byId("logout").onclick=run(async()=>{
-            await sync();
+            await sync().catch(()=>{});
             await request("/logout",{});
             clearLocal();
             location.reload();

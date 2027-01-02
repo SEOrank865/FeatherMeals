@@ -3,14 +3,16 @@ const assert=require("node:assert/strict");
 const fs=require("node:fs");
 const messages=[];
 const mf=new Miniflare({
-    modules:true,script:fs.readFileSync(__dirname+"/worker.js","utf8").replace("return env.EMAIL.send", 'env={EMAIL:{send:data=>fetch("https://mock.invalid/mail",{method:"POST",body:JSON.stringify(data)})}}; return env.EMAIL.send'),compatibilityDate:"2025-06-01",
-    d1Databases:["DB"],bindings:{TURNSTILE_SECRET:"test",GOOGLE_CLIENT_ID:"test",GOOGLE_SECRET:"test"},
+    modules:true,scriptPath:__dirname+"/worker.js",compatibilityDate:"2025-06-01",
+    d1Databases:["DB"],bindings:{RESEND_API_KEY:"mock",TURNSTILE_SECRET:"test",GOOGLE_CLIENT_ID:"test",GOOGLE_SECRET:"test"},
     outboundService:async req=>{
         if(req.url.includes("turnstile")) return Response.json({success:(await req.text()).includes("response=ok"),hostname:"feathermeals.com"});
         if(req.url.includes("oauth2")) return Response.json({access_token:"local"});
         if(req.url.includes("userinfo")) return Response.json({email_verified:true,email:"google@example.com"});
-        assert.equal(req.url,"https://mock.invalid/mail");
+        assert.equal(req.url,"https://api.resend.com/emails");
+        assert.equal(req.headers.get("Authorization"),"Bearer mock");
         messages.push(await req.json());
+        assert.equal(messages.at(-1).from,"hello@feathermeals.com");
         return Response.json({});
     }
 });

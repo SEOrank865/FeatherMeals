@@ -6,11 +6,12 @@ Set its UUID in wrangler.toml. Run from workers/api after approval.
 1. Register a Google web OAuth client with callback https://api.feathermeals.com/google
    and configure GOOGLE_CLIENT_ID. Set GOOGLE_SECRET using Wrangler secrets.
 2. Create a managed Turnstile widget for feathermeals.com. Set TURNSTILE_SITE_KEY
-   and secret TURNSTILE_SECRET. Enable Cloudflare Email Service for transactional
-   sending, verify feathermeals.com and complete its DNS requirements. Bind EMAIL
-   via send_email without destination restrictions. Verify hello@feathermeals.com
-   can send to an external inbox before launch. Routing-only accounts with
-   verified destinations are insufficient. No Resend key is needed.
+   and secret TURNSTILE_SECRET. Use Resend for transactional mail. Add feathermeals.com
+   under Domains. Copy the exact DKIM TXT record (resend._domainkey), SPF TXT
+   and MX records for the send subdomain from Resend into Cloudflare DNS.
+   Keep existing inbound MX records. Check DMARC at _dmarc and verify domain
+   status before sending from hello@feathermeals.com. Create a sending-only
+   key for this domain and run wrangler secret put RESEND_API_KEY.
    Google consent requires openid and email. Register https://feathermeals.com
    as the web origin and publish the consent screen after testing.
 3. Apply schema.sql with wrangler d1 execute feathermeals-accounts --remote --file schema.sql.

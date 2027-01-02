@@ -25,7 +25,10 @@ async function external(env,url,options) {
     return response.json();
 }
 async function mail(env,to,subject,text) {
-    return env.EMAIL.send({from:"hello@feathermeals.com",to,subject,text});
+    return external(env,"https://api.resend.com/emails",{
+        method:"POST",headers:{Authorization:"Bearer "+env.RESEND_API_KEY,"Content-Type":"application/json"},
+        body:JSON.stringify({from:"hello@feathermeals.com",to,subject,text})
+    });
 }
 async function challenge(env,token) {
     requireThat(env.TURNSTILE_SECRET && typeof token==="string" && token.length<=2048,"Complete the security check.",403);
