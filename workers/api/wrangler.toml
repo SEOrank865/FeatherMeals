@@ -11,5 +11,5 @@ binding = "DB"
 database_name = "feathermeals-accounts"
 database_id = "a7c4b4e9-bfdc-4f9c-a34c-46f5a12efa8b"
 [vars]
-GOOGLE_CLIENT_ID = ""
+GOOGLE_CLIENT_ID = "770841654999-1b7ett08jaugdkt1vgfam4kmcscj2fro.apps.googleusercontent.com"
 TURNSTILE_SITE_KEY = "0x4AAAAAAHNZ9hfh3jJLKE-h"
