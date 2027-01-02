@@ -54,6 +54,27 @@ with sync_playwright() as pw:
     page.unroute('**/data/site-recipes.json',hold)
     go('recipe-builder')
     L('#view-raw').click()
+    for width in (390, 1280):
+        page.set_viewport_size(dict(width=width, height=800))
+        for query, expected in [('dried onion','fdc_170002'), ('onion flakes','fdc_170002'), ('tvp','fdc_2671857')]:
+            L('#ingredient-search').fill(query)
+            assert L('#ingredient-suggest button').first.get_attribute('data-id') == expected
+            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        for query, top in [
+            ('rice', ['White rice', 'Brown rice', 'Instant white rice']),
+            ('milk', ['Milk powder', 'Buttermilk powder', 'Low-moisture whole milk mozzarella', 'Coconut milk (canned)']),
+            ('oats', ['Oats']),
+            ('eggs', ['Egg', 'Powdered egg']),
+        ]:
+            L('#ingredient-search').fill(query)
+            hits = L('#ingredient-suggest strong').all_text_contents()
+            assert hits[:len(top)] == top and 'Cheddar' not in hits, hits
+            if query == 'milk':
+                assert 'Instant mashed potatoes' not in hits, hits
+            if query == 'oats':
+                assert 'Gatorade orange drink powder' not in hits, hits
+        L('#ingredient-search').fill('beans cooked')
+        assert 'Cooked great northern beans' in L('#ingredient-suggest strong').all_text_contents()
     L('#ingredient-search').fill('onion')
     L('#ingredient-suggest li').first.click()
     L('#new-amount').fill('100')
@@ -102,7 +123,10 @@ with sync_playwright() as pw:
         assert 'For a kitchen test' in guide.read_text()
     go('drying-guide')
     cards=L('section[data-search]')
-    assert cards.count()==len(json.loads(Path("data/ingredients.json").read_text())["ingredients"])
+    guided = {line.split('|')[0] for line in Path('tools/ingredient-notes.txt').read_text().splitlines()}
+    guided.update(json.loads(Path('tools/vegetables.json').read_text()))
+    assert guided <= {f['id'] for f in json.loads(Path('data/ingredients.json').read_text())['ingredients']}
+    assert cards.count() == len(guided)
     assert all(x.inner_text().strip()==x.locator('a').inner_text() for x in cards.all())
     urls=[x.text.split('/')[-1] for x in ElementTree.parse('sitemap.xml').iterfind('.//{*}loc')]
     for link in cards.locator('a').all():

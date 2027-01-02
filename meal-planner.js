@@ -42,6 +42,8 @@
     const readout = document.getElementById("readout");
 
     let ingredients = [];
+    const foodById = new Map();
+    const foodIndex = new Map();
     let siteRecipes = [];
     let customRecipes = loadJson(STORAGE_RECIPES, []);
     let plan = loadJson(STORAGE_PLAN, null);
@@ -160,7 +162,7 @@
 
     function nutrientsFor(food, view) {
         if (food.asIs) {
-            return { per100g: food.per100g, note: "Already dry. Packed as you buy it." };
+            return { per100g: food.per100g, note: "Packed as you buy it." };
         }
         if (view === "dehydrated") {
             const wet = (food.cooked && food.cooked.per100g) || food.per100g;
@@ -250,7 +252,7 @@
     function findFood(line) {
         const id = line && line.ingredientId;
         const legacy = line && line.legacyBasis;
-        const food = ingredients.find((item) => item.id === id);
+        const food = foodById.get(id);
         if (!food) return null;
         if (legacy === "raw" && food.raw) {
             return Object.assign({}, food, {
@@ -1044,8 +1046,12 @@
                     if (!opt.value) continue;
                     const [kind,id] = opt.value.split(":");
                     const names = kind === "site" ? siteRecipes.find(r=>r.id===id)?.items?.map(i=>i[0])
-                        : customRecipes.find(r=>r.id===id)?.lines.map(l=>findFood(l)?.name);
-                    if (![opt.text,...(names||[])].join(" ").toLowerCase().includes(q)) continue;
+                        : customRecipes.find(r=>r.id===id)?.lines.flatMap(l => {
+                            const food = findFood(l);
+                            return [food?.name, ...(food?.aliases || [])];
+                        });
+                    const searchable = normalizeFood([opt.text, ...(names || [])].join(" "));
+                    if (!normalizeFood(q).split(" ").every(term => searchable.includes(term))) continue;
                     const item = lookupMeal(opt.value);
                     const photo = thumbnails[siteRecipes.find(r=>r.id===id)?.href];
                     results.append(el("button",{type:"button",role:"option",tabindex:"-1",text:opt.text+" · "+Math.round(item.kcal)+" kcal · "+mealWeight({...item, servings:1}),
@@ -1416,9 +1422,43 @@
     let pickedId = "";
     let guideArticles = [];
 
-    function foodMatches(food, query) {
-        if (!query) return false;
-        return matchesFood(food, query);
+    function normalizeFood(text) {
+        return text.toLowerCase().replace(/[-(),\s]+/g, " ").trim();
+    }
+
+    // Common staples should precede foods that merely contain them.
+    const staples = {
+        rice: ["rice_white", "rice_brown", "rice_instant"],
+        milk: ["milk", "fdc_171274", "fdc_170846", "coconut", "fdc_2629367"],
+        eggs: ["egg", "egg_powder"]
+    };
+
+    function suggestions(text) {
+        const query = normalizeFood(text);
+        if (!query) return [];
+        const terms = query.split(" ");
+        const preferred = Object.hasOwn(staples, query) ? staples[query] : [];
+        const hits = [], fallback = [];
+        for (const food of ingredients) {
+            const { names, words, description } = foodIndex.get(food.id);
+            const priority = preferred.indexOf(food.id);
+            let rank;
+            if (priority >= 0) rank = priority;
+            else if (names.includes(query)) rank = 10;
+            else if (terms.every(term => words.has(term))) rank = 20;
+            else if (terms.every(term => names.some(name => name.includes(term)))) rank = 30;
+            else {
+                // USDA descriptions can mention unrelated brands or excluded ingredients.
+                if (!hits.length && fallback.length < 8 && terms.every(term => description.includes(term))) {
+                    fallback.push(food);
+                }
+                continue;
+            }
+            if (priority < 0 && food.id.startsWith("fdc_")) rank++;
+            hits.push({ food, rank });
+        }
+        if (!hits.length) return fallback;
+        return hits.sort((a, b) => a.rank - b.rank).slice(0, 8).map(hit => hit.food);
     }
 
     function renderSuggest() {
@@ -1432,7 +1472,7 @@
             box.setAttribute("aria-expanded", "false");
             return;
         }
-        const hits = ingredients.filter((food) => foodMatches(food, query)).slice(0, 8);
+        const hits = suggestions(query);
         if (!hits.length) {
             list.hidden = false;
             box.setAttribute("aria-expanded", "true");
@@ -1792,7 +1832,7 @@
               const lineLabel =
                 recipeLabel + " ingredient " + (lineIndex + 1);
               check(
-                ingredients.some((f) => f.id === ingredientId),
+                foodById.has(ingredientId),
                 lineLabel + " is not in the ingredient library.",
               );
               check(
@@ -2201,24 +2241,22 @@
         return bits.join(". ");
     }
 
-    function matchesFood(food, query) {
-        if (!query) return true;
-        const hay = [
-            food.name,
-            food.usdaName,
-            food.category,
-            food.note,
-            food.raw && food.raw.usdaName,
-            food.cooked && food.cooked.usdaName
-        ].filter(Boolean).join(" ").toLowerCase();
-        return hay.includes(query);
+    function indexFood(food) {
+        const names = [food.name, ...(food.aliases || [])].map(normalizeFood);
+        const description = normalizeFood([
+            ...names, food.usdaName,
+            food.raw?.usdaName, food.cooked?.usdaName
+        ].filter(Boolean).join(" "));
+        const words = new Set(names.join(" ").split(" "));
+        foodIndex.set(food.id, { names, words, description });
+        foodById.set(food.id, food);
     }
 
     function renderLibrary() {
         if (!libraryBody) return;
         const query = (librarySearch && librarySearch.value || "").trim().toLowerCase();
         libraryBody.replaceChildren();
-        ingredients.filter((food) => matchesFood(food, query)).forEach((food) => {
+        ingredients.filter(food => foodIndex.get(food.id).description.includes(normalizeFood(query))).forEach((food) => {
             const info = nutrientsFor(food, plan.view);
             const who = identity(food, plan.view);
             const p = info.per100g;
@@ -2235,7 +2273,7 @@
                 el("td", { text: Number(p.protein).toFixed(1) }),
                 el("td", { text: Number(p.fat).toFixed(1) }),
                 el("td", { text: Number(p.carbohydrate).toFixed(1) }),
-                el("td", { text: Number(p.water).toFixed(1) })
+                el("td", { text: p.water == null ? "—" : Number(p.water).toFixed(1) })
             ]));
         });
     }
@@ -2529,9 +2567,9 @@
         if (!plan.draft) return;
         const box = document.getElementById("ingredient-search");
         const typed = box ? box.value.trim().toLowerCase() : "";
-        let food = ingredients.find((item) => item.id === pickedId);
+        let food = foodById.get(pickedId);
         if (!food && typed) {
-            food = ingredients.find((item) => item.name.toLowerCase() === typed) || ingredients.find((item) => foodMatches(item, typed));
+            food = suggestions(typed)[0];
         }
         if (!food) {
             setLibraryStatus("Pick an ingredient from the search list first.");
@@ -2706,6 +2744,7 @@
             jobs.push(fetchJson("data/ingredients.json").then((library) => {
                 if (!library || !Array.isArray(library.ingredients)) throw new Error("ingredients");
                 ingredients = library.ingredients;
+                ingredients.forEach(indexFood);
                 setLibraryStatus("");
             }).catch(() => {
                 ingredients = [];
@@ -2743,7 +2782,7 @@
             render();
             if (builderForm && ingredientSearch) {
                 const id = new URLSearchParams(location.search).get("ingredient");
-                const food = ingredients.find(item => item.id === id);
+                const food = foodById.get(id);
                 if (food) {
                     pickedId = food.id;
                     ingredientSearch.value = food.name;
