@@ -4,7 +4,7 @@ const fs=require("node:fs");
 const messages=[];
 const mf=new Miniflare({
     modules:true,scriptPath:__dirname+"/worker.js",compatibilityDate:"2025-06-01",
-    d1Databases:["DB"],bindings:{RESEND_API_KEY:"mock",TURNSTILE_SECRET:"test",GOOGLE_CLIENT_ID:"test",GOOGLE_SECRET:"test"},
+    d1Databases:["DB"],bindings:{RESEND_API_KEY:"mock",OWNER_KEY_SHA256:require("node:crypto").createHash("sha256").update("local-owner").digest("hex"),TURNSTILE_SECRET:"test",GOOGLE_CLIENT_ID:"test",GOOGLE_SECRET:"test"},
     outboundService:async req=>{
         if(req.url.includes("turnstile")) return Response.json({success:(await req.text()).includes("response=ok"),hostname:"feathermeals.com"});
         if(req.url.includes("oauth2")) return Response.json({access_token:"local"});
@@ -75,6 +75,39 @@ async function test(){
     assert.equal(first.email,undefined);
     assert.equal((await (await call("/community?q=pot&tag=Vegan")).json()).length,1);
     assert.equal((await (await call("/community?tag=Vegetarian")).json()).length,0);
+    const owner={Authorization:"Bearer local-owner"};
+    const act=(action,extra={})=>call("/moderate",{id,action,...extra},"",owner);
+    const report=(who,reason="Spam")=>call("/flag",{id,reason,explanation:"Check this entry",token},who);
+    assert.equal((await call("/moderate")).status,403);
+    assert.equal((await report("","Unsafe food handling")).status,200);
+    assert.equal((await read()).length,1);
+    assert.equal((await report(other,"Unsafe food handling")).status,200);
+    assert.equal((await read()).length,0);
+    const queue=await (await call("/moderate",null,"",owner)).json();
+    assert.equal(queue[0].reports.length,2);
+    assert.ok(!JSON.stringify(queue).includes("@example.com"));
+    await act("publish");
+    await report(other);
+    await report(other);
+    await report(cookie);
+    assert.equal((await read()).length,1);
+    const third=await signin("three@example.com");
+    await report(third);
+    assert.equal((await read()).length,0);
+    await act("publish");
+    const count=messages.length;
+    assert.equal((await act("fix",{reasons:["Wrong tags"],note:"Check https://www.fsis.usda.gov/",visible:true})).status,200);
+    assert.equal(messages.length,count+1);
+    assert.equal(messages.at(-1).to,"one@example.com");
+    assert.ok((await (await call("/mine",null,cookie)).json())[0].note);
+    assert.equal((await call("/mine",{id,token},other)).status,404);
+    assert.ok(messages.at(-1).text.includes("?edit="+id));
+    assert.equal((await read()).length,1);
+    assert.equal((await call("/edit?id="+id,null,other)).status,404);
+    assert.equal((await call("/edit",{id,token,title:"Rice revised"},cookie)).status,200);
+    assert.equal((await read()).length,0);
+    await act("publish");
+    assert.equal((await read())[0].title,"Rice revised");
     assert.equal((await call("/delete",{token},cookie)).status,200);
     assert.equal(await (await call("/me",null,cookie)).json(),null);
     assert.equal((await db.prepare("SELECT count(*) AS n FROM work").first()).n,0);

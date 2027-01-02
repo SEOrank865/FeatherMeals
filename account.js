@@ -233,6 +233,26 @@
         });
         await sync();
         status("Your account is up to date.");
+        const meals=await request("/mine").catch(()=>[]);
+        for (const meal of meals) {
+            const row=document.createElement("p");
+            row.textContent=meal.title+" · "+meal.status+" ";
+            if (meal.note && meal.status!=="review") {
+                const edit=document.createElement("a");
+                edit.href="community.html?edit="+encodeURIComponent(meal.id);
+                edit.textContent="Review requested changes";
+                row.append(edit," ");
+            }
+            const remove=document.createElement("button");
+            remove.textContent="Unshare and delete";
+            remove.onclick=run(async()=>{
+                if (!confirm("Delete this community meal? Copies in trips will remain.")) return;
+                await post("/mine",{id:meal.id});
+                row.remove();
+            });
+            row.append(remove);
+            byId("mine").append(row);
+        }
     }
     byId("magic").onsubmit=run(async event=>{
         await post("/signin",{email:event.target.elements.email.value});

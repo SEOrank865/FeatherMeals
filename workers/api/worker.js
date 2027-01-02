@@ -83,12 +83,77 @@ async function browse(sql,q) {
     const id=q.get("id");
     const search=(q.get("q")||"").trim().slice(0,100);
     const rows=await sql(`SELECT meals.id,content,display FROM meals JOIN users ON author=users.id
-        WHERE status='published' AND (? IS NULL OR meals.id=?)
+        WHERE status IN ('published','visible-fixes') AND (? IS NULL OR meals.id=?)
         AND instr(lower(json_extract(content,'$.title','$.description','$.tags','$.diets')),lower(?))>0
         AND (?='' OR EXISTS(SELECT 1 FROM json_each(content,'$.tags') WHERE value=?)
         OR EXISTS(SELECT 1 FROM json_each(content,'$.diets') WHERE value=?))
         ORDER BY created DESC LIMIT 100`,id,id,search,...Array(3).fill(q.get("tag")||"")).all();
     return json(rows.results.map(({id,display,content})=>({id,display,...JSON.parse(content)})));
+}
+
+const reasons=["Unsafe food handling","Wrong tags","Spam","Offensive","Other"];
+async function flag(env,sql,user,body,req) {
+    await challenge(env,body.token);
+    await limit(sql,"report:"+(user?.id || req.headers.get("CF-Connecting-IP")),12);
+    const {id,reason,explanation}=body;
+    requireThat(reasons.includes(reason) && typeof explanation==="string" && explanation.trim() && explanation.length<=600);
+    const result=await env.DB.batch([
+        sql(`INSERT INTO flags SELECT id,?,?,?,? FROM meals WHERE id=? AND status IN ('published','visible-fixes')
+             ON CONFLICT(target,reporter) DO UPDATE SET reason=excluded.reason,explanation=excluded.explanation`,
+             user?.id||null,reason,explanation.trim(),epoch(),id),
+        sql(`UPDATE meals SET status='hidden' WHERE id=? AND status IN ('published','visible-fixes')
+             AND (?='Unsafe food handling' OR (SELECT count(DISTINCT reporter) FROM flags WHERE target=?)>=3)`,id,user?reason:"",id)
+    ]);
+    requireThat(result[0].meta.changes,"Entry unavailable.",404);
+    return json({ok:true});
+}
+async function moderate(env,sql,req,body,post) {
+    const auth=req.headers.get("Authorization")||"";
+    const enc=new TextEncoder();
+    requireThat(/^Bearer \S+$/.test(auth) && /^[a-f0-9]{64}$/.test(env.OWNER_KEY_SHA256||"") &&
+        crypto.subtle.timingSafeEqual(enc.encode(await hash(auth.slice(7))),enc.encode(env.OWNER_KEY_SHA256)),"Owner access required.",403);
+    if (!post) {
+        const rows=await sql(`SELECT m.id,m.status,m.content,u.display,f.reasons,f.note,
+            (SELECT json_group_array(json_object('reason',reason,'explanation',explanation)) FROM flags WHERE target=m.id) AS reports
+            FROM meals m JOIN users u ON u.id=m.author LEFT JOIN fixes f ON f.target=m.id
+            ORDER BY (m.status!='published' OR EXISTS(SELECT 1 FROM flags WHERE target=m.id)) DESC,m.created DESC,m.id LIMIT 25 OFFSET ?`,25*Math.max(0,Number(new URL(req.url).searchParams.get("page"))|0)).all();
+        return json(rows.results.map(row=>({...row,content:JSON.parse(row.content),reports:JSON.parse(row.reports)})));
+    }
+    const {action,id}=body;
+    requireThat(typeof id==="string");
+    const row=await sql("SELECT status,content,email FROM meals JOIN users ON author=users.id WHERE meals.id=?",id).first();
+    requireThat(row,"Entry not found.",404);
+    if (action==="delete") await sql("DELETE FROM meals WHERE id=?",id).run();
+    else if (action==="hide") await sql("UPDATE meals SET status='hidden' WHERE id=?",id).run();
+    else if (action==="publish") {
+        await env.DB.batch([sql("DELETE FROM flags WHERE target=?",id),sql("DELETE FROM fixes WHERE target=?",id),
+            sql("UPDATE meals SET status='published' WHERE id=?",id)]);
+    } else if (action==="fix") {
+        requireThat(Array.isArray(body.reasons)&&body.reasons.length>0&&body.reasons.length<=5&&body.reasons.every(r=>reasons.includes(r)));
+        requireThat(typeof body.note==="string" && body.note.trim() && body.note.length<=1000);
+        const note=body.note.trim(), why=body.reasons.join(", ");
+        const keep=body.visible===true && row.status==="published" && !body.reasons.includes(reasons[0]);
+        await env.DB.batch([
+            sql("INSERT OR REPLACE INTO fixes VALUES(?,?,?)",id,why,note),
+            sql("UPDATE meals SET status=CASE WHEN status='published' AND ? THEN 'visible-fixes' ELSE 'needs-fixes' END WHERE id=?",keep?1:0,id)
+        ]);
+        await mail(env,row.email,"Please update your FeatherMeals recipe",
+            why+"\n"+note+"\nSign in with your creator account, then edit your recipe here:\n"+site+"/community.html?edit="+id);
+    } else requireThat(false);
+    return json({ok:true});
+}
+async function editRecipe(env,sql,user,body,q,post) {
+    const id=post?body.id:q.get("id");
+    const row=await sql("SELECT content,note,reasons FROM meals JOIN fixes ON target=id WHERE id=? AND author=?",id,user.id).first();
+    requireThat(row,"No edit request for this account.",404);
+    if (!post) return json({meal:JSON.parse(row.content),note:row.note,reasons:row.reasons});
+    await challenge(env,body.token);
+    await limit(sql,user.id+":edit",10);
+    const content=recipe({...JSON.parse(row.content),...body});
+    const saved=await sql(`UPDATE meals SET content=?,status='review' WHERE id=? AND author=?
+        AND EXISTS(SELECT 1 FROM fixes WHERE target=?)`,JSON.stringify(content),id,user.id,id).run();
+    requireThat(saved.meta.changes);
+    return json({ok:true});
 }
 
 async function route(req,env) {
@@ -159,7 +224,19 @@ async function route(req,env) {
     const digest = await hash(read("fm")||"");
     const user = await sql("SELECT users.* FROM users JOIN sessions ON sessions.user=users.id WHERE digest=? AND expires>?",digest,epoch()).first();
     if (!post && path==="/me") return json(user);
+    if (path==="/moderate") return moderate(env,sql,req,body,post);
+    if (post && path==="/flag") return flag(env,sql,user,body,req);
     requireThat(user,"Sign in to continue.",401);
+    if (path==="/mine") {
+        if (!post) return json((await sql(`SELECT id,status,json_extract(content,'$.title') AS title,note
+            FROM meals LEFT JOIN fixes ON target=id WHERE author=? AND json_extract(content,'$.kind') IS NULL
+            ORDER BY created DESC`,user.id).all()).results);
+        await challenge(env,body.token);
+        const removed=await sql("DELETE FROM meals WHERE author=? AND id=?",user.id,body.id).run();
+        requireThat(removed.meta.changes,"Meal unavailable.",404);
+        return json({ok:true});
+    }
+    if (path==="/edit") return editRecipe(env,sql,user,body,q,post);
     if (post && path==="/community") {
         await challenge(env,body.token);
         await limit(sql,user.id+":publish",10);

@@ -37,3 +37,14 @@ builder estimates per serving. High protein means at least 20 g, low carb
 at most 20 g, high calorie at least 600 kcal. These are browsing filters,
 not independently verified nutrition claims. Diet labels are self-reported.
 The public directory returns up to 100 recent meals per search.
+
+## Part 3 · Moderation
+
+Reapply schema.sql on the same DB to create flags and fixes. Reuse email and
+Turnstile configuration. Set OWNER_KEY_SHA256 to the same lowercase SHA-256
+hex digest used for owner access to click stats. The stats-only key cannot
+list reports. Publish the updated private dashboard and moderation.js together.
+A signed-in safety report hides immediately. Guest reports are visible for review but
+only distinct accounts count toward the three-report threshold. Republishing
+clears reports and fix requests. If mail fails the request stays recorded.
+Check the dashboard and retry delivery. Use a test mailbox for staging.

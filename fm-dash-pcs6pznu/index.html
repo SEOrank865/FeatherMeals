@@ -145,6 +145,8 @@
         </section>
 
         <div id="dash" hidden>
+            <section id="owner-review" class="card"></section>
+            <script src="../moderation.js"></script>
             <section class="card">
                 <div class="toolbar">
                     <h2>Filters</h2>
@@ -259,6 +261,7 @@
         }
         function showKeyForm(message) {
             dash.hidden = true;
+            window.fmReview(null);
             keyCard.hidden = false;
             if (message) {
                 keyError.hidden = false;
@@ -428,9 +431,11 @@
                     return { day: row.day, event: row.event, label: row.label || "", count: Number(row.count) || 0 };
                 });
                 showDash();
+                window.fmReview(key);
                 render();
             }).catch(function () {
                 showDash();
+                window.fmReview(key);
                 loadError.hidden = false;
                 loadError.textContent = "Could not load counts. Try Refresh.";
             });

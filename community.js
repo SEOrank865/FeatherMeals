@@ -28,6 +28,7 @@
         }
         article.append(add ? node("button","Add to day",{type:"button",className:"btn btn-primary",onclick:()=>add(meal)}) :
             node("a","Use in Trip Planner",{className:"btn btn-outline",href:"meal-planning.html?community="+encodeURIComponent(meal.id)+"#days"}));
+        article.append(fmFlag(meal.id));
         return article;
     }
     function directory(container,add,id,detail=false) {
@@ -77,7 +78,8 @@
         };
         filter.onchange();
     }
-    if (byId("community-detail")) directory(byId("community-detail"),null,query.get("id")||"missing",true);
+    if (byId("community-detail") && query.has("edit")) fmEdit(byId("community-detail"),query.get("edit"));
+    else if (byId("community-detail")) directory(byId("community-detail"),null,query.get("id")||"missing",true);
     const share=byId("share-community");
     if (share) {
         const fields=byId("share-fields");
