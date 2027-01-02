@@ -57,6 +57,40 @@ async function login(sql,email,redirect=false) {
     return new Response(null,{status:303,headers:h});
 }
 
+function clean(value,max) {
+    requireThat(typeof value==="string" && value.trim() && value.length<=max,"Please complete the fields and check lengths.");
+    const text=value.normalize("NFKC").trim();
+    const compact=text.toLowerCase().replace(/[\u200b-\u200f]/g,"").replace(/[0@$!]/g,c=>({"0":"o","@":"a","$":"s","!":"i"})[c]);
+    requireThat(!/(?:https?\s*:|www\s*\.|[\p{L}\d-]+\.(?:com|net|org|io|co|us|uk|info|biz|xyz|app|shop|site|online|ly|me|dev|ai|edu|gov|ca|au|de|fr|eu|in|ru|cn|jp|tv|store|link|tech|pro|top|club|blog|cc|to)\b|@|[<>])/iu.test(text)
+        && !/(fuck|shit|bitch|asshole|cunt|dickhead|bastard|pussy|slut|nigg[e3]r)/.test(compact.replace(/[^a-z0-9]/g,"")),
+        "Please remove links or offensive language.");
+    return text;
+}
+function recipe(body) {
+    const {kcal,protein,carb,grams,ingredients,diets}=body;
+    requireThat([kcal,protein,carb,grams].every(n=>Number.isFinite(n)&&n>=0&&n<=10000) && kcal>0 && grams>0);
+    requireThat(Array.isArray(ingredients)&&ingredients.length>0&&ingredients.length<=100);
+    requireThat(Array.isArray(diets)&&diets.length<=4&&diets.every(d=>["Vegetarian","Vegan","Gluten-free","Dairy-free"].includes(d)));
+    const tags=[];
+    if (protein>=20) tags.push("High protein");
+    if (carb<=20) tags.push("Low carb");
+    if (kcal>=600) tags.push("High calorie");
+    return {title:clean(body.title,96),description:clean(body.description,300),
+        steps:clean(body.steps,4000),ingredients:ingredients.map(i=>clean(i,180)),
+        kcal,protein,carb,grams,tags,diets};
+}
+async function browse(sql,q) {
+    const id=q.get("id");
+    const search=(q.get("q")||"").trim().slice(0,100);
+    const rows=await sql(`SELECT meals.id,content,display FROM meals JOIN users ON author=users.id
+        WHERE status='published' AND (? IS NULL OR meals.id=?)
+        AND instr(lower(json_extract(content,'$.title','$.description','$.tags','$.diets')),lower(?))>0
+        AND (?='' OR EXISTS(SELECT 1 FROM json_each(content,'$.tags') WHERE value=?)
+        OR EXISTS(SELECT 1 FROM json_each(content,'$.diets') WHERE value=?))
+        ORDER BY created DESC LIMIT 100`,id,id,search,...Array(3).fill(q.get("tag")||"")).all();
+    return json(rows.results.map(({id,display,content})=>({id,display,...JSON.parse(content)})));
+}
+
 async function route(req,env) {
     const {pathname:path,searchParams:q} = new URL(req.url);
     const sql = (query,...params) => env.DB.prepare(query).bind(...params);
@@ -121,14 +155,22 @@ async function route(req,env) {
         requireThat(link,"Expired or used link. Request another.",403);
         return login(sql,link.email);
     }
+    if (!post && path==="/community") return browse(sql,q);
     const digest = await hash(read("fm")||"");
     const user = await sql("SELECT users.* FROM users JOIN sessions ON sessions.user=users.id WHERE digest=? AND expires>?",digest,epoch()).first();
     if (!post && path==="/me") return json(user);
     requireThat(user,"Sign in to continue.",401);
+    if (post && path==="/community") {
+        await challenge(env,body.token);
+        await limit(sql,user.id+":publish",10);
+        const content=recipe(body), id=uuid();
+        await sql("INSERT INTO meals(id,author,content,created) VALUES(?,?,?,?)",id,user.id,JSON.stringify(content),epoch()).run();
+        return json({id},201);
+    }
     if (post && path==="/profile") {
         await challenge(env,body.token);
         requireThat(typeof body.display==="string" && /^[\p{L}\p{N} _'-]{1,40}$/u.test(body.display.trim()),"Use a short name without links.");
-        await sql("UPDATE users SET display=? WHERE id=?",body.display.trim(),user.id).run();
+        await sql("UPDATE users SET display=? WHERE id=?",clean(body.display,40),user.id).run();
         return json({ok:true});
     }
     if (post && ["/logout","/delete"].includes(path)) {

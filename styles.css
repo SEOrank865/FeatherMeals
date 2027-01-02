@@ -2778,3 +2778,10 @@ body .articles-header p, .ingredient-guide .guide-heading p {
 .fm-panel :is(label,button) {display:block;margin:.8rem 0}
 .fm-panel [hidden],.fm-panel[hidden] {display:none}
 .fm-challenge {margin:auto;padding:1rem;border:0;border-radius:12px;width:min(95vw,380px)}
+.fm-community {border:1px solid var(--border-color);border-radius:12px;background:#fff;padding:1rem;margin:1rem 0;overflow-wrap:anywhere}
+.fm-community ul {padding-left:1.4rem}
+.fm-community p,.fm-note {margin:.65rem 0}
+.fm-steps {white-space:pre-wrap}
+.fm-note {background:#eff6ef;color:#203b29;padding:1rem;border-radius:10px}
+.fm-panel input[type=checkbox] {display:inline;width:auto;min-height:0}
+.fm-panel fieldset {min-width:0;padding:1rem;border:1px solid var(--border-color)}
