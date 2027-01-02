@@ -22,6 +22,8 @@ def check_source(row, packed):
         assert type(value) in (int, float) and 0 <= value <= (910 if key == "kcal" else 100), row
     assert packed or p["water"] < 100, row
     assert p["fiber"] <= p["carbohydrate"] + 1, row
+    if p["protein"] + p["carbohydrate"] + p["fat"] > 105:
+        assert row["fdcId"] == 2096462 and "110 g" in row.get("note", ""), row
     energy = 4 * (p["protein"] + p["carbohydrate"]) + 9 * p["fat"]
     # Total carbohydrate includes fiber. Allow label rounding and specific Atwater factors.
     tolerance = max(18, 0.20 * max(energy, p["kcal"]))
@@ -31,6 +33,7 @@ def check_source(row, packed):
 for food in library["ingredients"]:
     key, name = food["id"], food["name"]
     assert re.fullmatch(r"[a-z][a-z0-9_]*", key) and key not in ids, key
+    assert "," not in name, name
     assert name and name == " ".join(name.split()) and name.casefold() not in names, name
     if re.search(r"\b(milk powder|powdered milk)\b", name, re.I):
         assert name in ("Milk powder", "Coconut milk powder"), name

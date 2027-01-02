@@ -1050,7 +1050,8 @@
                             const food = findFood(l);
                             return [food?.name, ...(food?.aliases || [])];
                         });
-                    if (![opt.text,...(names||[])].join(" ").toLowerCase().includes(q)) continue;
+                    const searchable = normalizeFood([opt.text, ...(names || [])].join(" "));
+                    if (!normalizeFood(q).split(" ").every(term => searchable.includes(term))) continue;
                     const item = lookupMeal(opt.value);
                     const photo = thumbnails[siteRecipes.find(r=>r.id===id)?.href];
                     results.append(el("button",{type:"button",role:"option",tabindex:"-1",text:opt.text+" · "+Math.round(item.kcal)+" kcal · "+mealWeight({...item, servings:1}),
@@ -1422,21 +1423,36 @@
     let guideArticles = [];
 
     function normalizeFood(text) {
-        return text.toLowerCase().replace(/[-\s]+/g, " ").trim();
+        return text.toLowerCase().replace(/[-(),\s]+/g, " ").trim();
     }
+
+    // Common staples should precede foods that merely contain them.
+    const staples = {
+        rice: ["rice_white", "rice_brown", "rice_instant"],
+        milk: ["milk", "coconut", "fdc_2629367", "fdc_170846", "fdc_171274"],
+        eggs: ["egg", "egg_powder"]
+    };
 
     function suggestions(text) {
         const query = normalizeFood(text);
         if (!query) return [];
-        const exact = [], prefix = [], partial = [], detail = [];
+        const terms = query.split(" ");
+        const preferred = Object.hasOwn(staples, query) ? staples[query] : [];
+        const hits = [];
         for (const food of ingredients) {
-            const { names, description } = foodIndex.get(food.id);
-            if (names.includes(query)) exact.push(food);
-            else if (names.some(name => name.startsWith(query))) prefix.push(food);
-            else if (names.some(name => name.includes(query))) partial.push(food);
-            else if (description.includes(query)) detail.push(food);
+            const { names, words, description } = foodIndex.get(food.id);
+            const priority = preferred.indexOf(food.id);
+            let rank;
+            if (priority >= 0) rank = priority;
+            else if (names.includes(query)) rank = 10;
+            else if (terms.every(term => words.has(term))) rank = 20;
+            else if (terms.every(term => names.some(name => name.includes(term)))) rank = 30;
+            else if (terms.every(term => description.includes(term))) rank = 40;
+            else continue;
+            if (food.id.startsWith("fdc_")) rank++;
+            hits.push({ food, rank });
         }
-        return exact.concat(prefix, partial, detail).slice(0, 8);
+        return hits.sort((a, b) => a.rank - b.rank).slice(0, 8).map(hit => hit.food);
     }
 
     function renderSuggest() {
@@ -2222,10 +2238,11 @@
     function indexFood(food) {
         const names = [food.name, ...(food.aliases || [])].map(normalizeFood);
         const description = normalizeFood([
-            ...names, food.usdaName, food.category, food.note,
+            ...names, food.usdaName,
             food.raw?.usdaName, food.cooked?.usdaName
         ].filter(Boolean).join(" "));
-        foodIndex.set(food.id, { names, description });
+        const words = new Set(names.join(" ").split(" "));
+        foodIndex.set(food.id, { names, words, description });
         foodById.set(food.id, food);
     }
 

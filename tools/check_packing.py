@@ -60,6 +60,16 @@ with sync_playwright() as pw:
             L('#ingredient-search').fill(query)
             assert L('#ingredient-suggest button').first.get_attribute('data-id') == expected
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        for query, top in [
+            ('rice', ['White rice', 'Brown rice', 'Instant white rice']),
+            ('milk', ['Milk powder', 'Coconut milk (canned)', 'Coconut milk powder']),
+            ('eggs', ['Egg', 'Powdered egg']),
+        ]:
+            L('#ingredient-search').fill(query)
+            hits = L('#ingredient-suggest strong').all_text_contents()
+            assert hits[:len(top)] == top and 'Cheddar' not in hits, hits
+        L('#ingredient-search').fill('beans cooked')
+        assert 'Cooked great northern beans' in L('#ingredient-suggest strong').all_text_contents()
     L('#ingredient-search').fill('onion')
     L('#ingredient-suggest li').first.click()
     L('#new-amount').fill('100')
