@@ -404,6 +404,25 @@
         return (siteMeal(m)?.method || 'Custom') + ' · ' +
             (m.grams > 0 ? Math.round(28.3495*m.kcal/m.grams)+' kcal/oz' : 'Check weight');
     }
+    function communityLink(c) {
+        return "https://feathermeals.com/community.html?id="+encodeURIComponent(c.id);
+    }
+    function communityInfo(c) {
+        if (!c) return [];
+        return ["Community recipe: shared by a user and not tested or reviewed by FeatherMeals.",
+            "Follow USDA food-safety guidance when drying and storing food. https://www.fsis.usda.gov/",
+            communityLink(c),"Per serving: "+c.ingredients.join(", "),c.steps,c.tags.join(", "),
+            c.diets.length?"Per the creator: "+c.diets.join(", "):""].filter(Boolean);
+    }
+    function communityDetails(c,compact=false) {
+        const section=el("section",{className:"fm-note"});
+        section.style.overflowWrap="anywhere";
+        const [warning,usda,url,...details]=communityInfo(c);
+        section.append(el("p",{text:warning}),el("a",{text:usda,href:"https://www.fsis.usda.gov/"}),
+            el("p",{},[el("a",{text:url,href:url})]));
+        if (!compact) for (const text of details) section.append(el("p",{text}));
+        return section;
+    }
     function packing(labels, saved) {
         const out = document.getElementById('fm-result');
         out.replaceChildren();
@@ -469,7 +488,10 @@
                     el('p',{text:'Water · '+(water||'________ ml')}),
                     el('p',{text:'Steep / cook · '+(r?.rest||'________ min')}),
                     el('label',{text:'Date dried '},[date]));
+                if (m.community) tag.append(communityDetails(m.community,true));
                 out.append(tag);
+            } else if(m.community) {
+                out.append(el("strong",{text:m.name+" · "+n+" servings"}),communityDetails(m.community));
             } else if(m.ref==="manual") {
                 notes.add(dayTitle(index)+" · Buy "+n+(n===1?" serving":" servings")+" of "+m.name);
             } else if(r) {
@@ -995,6 +1017,7 @@
                     }
                 }));
                 card.appendChild(row);
+                if (meal.community) card.append(communityDetails(meal.community));
             });
 
             const add = el("div", { className: "meal-add" });
@@ -1097,6 +1120,12 @@
                 document.querySelectorAll(".package-directory > summary")[index]?.focus();
             }));
 
+            card.append(communityDay(index,meal=>{
+                source.meals.push({member:+owner.value,ref:"manual",name:"Community · "+meal.title,
+                    kcal:meal.kcal,grams:meal.grams,servings:1,href:"",community:meal});
+                savePlan();
+                render();
+            }));
             const balanceState = dayBalance(day.meals.length, need, eaten, carried, gap);
             card.appendChild(el("p", { className: balanceState.className, id: "day-" + index + "-balance", text: balanceState.text }));
             daysEl.appendChild(card);
@@ -1651,7 +1680,7 @@
             d.temp,
             d.meals.map((m) => {
               const site = siteMeal(m);
-              if (m.ref === "manual") return [[m.name,m.kcal,m.grams],m.servings,m.member];
+              if (m.ref === "manual") return [[m.name,m.kcal,m.grams,...(m.community?[m.community]:[])],m.servings,m.member];
               if (site) return [site.id, m.servings,m.member];
               const choices = customRecipes.filter((r) =>
                 m.ref ? m.ref === "custom:" + r.id : m.name === r.name,
@@ -1835,7 +1864,13 @@
               check(Number.isInteger(member) && member>=0 && member<people,"Invalid meal owner.");
               const servings = num(count, mealLabel + " servings", 0.25);
               if (Array.isArray(key)) {
-                const [name, kcal, grams] = key;
+                const [name, kcal, grams, community] = key;
+                if (community) {
+                  check(typeof community.id==="string" && /^[a-zA-Z0-9-]{1,80}$/.test(community.id)
+                    && typeof community.steps==="string" && community.steps.length<=4000
+                    && [community.ingredients,community.tags,community.diets].every(a=>Array.isArray(a)
+                      && a.length<=100 && a.every(x=>typeof x==="string" && x.length<=180)), "Invalid community recipe.");
+                }
                 check(
                   typeof name === "string" && name.trim() && name.length <= 150,
                   mealLabel + " needs a name of 1 to 150 characters.",
@@ -1849,7 +1884,7 @@
                       ? null
                       : num(grams, mealLabel + " packed grams", 0, 100000),
                   servings,
-                  href: "",
+                  community, href: "",
                 };
               }
               if (typeof key === "string") {
@@ -2327,8 +2362,8 @@
 
     function planCsv() {
         const profile = readProfile();
-        const rows=["day,miles,elevation_ft,pack_lb,temp_f,needed_kcal,meal,servings,meal_kcal,meal_grams,weight_note,date,member,target_kcal"];
-        const write=values=>rows.push(values.map(csvCell).join(","));
+        const rows=["day,miles,elevation_ft,pack_lb,temp_f,needed_kcal,meal,servings,meal_kcal,meal_grams,weight_note,date,member,target_kcal,community_recipe"];
+        const write=values=>rows.push(values.concat(values.length===14?[""]:[]).map(csvCell).join(","));
         eachExportDay(profile,(day,index,who)=>{
             const need=who===null?dayNeed(profile,day):personal(profile.hikers[who],day);
             profile.hikers.forEach((h,i)=>{
@@ -2338,7 +2373,7 @@
                 meals.forEach(m=>write([index+1,day.miles,day.elevation,day.pack,day.temp,need?.group,
                     m?.name,m?.servings,m?Math.round(m.kcal*m.servings):"",
                     m?.grams>0?Math.round(m.grams*m.servings):"",m && !m.grams?"Weight not entered":"",
-                    dateFor(index),memberName(h,i),personal(h,day)?.group]));
+                    dateFor(index),memberName(h,i),personal(h,day)?.group,communityInfo(m?.community).join(" | ")]));
             });
             write([index+1,"","","","","","Day food weight","","","",weightSummary(day.meals,true),dateFor(index),who===null?"":memberName(profile.hikers[who],who),""]);
         });
@@ -2369,6 +2404,7 @@
             day.meals.forEach((meal) => {
                 if (excluded(meal)) return;
                 blocks.push(memberName(profile.hikers[meal.member],meal.member)+" - "+meal.name + ": " + meal.servings + " serving" + (meal.servings === 1 ? "" : "s") + ", " + Math.round(meal.kcal * meal.servings) + " kcal, " + (meal.grams > 0 ? Math.round(meal.grams * meal.servings) + " g packed" : "Weight not entered"));
+                blocks.push(...communityInfo(meal.community));
             });
             blocks.push("Day food weight: " + weightSummary(day.meals,true));
         });
@@ -2559,11 +2595,17 @@
         if (add) add.click();
     });
 
-    if (builderForm) builderForm.addEventListener("submit", (event) => {
+    if (builderForm) builderForm.addEventListener("submit", async (event) => {
         event.preventDefault();
         const name = new FormData(builderForm).get("recipe-name");
         const servings = Math.max(1, Number(new FormData(builderForm).get("recipe-servings")) || 1);
         if (!name || !plan.draft.lines.length) return;
+        if (document.getElementById("share-community").checked) {
+            const per=recipePerServing({...plan.draft,servings,view:plan.view});
+            const items=plan.draft.lines.map(line=>findFood(line).name+" · "+
+                Number((line.grams/servings).toFixed(2))+" g ("+weightBasis(line,plan.view)+")");
+            if (!await publishRecipe(per,items)) return;
+        }
         customRecipes.push({
             id: uid(),
             name: String(name),

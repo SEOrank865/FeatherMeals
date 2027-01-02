@@ -27,3 +27,13 @@ Sync merges by updated_at (Unix milliseconds). Null data is a deletion marker.
 Legacy undated imports start at 1 so dated account items win. Requests are
 limited to 1 MB. Sign-in links work once on any device for 15 minutes.
 Sign out on shared devices. Deletion cannot clear other devices' local storage.
+
+## Part 2 · Community
+
+Apply this cumulative schema before updating the same Worker. Reuse DB,
+Turnstile and the Part 1 bindings. Release community.html and community.js
+with the updated static pages. Nutrition tags are computed from submitted
+builder estimates per serving. High protein means at least 20 g, low carb
+at most 20 g, high calorie at least 600 kcal. These are browsing filters,
+not independently verified nutrition claims. Diet labels are self-reported.
+The public directory returns up to 100 recent meals per search.

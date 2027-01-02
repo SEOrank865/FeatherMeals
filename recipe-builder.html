@@ -51,7 +51,7 @@
             <section class="planner-card" aria-labelledby="builder-heading">
                 <h2 id="builder-heading">Build a recipe</h2>
                 <p class="hint"><a href="drying-guide.html">Ingredient guide</a> · Look up drying times, packing tips and example portions.</p>
-                <form id="builder-form">
+                <p><a href="recipes.html?source=community">Browse community meals</a></p><form id="builder-form">
                     <div class="field-row">
                         <label>Recipe name
                             <input name="recipe-name" type="text" maxlength="80" required placeholder="Trail chili">
@@ -86,6 +86,19 @@
                     <p id="library-status" class="hint" role="status">Loading the ingredient library…</p>
                     <div id="builder-lines" class="table-wrap"></div>
                     <p class="hint recipe-table-hint">The table lists each food you added, with the amount and the calories and macros for that amount. Change a number to update the row. These figures are estimates from USDA rows.</p>
+                    <div class="fm-panel">
+                        <label><input type="checkbox" id="share-community"> Share with the community</label>
+                        <fieldset hidden disabled id="share-fields">
+                            <legend>Public recipe</legend>
+                            <p><a href="account.html">Sign in</a> before sharing. Write directions for one serving.</p>
+                            <label>Title<input required maxlength="96" name="public-title"></label>
+                            <label>Short description<textarea required maxlength="300" name="description"></textarea></label>
+                            <label>Step-by-step instructions<textarea required maxlength="4000" rows="6" name="steps"></textarea></label>
+                            <p>Diet tags (per the creator)</p>
+                            <label><input type="checkbox" name="diet" value="Vegetarian"> Vegetarian</label><label><input type="checkbox" name="diet" value="Vegan"> Vegan</label><label><input type="checkbox" name="diet" value="Gluten-free"> Gluten-free</label><label><input type="checkbox" name="diet" value="Dairy-free"> Dairy-free</label>
+                        </fieldset>
+                        <p id="share-status" role="status"></p>
+                    </div>
                     <div class="planner-actions">
                         <button class="btn btn-primary btn-small" type="submit">Save recipe</button>
                     </div>
@@ -124,7 +137,7 @@
     <script src="units.js"></script>
     <script src="script.js"></script>
     <script src="energy.js"></script>
-    <script src="account.js"></script>
+    <script src="account.js"></script><script src="community.js"></script>
     <script src="meal-planner.js"></script>
     <script src="site-chrome.js"></script>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "1c052f50da124d81ae2e77067a63606e"}'></script>

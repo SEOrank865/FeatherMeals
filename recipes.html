@@ -144,6 +144,9 @@
         </div>
     </section>
 
+    <div class="container fm-panel"><label>Recipe source<select id="meal-source">
+        <option value="all">All</option><option value="ours">FeatherMeals</option><option value="community">Community</option>
+    </select></label></div>
     <!-- Recipe Filters -->
     <section class="recipe-filters">
         <div class="container">
@@ -159,7 +162,7 @@
     </section>
 
     <!-- Recipe Grid -->
-    <section class="recipes-section">
+    <section id="our-meals" class="recipes-section">
         <div class="container">
             <div class="recipe-grid">
                 <article class="recipe-card" data-category="dinner">
@@ -409,6 +412,8 @@
     <!-- Footer -->
     
 
+    <section class="container fm-panel" id="community-list"><h2>Community meals</h2><div id="community-results"></div></section>
+    <script src="account.js"></script><script src="community.js"></script>
     <script defer src="portion.js"></script>
     <script src="units.js"></script>
     <script src="script.js"></script>
