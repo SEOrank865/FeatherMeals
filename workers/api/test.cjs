@@ -1,0 +1,71 @@
+const {Miniflare,Response}=require("miniflare");
+const assert=require("node:assert/strict");
+const fs=require("node:fs");
+const messages=[];
+const mf=new Miniflare({
+    modules:true,scriptPath:__dirname+"/worker.js",compatibilityDate:"2025-06-01",
+    d1Databases:["DB"],bindings:{RESEND_API_KEY:"mock",TURNSTILE_SECRET:"test",GOOGLE_CLIENT_ID:"test",GOOGLE_SECRET:"test"},
+    outboundService:async req=>{
+        if(req.url.includes("turnstile")) return Response.json({success:(await req.text()).includes("response=ok"),hostname:"feathermeals.com"});
+        if(req.url.includes("oauth2")) return Response.json({access_token:"local"});
+        if(req.url.includes("userinfo")) return Response.json({email_verified:true,email:"google@example.com"});
+        assert.equal(req.url,"https://api.resend.com/emails");
+        assert.equal(req.headers.get("Authorization"),"Bearer mock");
+        messages.push(await req.json());
+        assert.equal(messages.at(-1).from,"hello@feathermeals.com");
+        return Response.json({});
+    }
+});
+async function test(){
+    const db=await mf.getD1Database("DB");
+    for(const stmt of fs.readFileSync(__dirname+"/schema.sql","utf8").split(";"))
+        if(stmt.trim()) await db.prepare(stmt).run();
+    const call=(path,data,cookie="",extra={})=>mf.dispatchFetch("https://api.feathermeals.com"+path,{
+        redirect:"manual",method:data?"POST":"GET",headers:{Origin:"https://feathermeals.com","Content-Type":"application/json",Cookie:cookie,...extra},
+        body:data?JSON.stringify(data):undefined
+    });
+    const token="ok";
+    assert.equal((await call("/signin",{token:"bad"})).status,403);
+    assert.equal((await call("/me",null,"",{Origin:"https://example.org"})).status,403);
+    async function signin(email){
+        const sent=await call("/signin",{email,token});
+        assert.equal(sent.status,200,await sent.text());
+        const code=messages.at(-1).text.split("#login=")[1];
+        assert.equal(sent.headers.get("set-cookie"),null);
+        assert.equal((await db.prepare("SELECT digest FROM links WHERE email=?").bind(email).first()).digest.length,64);
+        const response=await call("/verify",{code});
+        assert.equal(response.status,200);
+        assert.equal((await call("/verify",{code})).status,403);
+        assert.match(response.headers.get("set-cookie"),/Secure; HttpOnly/);
+        return response.headers.get("set-cookie").split(";")[0];
+    }
+    const cookie=await signin("one@example.com");
+    const me=await (await call("/me",null,cookie)).json();
+    const device=await signin("one@example.com");
+    const item={kind:"recipe",id:"rice",updated_at:10,data:{id:"rice",name:"Rice",lines:[]}};
+    const write=(who,...items)=>call("/work",{owner:me.id,items},who);
+    const list=async who=>(await call("/work",null,who)).json();
+    await write(cookie,item,{kind:"trip",id:"lake",updated_at:5,data:{days:[]}});
+    await write(device,{...item,updated_at:9,data:{...item.data,name:"Old"}},{kind:"trip",id:"hill",updated_at:6,data:{days:[]}});
+    assert.equal((await list(cookie)).length,3);
+    assert.equal((await list(device))[0].data.name,"Rice");
+    await write(device,{...item,updated_at:11,data:null});
+    await write(cookie,item);
+    assert.equal((await list(cookie))[0].data,null);
+    const other=await signin("two@example.com");
+    assert.deepEqual(await list(other),[]);
+    assert.equal((await write(other,item)).status,403);
+    await call("/signin",{email:"expire@example.com",token});
+    const expired=messages.at(-1).text.split("#login=")[1];
+    await db.prepare("UPDATE links SET expires=0").run();
+    assert.equal((await call("/verify",{code:expired})).status,403);
+    const google=await call("/signin",{google:true,token});
+    const state=google.headers.get("set-cookie").split(";")[0];
+    assert.equal((await call("/google?code=test&state=bad",null,state)).status,403);
+    assert.equal((await call("/google?code=test&state="+state.split("=")[1],null,state)).status,303);
+    assert.equal((await call("/delete",{token},cookie)).status,200);
+    assert.equal(await (await call("/me",null,cookie)).json(),null);
+    assert.equal((await db.prepare("SELECT count(*) AS n FROM work").first()).n,0);
+    console.log("API checks passed");
+}
+test().finally(()=>mf.dispose());

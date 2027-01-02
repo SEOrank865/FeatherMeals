@@ -1,0 +1,29 @@
+# Part 1 · Accounts
+
+Use a new D1 database named feathermeals-accounts bound as DB, separate from meals.
+Set its UUID in wrangler.toml. Run from workers/api after approval.
+
+1. Register a Google web OAuth client with callback https://api.feathermeals.com/google
+   and configure GOOGLE_CLIENT_ID. Set GOOGLE_SECRET using Wrangler secrets.
+2. Create a managed Turnstile widget for feathermeals.com. Set TURNSTILE_SITE_KEY
+   and secret TURNSTILE_SECRET. Use Resend for transactional mail. Add feathermeals.com
+   under Domains. Copy the exact DKIM TXT record (resend._domainkey), SPF TXT
+   and MX records for the send subdomain from Resend into Cloudflare DNS.
+   Keep existing inbound MX records. Check DMARC at _dmarc and verify domain
+   status before sending from hello@feathermeals.com. Create a sending-only
+   key for this domain and run wrangler secret put RESEND_API_KEY.
+   Google consent requires openid and email. Register https://feathermeals.com
+   as the web origin and publish the consent screen after testing.
+3. Apply schema.sql with wrangler d1 execute feathermeals-accounts --remote --file schema.sql.
+   Run wrangler deploy for api.feathermeals.com before releasing the static files.
+   Do not enable request body or query logging. Test both sign-in methods, sign-out,
+   recovery from another browser and deletion with test accounts before launch.
+4. For local checks install miniflare@3.20250718.3 in a temporary directory.
+   Set NODE_PATH to its node_modules and run node test.cjs. All providers are mocked.
+
+Private autosaves use session and origin checks, not interactive posting challenges.
+Use a fresh database for this draft. Each trip and recipe has its own ID.
+Sync merges by updated_at (Unix milliseconds). Null data is a deletion marker.
+Legacy undated imports start at 1 so dated account items win. Requests are
+limited to 1 MB. Sign-in links work once on any device for 15 minutes.
+Sign out on shared devices. Deletion cannot clear other devices' local storage.

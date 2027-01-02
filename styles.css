@@ -2772,3 +2772,9 @@ body .articles-header p, .ingredient-guide .guide-heading p {
         grid-template-columns: 1fr;
     }
 }
+
+.fm-panel {max-width:48rem;margin:2rem auto;overflow-wrap:anywhere}
+.fm-panel :is(input,textarea,select) {display:block;padding:.7rem;width:100%;max-width:100%;border:1px solid #627968;border-radius:8px;font:inherit;background:white;color:#223b30}
+.fm-panel :is(label,button) {display:block;margin:.8rem 0}
+.fm-panel [hidden],.fm-panel[hidden] {display:none}
+.fm-challenge {margin:auto;padding:1rem;border:0;border-radius:12px;width:min(95vw,380px)}
