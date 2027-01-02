@@ -117,6 +117,7 @@
                 action("Hide","hide");
                 action("Unhide / publish","publish");
                 action("Delete","delete");
+                if (row.content.kind) {box.append(status); panel.append(box); continue;}
                 const choices=reasons.map(r=>field(box,r,"input",{type:"checkbox",value:r}));
                 const note=field(box,"Note for creator","textarea",{maxLength:1000});
                 const visible=field(box,"Keep published if eligible","input",{type:"checkbox"});

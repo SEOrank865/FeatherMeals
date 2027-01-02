@@ -48,3 +48,16 @@ A signed-in safety report hides immediately. Guest reports are visible for revie
 only distinct accounts count toward the three-report threshold. Republishing
 clears reports and fix requests. If mail fails the request stays recorded.
 Check the dashboard and retry delivery. Use a test mailbox for staging.
+
+## Part 4 — Optional ratings and comments
+
+Leave FEEDBACK_ENABLED = "false" at launch. Apply schema.sql again for the
+unique rating index, target index and parent cleanup trigger. No new secrets
+or bindings. Deploy the API before the static files. Only after approval,
+set the Worker variable to the string "true" and redeploy. Returning to
+"false" disables public reads and writes without destroying review records.
+Feedback uses the existing moderation queue, reports and account deletion.
+Run python tools/feedback_pages.py --update from the repository root when
+adding recipes. It derives the Worker allowlist and page wiring from recipes.html.
+Run python tools/check_feedback.py, then node workers/api/test.cjs and
+TEST_ENABLED=1 node workers/api/test.cjs with Miniflare 3 installed.

@@ -29,3 +29,11 @@ CREATE TABLE IF NOT EXISTS fixes (
  target TEXT PRIMARY KEY REFERENCES meals ON DELETE CASCADE,
  reasons TEXT NOT NULL, note TEXT NOT NULL
 );
+CREATE UNIQUE INDEX IF NOT EXISTS one_rating ON meals(author,json_extract(content,'$.target'))
+ WHERE json_extract(content,'$.kind')='rating';
+CREATE INDEX IF NOT EXISTS feedback_target ON meals(json_extract(content,'$.target'),status);
+CREATE TRIGGER IF NOT EXISTS remove_feedback AFTER DELETE ON meals
+ WHEN json_extract(OLD.content,'$.kind') IS NULL
+ BEGIN
+ DELETE FROM meals WHERE json_extract(content,'$.target')='community:'||OLD.id;
+ END;

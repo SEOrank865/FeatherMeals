@@ -29,6 +29,7 @@
         article.append(add ? node("button","Add to day",{type:"button",className:"btn btn-primary",onclick:()=>add(meal)}) :
             node("a","Use in Trip Planner",{className:"btn btn-outline",href:"meal-planning.html?community="+encodeURIComponent(meal.id)+"#days"}));
         article.append(fmFlag(meal.id));
+        if (detail) window.fmFeedback(article,"community:"+meal.id);
         return article;
     }
     function directory(container,add,id,detail=false) {
