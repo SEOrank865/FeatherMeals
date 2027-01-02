@@ -161,6 +161,25 @@
     function clearLocal() {
         for (const key of [ownerKey,stateKey,activeKey,planKey,recipesKey]) localStorage.removeItem(key);
     }
+    function unsavedChoice() {
+        const dialog=document.createElement("dialog");
+        dialog.setAttribute("aria-labelledby","sync-warning");
+        dialog.innerHTML=`<form method="dialog">
+            <h2 id="sync-warning">Changes haven’t synced</h2>
+            <p>Signing out now will discard unsynced changes on this device.</p>
+            <button class="btn btn-primary" value="retry">Retry</button>
+            <button class="btn btn-outline" value="discard">Sign out anyway</button>
+            <button class="btn btn-outline" value="cancel" autofocus>Cancel</button>
+        </form>`;
+        document.body.append(dialog);
+        return new Promise(resolve=>{
+            dialog.onclose=()=>{
+                dialog.remove();
+                resolve(dialog.returnValue || "cancel");
+            };
+            dialog.showModal();
+        });
+    }
     async function start() {
         const user=await request("/me");
         byId("signin").hidden=!!user;
@@ -192,10 +211,19 @@
             status("Display name saved.");
         });
         byId("logout").onclick=run(async()=>{
-            await sync().catch(()=>{});
-            await request("/logout",{});
-            clearLocal();
-            location.reload();
+            byId("logout").disabled=true;
+            try {
+                while (true) {
+                    await sync().catch(()=>{});
+                    if (!readItems().some(item=>item.dirty)) break;
+                    const choice=await unsavedChoice();
+                    if (choice==="cancel") return;
+                    if (choice==="discard") break;
+                }
+                await request("/logout",{});
+                clearLocal();
+                location.reload();
+            } finally { byId("logout").disabled=false; }
         });
         byId("delete").onclick=run(async()=>{
             if (!confirm("Permanently delete your account, posts, recipes and trips?")) return;

@@ -13,11 +13,17 @@ base=f'http://127.0.0.1:{server.server_port}/'
 with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path=shutil.which("chromium"))
     store={}
+    failing=False
+    logouts=[]
     def route(r):
         if r.request.url.startswith(base): return r.continue_()
         if r.request.url.endswith("/me"):
             return r.fulfill(json=dict(id="member",display="Hiker",email="test@example.org"))
+        if r.request.url.endswith("/logout"):
+            logouts.append(True)
+            return r.fulfill(json={"ok":True})
         if r.request.url.endswith("/work"):
+            if failing: return r.fulfill(status=503,json={"error":"Offline"})
             for item in r.request.post_data_json["items"]:
                 key=item['kind'],item['id']
                 if item["updated_at"]>store.get(key,{}).get("updated_at",0):
@@ -51,6 +57,24 @@ with sync_playwright() as pw:
     b.wait_for_function("JSON.parse(localStorage['fm-sync-items']).every(i=>!i.dirty && !i.data)")
     assert sync(a)==[]
     assert not a.evaluate("localStorage.getItem('feathermeals-plan-v1')")
+    for choice in ("Retry","Sign out anyway"):
+        failing=True
+        page=device(390)
+        page.evaluate("""localStorage['feathermeals-plan-v1']=JSON.stringify({days:[{}]})""")
+        page.goto(base+"account.html")
+        page.get_by_text("Offline",exact=False).first.wait_for()
+        page.locator("#logout").click()
+        page.get_by_role("button",name="Cancel").click()
+        assert page.evaluate("!!localStorage['feathermeals-plan-v1']") and not logouts
+        page.locator("#logout").click()
+        page.locator("dialog[open]").wait_for()
+        old=len(store)
+        failing=choice!="Retry"
+        with page.expect_navigation():
+            page.get_by_role("button",name=choice,exact=True).click()
+        assert logouts.pop() and len(store)==old+(choice=="Retry")
+        assert not page.evaluate("localStorage.getItem('feathermeals-plan-v1')")
+        page.close()
     browser.close()
 server.shutdown()
 print("Two-device import, automatic retrieval and deletions passed")
