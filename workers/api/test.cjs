@@ -76,6 +76,33 @@ async function test(){
     assert.equal((await (await call("/community?q=pot&tag=Vegan")).json()).length,1);
     assert.equal((await (await call("/community?tag=Vegetarian")).json()).length,0);
     const owner={Authorization:"Bearer local-owner"};
+    const queuePath="/moderate?queue=ingredients";
+    const suggest=(data={},session="",ip="192.0.2.1")=>call("/ingredient-requests",
+        {name:"Bean flakes",token,...data},session,{"CF-Connecting-IP":ip});
+    const pending=async()=> (await call(queuePath,null,"",owner)).json();
+    assert.equal((await suggest({token:"bad"})).status,403);
+    for (const invalid of [{name:" "},{notes:"example.com"},{brand:"x".repeat(101)},{url:"javascript:alert(1)"}])
+        assert.equal((await suggest(invalid)).status,400);
+    assert.equal((await suggest({name:"Vinegar powder"})).status,200);
+    assert.equal((await suggest({url:"https://example.org/beans"})).status,200);
+    assert.equal((await suggest({name:" BEAN  flakes "},cookie)).status,200);
+    assert.equal((await db.prepare("SELECT user_id AS requester FROM ingredient_request_users").first()).requester,me.id);
+    assert.equal((await call(queuePath)).status,403);
+    const requests=await pending();
+    assert.equal(requests.length,2);
+    assert.equal(requests[0].request_count,2);
+    assert.equal(requests[0].name,"Bean flakes");
+    for (const [i,action] of ["added","declined"].entries()) {
+        const data={action,id:requests[i].id};
+        assert.equal((await call(queuePath,data)).status,403);
+        assert.equal((await call(queuePath,data,"",owner)).status,200);
+        assert.equal((await call(queuePath,data,"",owner)).status,409);
+    }
+    assert.deepEqual(await pending(),[]);
+    for (let i=0;i<7;i++) assert.equal((await suggest()).status,200);
+    assert.equal((await suggest()).status,429);
+    for (let i=0;i<9;i++) assert.equal((await suggest({},cookie,"192.0.2.2")).status,200);
+    assert.equal((await suggest({},cookie,"192.0.2.3")).status,429);
     const act=(action,extra={})=>call("/moderate",{id,action,...extra},"",owner);
     const report=(who,reason="Spam")=>call("/flag",{id,reason,explanation:"Check this entry",token},who);
     assert.equal((await call("/moderate")).status,403);
@@ -137,6 +164,7 @@ async function test(){
         assert.equal((await call("/feedback?target="+target)).status,404);
     }
     assert.equal((await call("/delete",{token},cookie)).status,200);
+    assert.equal((await db.prepare("SELECT count(*) AS n FROM ingredient_request_users").first()).n,0);
     assert.equal(await (await call("/me",null,cookie)).json(),null);
     assert.equal((await db.prepare("SELECT count(*) AS n FROM work").first()).n,0);
     assert.equal((await read()).length,0);

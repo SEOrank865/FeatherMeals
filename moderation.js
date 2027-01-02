@@ -69,8 +69,8 @@
         const version=++generation;
         panel.replaceChildren();
         if (!key) return;
-        async function api(data) {
-            const response=await fetch(endpoint+(!data && page?"?page="+page:""),{method:data?"POST":"GET",referrerPolicy:"no-referrer",
+        async function api(data,query="") {
+            const response=await fetch(endpoint+(query || (!data && page?"?page="+page:"")),{method:data?"POST":"GET",referrerPolicy:"no-referrer",
                 headers:{"Content-Type":"application/json",Authorization:"Bearer "+key},
                 body:data?JSON.stringify(data):undefined});
             if (response.status===403) return null;
@@ -129,6 +129,38 @@
                 box.append(status);
                 panel.append(box);
             }
+            const suggestions=node("section","");
+            panel.append(suggestions);
+            try {
+                const requests=await api(null,"?queue=ingredients");
+                if (!requests || version!==generation) return;
+                suggestions.append(node("h2","Pending ingredient requests"));
+                if (!requests.length) suggestions.append(node("p","No pending requests."));
+                for (const row of requests) {
+                    const box=node("article","",{style:"overflow-wrap:anywhere"});
+                    box.append(node("strong",row.name+" × "+row.request_count));
+                    for (const value of [row.brand,row.notes]) if (value) box.append(node("p",value));
+                    if (row.product_url?.startsWith("https://")) {
+                        box.append(node("a",row.product_url,{href:row.product_url,target:"_blank",rel:"noopener noreferrer"}));
+                    }
+                    const status=node("p","",{role:"status"});
+                    for (const label of ["Added","Declined"]) {
+                        const button=node("button",label,{type:"button"});
+                        button.onclick=async()=>{
+                            button.disabled=true;
+                            try {
+                                const result=await api({id:row.id,action:label.toLowerCase()},"?queue=ingredients");
+                                if (!result) throw Error("Owner access required.");
+                                if (version===generation) await window.fmReview(key,page);
+                            } catch(e) {status.textContent=e.message;}
+                            finally {button.disabled=false;}
+                        };
+                        box.append(button);
+                    }
+                    box.append(status);
+                    suggestions.append(box);
+                }
+            } catch {suggestions.textContent="Ingredient requests are unavailable.";}
         } catch(e) {if(version===generation) panel.textContent=e.message;}
     };
 })();

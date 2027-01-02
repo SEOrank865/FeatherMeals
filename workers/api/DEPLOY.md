@@ -61,3 +61,13 @@ Run python tools/feedback_pages.py --update from the repository root when
 adding recipes. It derives the Worker allowlist and page wiring from recipes.html.
 Run python tools/check_feedback.py, then node workers/api/test.cjs and
 TEST_ENABLED=1 node workers/api/test.cjs with Miniflare 3 installed.
+
+## Ingredient requests
+
+For an existing database, apply the additive migration before deploying the Worker and builder.
+Run from workers/api after approval.
+
+    npx wrangler d1 execute feathermeals-accounts --remote --file=migrations/001_ingredient_requests.sql
+
+New databases use schema.sql. The request queue reuses Turnstile and the existing owner key.
+Marking a request Added records the decision only. Update the USDA-backed library separately.
