@@ -65,8 +65,8 @@ async function test(){
     assert.equal((await call("/google?code=test&state="+state.split("=")[1],null,state)).status,303);
     const meal={token,title:"Rice",description:"One pot.",steps:"Mix. Stir.",ingredients:["Rice 50 g"],kcal:600,protein:20,carb:20,grams:140,diets:["Vegan"]};
     const publish=(data)=>call("/community",{...meal,...data},cookie);
-    for(const bad of ["","https://spam.example","sh!t"]) assert.equal((await publish({steps:bad})).status,400);
-    const created=await publish({});
+    for(const bad of ["","https://spam.example","sh!t","Visit spam.com","spam.co.uk","SPAM.XYZ!","www.spam.example","mail@example.test","spam.shop/path","spam.ly"]) assert.equal((await publish({steps:bad})).status,400);
+    const created=await publish({steps:"Stir well.Serve with 1.5 cups of rice."});
     assert.equal(created.status,201);
     const {id}=await created.json();
     const read=async()=> (await call("/community?id="+id)).json();

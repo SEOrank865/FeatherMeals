@@ -61,7 +61,7 @@ function clean(value,max) {
     requireThat(typeof value==="string" && value.trim() && value.length<=max,"Please complete the fields and check lengths.");
     const text=value.normalize("NFKC").trim();
     const compact=text.toLowerCase().replace(/[\u200b-\u200f]/g,"").replace(/[0@$!]/g,c=>({"0":"o","@":"a","$":"s","!":"i"})[c]);
-    requireThat(!/(?:https?\s*:|www\s*\.|[\p{L}\d-]+\.(?:com|net|org|io|co|app|info|me|us|xyz|dev)\/|@|[<>])/iu.test(text)
+    requireThat(!/(?:https?\s*:|www\s*\.|[\p{L}\d-]+\.(?:com|net|org|io|co|us|uk|info|biz|xyz|app|shop|site|online|ly|me|dev|ai|edu|gov|ca|au|de|fr|eu|in|ru|cn|jp|tv|store|link|tech|pro|top|club|blog|cc|to)\b|@|[<>])/iu.test(text)
         && !/(fuck|shit|bitch|asshole|cunt|dickhead|bastard|pussy|slut|nigg[e3]r)/.test(compact.replace(/[^a-z0-9]/g,"")),
         "Please remove links or offensive language.");
     return text;
