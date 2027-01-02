@@ -57,6 +57,19 @@ with sync_playwright() as pw:
         form.get_by_text("Close").click()
         page.locator("#suggest-ingredient").click()
         assert form.is_visible()
+        bounds=form.bounding_box()
+        assert abs(bounds["x"]*2+bounds["width"]-width)<=2, bounds
+        assert abs(bounds["y"]*2+bounds["height"]-800)<=2, bounds
+        assert form.evaluate("el=>parseFloat(getComputedStyle(el).paddingLeft)>=16")
+        page.evaluate("() => { FMAccount.post=()=>new Promise(resolve=>window.finish=resolve) }")
+        form.get_by_text("Send suggestion").click()
+        form.get_by_text("Close").click()
+        page.locator("#suggest-ingredient").click()
+        form.locator("[name=name]").fill("Vinegar powder")
+        page.evaluate("window.finish()")
+        assert form.locator("[name=name]").input_value()=="Vinegar powder"
+        assert form.locator("[role=status]").inner_text()==""
+        assert form.get_by_text("Send suggestion").is_enabled()
     assert not errors,errors
     browser.close()
 server.shutdown()
