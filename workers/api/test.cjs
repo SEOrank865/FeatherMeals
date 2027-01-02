@@ -4,7 +4,7 @@ const fs=require("node:fs");
 const messages=[];
 const mf=new Miniflare({
     modules:true,scriptPath:__dirname+"/worker.js",compatibilityDate:"2025-06-01",
-    d1Databases:["DB"],bindings:{RESEND_API_KEY:"mock",OWNER_KEY_SHA256:require("node:crypto").createHash("sha256").update("local-owner").digest("hex"),TURNSTILE_SECRET:"test",GOOGLE_CLIENT_ID:"test",GOOGLE_SECRET:"test"},
+    d1Databases:["DB"],bindings:{FEEDBACK_ENABLED:process.env.TEST_ENABLED?"true":"false",RESEND_API_KEY:"mock",OWNER_KEY_SHA256:require("node:crypto").createHash("sha256").update("local-owner").digest("hex"),TURNSTILE_SECRET:"test",GOOGLE_CLIENT_ID:"test",GOOGLE_SECRET:"test"},
     outboundService:async req=>{
         if(req.url.includes("turnstile")) return Response.json({success:(await req.text()).includes("response=ok"),hostname:"feathermeals.com"});
         if(req.url.includes("oauth2")) return Response.json({access_token:"local"});
@@ -18,7 +18,7 @@ const mf=new Miniflare({
 });
 async function test(){
     const db=await mf.getD1Database("DB");
-    for(const stmt of fs.readFileSync(__dirname+"/schema.sql","utf8").split(";"))
+    for(const stmt of fs.readFileSync(__dirname+"/schema.sql","utf8").split(/;\n(?=CREATE)/))
         if(stmt.trim()) await db.prepare(stmt).run();
     const call=(path,data,cookie="",extra={})=>mf.dispatchFetch("https://api.feathermeals.com"+path,{
         redirect:"manual",method:data?"POST":"GET",headers:{Origin:"https://feathermeals.com","Content-Type":"application/json",Cookie:cookie,...extra},
@@ -108,10 +108,39 @@ async function test(){
     assert.equal((await read()).length,0);
     await act("publish");
     assert.equal((await read())[0].title,"Rice revised");
+    const rating={target:"site:power-oatmeal",kind:"rating",stars:5,token};
+    const send=(data={},who=cookie)=>call("/feedback",{...rating,...data},who);
+    const entries=async(target=rating.target)=>(await (await call("/feedback?target="+target)).json()).entries;
+    if (!process.env.TEST_ENABLED) {
+        assert.equal(await entries(),undefined);
+        assert.equal((await send()).status,404);
+    } else {
+        assert.equal((await send({},"")).status,401);
+        for(const data of [{stars:6},{stars:0},{stars:2.5},{target:"site:fake"},{kind:"comment",text:"www.example.com"}])
+            assert.ok((await send(data)).status>=400);
+        assert.equal((await send()).status,200);
+        assert.equal((await send({stars:3})).status,200);
+        assert.deepEqual((await entries()).map(e=>e.stars),[3]);
+        const entry=(await entries())[0];
+        for (const who of [cookie,other,third]) {
+            assert.equal((await call("/flag",{id:entry.id,reason:"Spam",explanation:"Check",token},who)).status,200);
+        }
+        assert.equal((await entries()).length,0);
+        assert.equal((await send()).status,409);
+        await act("publish",{id:entry.id});
+        assert.equal((await entries()).length,1);
+        const target="community:"+id;
+        assert.equal((await send({target,kind:"comment",text:"Enjoyed it."},other)).status,200);
+        assert.equal((await entries(target))[0].text,"Enjoyed it.");
+        assert.equal((await (await call("/community")).json()).length,1);
+        await act("hide");
+        assert.equal((await call("/feedback?target="+target)).status,404);
+    }
     assert.equal((await call("/delete",{token},cookie)).status,200);
     assert.equal(await (await call("/me",null,cookie)).json(),null);
     assert.equal((await db.prepare("SELECT count(*) AS n FROM work").first()).n,0);
     assert.equal((await read()).length,0);
+    assert.equal((await db.prepare("SELECT count(*) AS n FROM meals").first()).n,0);
     console.log("API checks passed");
 }
 test().finally(()=>mf.dispose());

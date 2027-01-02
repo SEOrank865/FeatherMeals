@@ -83,7 +83,7 @@ async function browse(sql,q) {
     const id=q.get("id");
     const search=(q.get("q")||"").trim().slice(0,100);
     const rows=await sql(`SELECT meals.id,content,display FROM meals JOIN users ON author=users.id
-        WHERE status IN ('published','visible-fixes') AND (? IS NULL OR meals.id=?)
+        WHERE json_extract(content,'$.kind') IS NULL AND status IN ('published','visible-fixes') AND (? IS NULL OR meals.id=?)
         AND instr(lower(json_extract(content,'$.title','$.description','$.tags','$.diets')),lower(?))>0
         AND (?='' OR EXISTS(SELECT 1 FROM json_each(content,'$.tags') WHERE value=?)
         OR EXISTS(SELECT 1 FROM json_each(content,'$.diets') WHERE value=?))
@@ -92,6 +92,42 @@ async function browse(sql,q) {
 }
 
 const reasons=["Unsafe food handling","Wrong tags","Spam","Offensive","Other"];
+const siteRecipes=["site:chicken-burrito-bowl", "site:thanksgiving-casserole", "site:beef-potato-hash", "site:creamy-mushroom-pasta", "site:thai-peanut-noodles", "site:egg-potato-scramble", "site:lentil-curry", "site:power-oatmeal", "site:coffee-cake", "site:backcountry-egg-salad-wrap", "site:backcountry-wraps", "site:trail-mac-cheese", "site:trail-mix-energy-bites", "site:quinoa-breakfast-bowl", "site:recipe-biscuits-gravy", "site:southwest-zucchini-rice-bowl", "site:ridgeline-smoky-bbq-trail-sauce"];
+async function feedback(env,sql,user,body,q,post) {
+    if (env.FEEDBACK_ENABLED!=="true") {
+        requireThat(!post,"Feedback is disabled.",404);
+        return json({enabled:false});
+    }
+    const target=post?body.target:q.get("target");
+    requireThat(typeof target==="string" && target.length<150);
+    if (target.startsWith("community:")) {
+        requireThat(await sql(`SELECT id FROM meals WHERE id=? AND status IN ('published','visible-fixes')
+            AND json_extract(content,'$.kind') IS NULL`,target.slice(10)).first(),"Meal unavailable.",404);
+    } else requireThat(siteRecipes.includes(target),"Unknown recipe.",404);
+    if (!post) {
+        const rows=await sql(`SELECT meals.id,display,content FROM meals JOIN users ON author=users.id
+            WHERE status='published' AND json_extract(content,'$.target')=? ORDER BY created DESC`,target).all();
+        return json({enabled:true,entries:rows.results.map(({id,display,content})=>({id,display,...JSON.parse(content)}))});
+    }
+    requireThat(user,"Sign in to continue.",401);
+    await challenge(env,body.token);
+    await limit(sql,user.id+":feedback",20);
+    const {kind,stars}=body;
+    const content={kind,target,title:kind+" on "+target};
+    if (kind==="rating") {
+        requireThat(Number.isInteger(stars) && stars>=1 && stars<=5,"Choose 1 to 5 stars.");
+        content.stars=stars;
+    } else {
+        requireThat(kind==="comment");
+        content.text=clean(body.text,1200);
+    }
+    const result=await sql(`INSERT INTO meals(id,author,content,created) VALUES(?,?,?,?)
+        ON CONFLICT DO UPDATE SET content=excluded.content WHERE meals.status='published'`,
+        uuid(),user.id,JSON.stringify(content),epoch()).run();
+    requireThat(result.meta.changes,"Rating under review.",409);
+    return json({ok:true});
+}
+
 async function flag(env,sql,user,body,req) {
     await challenge(env,body.token);
     await limit(sql,"report:"+(user?.id || req.headers.get("CF-Connecting-IP")),12);
@@ -129,6 +165,7 @@ async function moderate(env,sql,req,body,post) {
         await env.DB.batch([sql("DELETE FROM flags WHERE target=?",id),sql("DELETE FROM fixes WHERE target=?",id),
             sql("UPDATE meals SET status='published' WHERE id=?",id)]);
     } else if (action==="fix") {
+        requireThat(!JSON.parse(row.content).kind);
         requireThat(Array.isArray(body.reasons)&&body.reasons.length>0&&body.reasons.length<=5&&body.reasons.every(r=>reasons.includes(r)));
         requireThat(typeof body.note==="string" && body.note.trim() && body.note.length<=1000);
         const note=body.note.trim(), why=body.reasons.join(", ");
@@ -225,6 +262,7 @@ async function route(req,env) {
     const user = await sql("SELECT users.* FROM users JOIN sessions ON sessions.user=users.id WHERE digest=? AND expires>?",digest,epoch()).first();
     if (!post && path==="/me") return json(user);
     if (path==="/moderate") return moderate(env,sql,req,body,post);
+    if (path==="/feedback") return feedback(env,sql,user,body,q,post);
     if (post && path==="/flag") return flag(env,sql,user,body,req);
     requireThat(user,"Sign in to continue.",401);
     if (path==="/mine") {
