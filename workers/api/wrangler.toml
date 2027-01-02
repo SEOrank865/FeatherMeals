@@ -9,7 +9,7 @@ custom_domain = true
 [[d1_databases]]
 binding = "DB"
 database_name = "feathermeals-accounts"
-database_id = "REPLACE_WITH_NEW_DATABASE_ID"
+database_id = "a7c4b4e9-bfdc-4f9c-a34c-46f5a12efa8b"
 [vars]
 GOOGLE_CLIENT_ID = ""
-TURNSTILE_SITE_KEY = ""
+TURNSTILE_SITE_KEY = "0x4AAAAAAHNZ9hfh3jJLKE-h"
